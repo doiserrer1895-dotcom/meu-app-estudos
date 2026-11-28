@@ -509,50 +509,12 @@ window.addEventListener("message",function(event){
     (doc.head||doc.documentElement).appendChild(layout);
    }
    function installProofUI(){
-    if(doc.getElementById("bank-proof-tabs"))return;
-    const style=doc.createElement("style");style.id="bank-proof-ui-style";
-    style.textContent='#bank-proof-tabs{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0d0d0d;border:1px solid #303030;border-radius:12px;margin:0 0 12px}#bank-proof-tabs button{border:1px solid #383838;background:#171717;color:#aaa;border-radius:999px;padding:8px 18px;font:600 13px Arial,sans-serif;cursor:pointer}#bank-proof-tabs button[aria-pressed="true"]{background:#f5f5f5;color:#111;border-color:#f5f5f5}#bank-proof-manager{display:none;min-height:50vh;overflow:auto;padding:14px;background:#050505;color:#f5f5f5}#bank-proof-manager h2{font-size:18px;margin:4px 0 6px}#bank-proof-manager .proof-subtitle{color:#999;margin:0 0 14px;font-size:13px}#bank-proof-list{display:flex;flex-direction:column;gap:8px}.proof-row{display:flex;align-items:center;gap:12px;padding:13px;background:#111;border:1px solid #303030;border-radius:12px}.proof-info{flex:1;min-width:0}.proof-name{font-weight:700;overflow-wrap:anywhere}.proof-meta{color:#999;font-size:12px;margin-top:4px}.proof-delete{flex:none;width:38px;height:38px;border:1px solid #5a2929;border-radius:10px;background:#241313;color:#ff7777;font-size:18px;cursor:pointer}.proof-empty{padding:28px 12px;text-align:center;color:#999;border:1px dashed #383838;border-radius:12px}';
-    (doc.head||doc.documentElement).appendChild(style);
-    const tabs=doc.createElement("div");tabs.id="bank-proof-tabs";tabs.setAttribute("role","tablist");
-    tabs.innerHTML='<button type="button" id="bank-proof-tab-questions" role="tab" aria-pressed="true">Questões</button><button type="button" id="bank-proof-tab-proofs" role="tab" aria-pressed="false">Provas</button>';
-    const manager=doc.createElement("section");manager.id="bank-proof-manager";manager.innerHTML='<h2>Provas</h2><p class="proof-subtitle">Todas as provas cadastradas no banco.</p><div id="bank-proof-list"><div class="proof-empty">Carregando provas…</div></div>';
-    const app=doc.getElementById("app")||doc.body;
-    function findFilterPanel(){
-     const labels=Array.from(app.querySelectorAll("*")).filter(el=>{
-      if(el.children.length>2)return false;
-      return (el.textContent||"").replace(/\s+/g," ").trim().toLowerCase()==="filtros";
-     });
-     for(const label of labels){
-      let panel=label;
-      for(let i=0;i<4&&panel.parentElement&&panel.parentElement!==app;i++)panel=panel.parentElement;
-      if(panel&&panel.parentNode&&panel!==app)return panel;
-     }
-     return null;
-    }
-    const anchor=findFilterPanel();
-    if(!anchor){setTimeout(installProofUI,250);return;}
-    anchor.insertAdjacentElement("beforebegin",tabs);
-    doc.body.appendChild(manager);
-    const q=doc.getElementById("bank-proof-tab-questions"),p=doc.getElementById("bank-proof-tab-proofs");
-    let hiddenForProofs=[];
-    function setTab(proofs){
-     q.setAttribute("aria-pressed",String(!proofs));p.setAttribute("aria-pressed",String(proofs));
-     if(proofs){
-      hiddenForProofs=[];
-      let node=tabs;
-      while(node&&node!==app){
-       const parent=node.parentElement;if(!parent)break;
-       Array.from(parent.children).forEach(sibling=>{if(sibling!==node){hiddenForProofs.push([sibling,sibling.style.display]);sibling.style.display="none"}});
-       node=parent;
-      }
-     }else{
-      hiddenForProofs.forEach(([el,display])=>{el.style.display=display});
-      hiddenForProofs=[];
-     }
-     manager.style.display=proofs?"block":"none";
-     if(proofs)requestProofs();
-    }
-    q.addEventListener("click",()=>setTab(false));p.addEventListener("click",()=>setTab(true));
+    const duplicateTabs=doc.getElementById("bank-proof-tabs");
+    const duplicateManager=doc.getElementById("bank-proof-manager");
+    const duplicateStyle=doc.getElementById("bank-proof-ui-style");
+    if(duplicateTabs)duplicateTabs.remove();
+    if(duplicateManager)duplicateManager.remove();
+    if(duplicateStyle)duplicateStyle.remove();
    }
    installProofUI();
    if(bridgeInstalled)return;
