@@ -36,7 +36,7 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
  const bank=document.getElementById('bank');
  async function loadBankWithPdfFixes(){
   try{
-   const source=new URL('banco-de-questoes%20(2).html?v=20261127banksync8',location.href);
+   const source=new URL('banco-de-questoes%20(2).html?v=20261128prooftrash1',location.href);
    const response=await fetch(source,{cache:'force-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    let html=await response.text();
@@ -508,35 +508,7 @@ window.addEventListener("message",function(event){
     layout.id='question-bank-responsive-layout';
     (doc.head||doc.documentElement).appendChild(layout);
    }
-   function installProofUI(){
-    const oldTabs=doc.getElementById("bank-proof-tabs");
-    if(oldTabs)oldTabs.remove();
-    let style=doc.getElementById("bank-proof-ui-style");
-    if(!style){
-     style=doc.createElement("style");style.id="bank-proof-ui-style";
-     style.textContent='#bank-proof-manager{display:block!important;margin:14px 0;padding:14px;background:#080808;color:#f5f5f5;border:1px solid #303030;border-radius:12px}#bank-proof-manager h2{font-size:16px;margin:2px 0 5px}#bank-proof-manager .proof-subtitle{color:#999;margin:0 0 12px;font-size:12px}#bank-proof-list{display:flex;flex-direction:column;gap:8px}.proof-row{display:flex;align-items:center;gap:12px;padding:12px;background:#111;border:1px solid #303030;border-radius:10px}.proof-info{flex:1;min-width:0}.proof-name{font-weight:700;overflow-wrap:anywhere}.proof-meta{color:#999;font-size:12px;margin-top:4px}.proof-delete{display:flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border:1px solid #713333;border-radius:10px;background:#291515;color:#ff7777;cursor:pointer}.proof-delete svg{display:block;width:19px;height:19px}.proof-empty{padding:18px 12px;text-align:center;color:#999;border:1px dashed #383838;border-radius:10px}';
-     (doc.head||doc.documentElement).appendChild(style);
-    }
-    if(doc.getElementById("bank-proof-manager"))return;
-    const app=doc.getElementById("app")||doc.body;
-    function findFilterPanel(){
-     const labels=Array.from(app.querySelectorAll("*")).filter(el=>el.children.length<=2&&(el.textContent||"").replace(/\\s+/g," ").trim().toLowerCase()==="filtros");
-     for(const label of labels){
-      let panel=label;
-      for(let i=0;i<4&&panel.parentElement&&panel.parentElement!==app;i++)panel=panel.parentElement;
-      if(panel&&panel.parentNode&&panel!==app)return panel;
-     }
-     return null;
-    }
-    const anchor=findFilterPanel();
-    const manager=doc.createElement("section");manager.id="bank-proof-manager";
-    manager.innerHTML='<h2>Provas cadastradas</h2><p class="proof-subtitle">Use a lixeira ao lado de cada prova para excluí-la.</p><div id="bank-proof-list"><div class="proof-empty">Carregando provas…</div></div>';
-    manager.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;width:100%;box-sizing:border-box;";
-    if(anchor&&anchor.parentNode)anchor.insertAdjacentElement("afterend",manager);
-    else (app||doc.body).insertBefore(manager,(app||doc.body).firstChild);
-    requestProofs();
-   }
-   installProofUI();
+   function installProofUI(){}
    if(bridgeInstalled)return;
    bridgeInstalled=true;
    const bridge=doc.createElement('script');
@@ -662,21 +634,47 @@ window.addEventListener("message",function(event){
   }catch(error){bridgeInstalled=false;console.error('Falha ao instalar integração do Banco de Questões:',error)}
  }
  function requestProofs(){if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-list-provas"},location.origin)}
- function renderProofs(items){
-  const inner=bank.contentDocument,host=inner&&inner.getElementById("bank-proof-list");if(!host)return;
-  host.replaceChildren();const proofs=Array.isArray(items)?items:[];
-  proofs.sort((a,b)=>String(b.year||"").localeCompare(String(a.year||""))||String(a.name||"").localeCompare(String(b.name||"")));
-  if(!proofs.length){const empty=document.createElement("div");empty.className="proof-empty";empty.textContent="Nenhuma prova encontrada no banco.";host.appendChild(empty);return}
-  proofs.forEach(p=>{
-   const row=document.createElement("article");row.className="proof-row";
-   const info=document.createElement("div");info.className="proof-info";
-   const name=document.createElement("div");name.className="proof-name";name.textContent=p.name||"Prova sem nome";
-   const meta=document.createElement("div");meta.className="proof-meta";meta.textContent=[p.board,p.year,p.date,p.count+" questões"].filter(Boolean).join(" · ");
-   info.append(name,meta);
-   const del=document.createElement("button");del.type="button";del.className="proof-delete";del.title="Excluir prova";del.setAttribute("aria-label","Excluir "+(p.name||"prova"));del.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
-   del.addEventListener("click",()=>{if(!confirm("Excluir a prova “"+(p.name||p.id)+"” e todas as questões vinculadas a ela? Essa ação não pode ser desfeita."))return;if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-delete-prova",id:p.id},location.origin)});
-   row.append(info,del);host.appendChild(row);
+ let knownProofs=[];
+ function proofNorm(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+ function attachProofTrash(){
+  const inner=bank.contentDocument;if(!inner||!inner.body||!knownProofs.length)return;
+  const controls=Array.from(inner.querySelectorAll("button,a,[role=button]")).filter(el=>/^resolver\\s+prova$/i.test((el.innerText||el.textContent||"").replace(/\\s+/g," ").trim()));
+  controls.forEach(control=>{
+   if(control.dataset.proofTrashInstalled==="1")return;
+   let card=control,cardText="";
+   for(let node=control.parentElement,depth=0;node&&depth<8;node=node.parentElement,depth++){
+    const t=(node.innerText||"").replace(/\\s+/g," ").trim(),n=proofNorm(t);
+    if(/\\b\\d{4}\\b/.test(t)&&/questoes?/i.test(t)&&n.includes("resolver prova")){card=node;cardText=n;break;}
+   }
+   if(!cardText)cardText=proofNorm(card.innerText||card.textContent||"");
+   const proof=knownProofs.find(p=>p.name&&cardText.includes(proofNorm(p.name)))||
+    knownProofs.find(p=>p.year&&cardText.includes(proofNorm(p.year))&&(!p.board||cardText.includes(proofNorm(p.board))));
+   if(!proof||!proof.id)return;
+   const del=inner.createElement("button");del.type="button";del.className="proof-delete";del.dataset.proofTrash="1";del.title="Excluir prova";del.setAttribute("aria-label","Excluir "+(proof.name||"prova"));
+   del.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+   del.style.cssText="display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;margin-left:8px;border:1px solid #713333;border-radius:10px;background:#291515;color:#ff7777;cursor:pointer;vertical-align:middle";
+   const row=control.parentElement;
+   if(row){row.style.display="flex";row.style.alignItems="center";row.style.gap="8px";control.style.flex="1 1 auto";control.style.minWidth="0";control.insertAdjacentElement("afterend",del);}
+   else control.insertAdjacentElement("afterend",del);
+   control.dataset.proofTrashInstalled="1";
+   del.addEventListener("click",()=>{
+    if(!inner.defaultView.confirm("Excluir a prova “"+(proof.name||proof.id)+"” e todas as questões vinculadas a ela? Essa ação não pode ser desfeita."))return;
+    if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-delete-prova",id:proof.id},location.origin);
+   });
   });
+ }
+ function observeProofCards(){
+  const inner=bank.contentDocument;if(!inner||!inner.body||inner.__proofTrashObserver)return;
+  let queued=false;
+  const run=()=>{queued=false;attachProofTrash()};
+  inner.__proofTrashObserver=new MutationObserver(()=>{if(queued)return;queued=true;setTimeout(run,100)});
+  inner.__proofTrashObserver.observe(inner.body,{childList:true,subtree:true});
+  attachProofTrash();
+ }
+ function renderProofs(items){
+  knownProofs=Array.isArray(items)?items:[];
+  observeProofCards();
+  attachProofTrash();
  }
 
  loadBankWithPdfFixes();
@@ -685,7 +683,7 @@ window.addEventListener("message",function(event){
    const data=event.data;
    if(data&&data.type==="eear-question-bank-provas"){renderProofs(data.provas||[]);return;}
    if(data&&data.type==="eear-question-bank-prova-deleted"){requestProofs();return;}
-   if(data&&data.type==="eear-question-bank-ready"){const d=bank.contentDocument,m=d&&d.getElementById("bank-proof-manager");if(m&&m.style.display==="block")requestProofs();}
+   if(data&&data.type==="eear-question-bank-ready"){observeProofCards();requestProofs();}
    if(data&&allowed.has(data.type)){
     if(data.type==='eear-question-bank-data'&&data.data&&Array.isArray(data.data.Q)&&data.data.Q.length){
      const cloudHost=window.parent;
