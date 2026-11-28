@@ -635,16 +635,16 @@ window.addEventListener("message",function(event){
  }
  function requestProofs(){if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-list-provas"},location.origin)}
  let knownProofs=[];
- function proofNorm(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+ function proofNorm(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
  function attachProofTrash(){
   const inner=bank.contentDocument;if(!inner||!inner.body||!knownProofs.length)return;
-  const controls=Array.from(inner.querySelectorAll("button,a,[role=button]")).filter(el=>/^resolver\\s+prova$/i.test((el.innerText||el.textContent||"").replace(/\\s+/g," ").trim()));
+  const controls=Array.from(inner.querySelectorAll("button,a,[role=button]")).filter(el=>/^resolver\s+prova$/i.test((el.innerText||el.textContent||"").replace(/\s+/g," ").trim()));
   controls.forEach(control=>{
    if(control.dataset.proofTrashInstalled==="1")return;
    let card=control,cardText="";
    for(let node=control.parentElement,depth=0;node&&depth<8;node=node.parentElement,depth++){
-    const t=(node.innerText||"").replace(/\\s+/g," ").trim(),n=proofNorm(t);
-    if(/\\b\\d{4}\\b/.test(t)&&/questoes?/i.test(t)&&n.includes("resolver prova")){card=node;cardText=n;break;}
+    const t=(node.innerText||"").replace(/\s+/g," ").trim(),n=proofNorm(t);
+    if(/\b\d{4}\b/.test(t)&&/questoes?/i.test(t)&&n.includes("resolver prova")){card=node;cardText=n;break;}
    }
    if(!cardText)cardText=proofNorm(card.innerText||card.textContent||"");
    const proof=knownProofs.find(p=>p.name&&cardText.includes(proofNorm(p.name)))||
