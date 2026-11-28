@@ -618,6 +618,7 @@ window.addEventListener("message",function(event){
    })();
    `;
    (doc.head||doc.documentElement).appendChild(bridge);
+    requestProofs();observeProofCards();
    if(!doc.__eearCloudExportTimer){
     let exportAttempts=0;
     doc.__eearCloudExportTimer=setInterval(function(){
