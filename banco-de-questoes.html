@@ -36,7 +36,7 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
  const bank=document.getElementById('bank');
  async function loadBankWithPdfFixes(){
   try{
-   const source=new URL('banco-de-questoes%20(2).html?v=20261128prooftrash2',location.href);
+   const source=new URL('banco-de-questoes%20(2).html?v=20261128prooftrash3',location.href);
    const response=await fetch(source,{cache:'force-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    let html=await response.text();
@@ -604,6 +604,9 @@ window.addEventListener("message",function(event){
       if(!bankPublished&&typeof Q!=='undefined'&&Array.isArray(Q)&&Q.length){
        window.__EEAR_BANK_EXPORT__=X;
        window.parent.postMessage({type:'eear-question-bank-data',data:X,revision:Date.now(),initial:true},location.origin);
+       // A lista de provas só fica disponível quando X/Q termina de carregar.
+       // Publica nesse instante para liberar a criação das lixeiras nos cartões.
+       publishProofs();
        try{
         const appHost=window.parent&&window.parent.parent;
         if(appHost&&typeof appHost.__saveQuestionBankCloud==='function'){
