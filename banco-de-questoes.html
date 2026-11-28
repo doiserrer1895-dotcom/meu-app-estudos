@@ -36,7 +36,7 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
  const bank=document.getElementById('bank');
  async function loadBankWithPdfFixes(){
   try{
-   const source=new URL('banco-de-questoes%20(2).html?v=20261128prooftrash1',location.href);
+   const source=new URL('banco-de-questoes%20(2).html?v=20261128prooftrash2',location.href);
    const response=await fetch(source,{cache:'force-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    let html=await response.text();
@@ -651,7 +651,7 @@ window.addEventListener("message",function(event){
    let card=control,cardText="";
    for(let node=control.parentElement,depth=0;node&&depth<10;node=node.parentElement,depth++){
     const t=(node.innerText||node.textContent||"").replace(/\s+/g," ").trim(),n=proofNorm(t);
-    if(/\b\\d{4}\b/.test(t)&&/questoes?/i.test(t)&&n.includes("resolver prova")){card=node;cardText=n;break;}
+    if(/\b\d{4}\b/.test(t)&&/questoes?/i.test(t)&&n.includes("resolver prova")){card=node;cardText=n;break;}
    }
    if(!cardText)cardText=proofNorm(card.innerText||card.textContent||"");
    const proof=knownProofs.find(p=>p.name&&cardText.includes(proofNorm(p.name)))||
