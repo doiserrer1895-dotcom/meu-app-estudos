@@ -540,9 +540,21 @@ window.addEventListener("message",function(event){
     else app.insertBefore(tabs,app.firstChild);
     doc.body.appendChild(manager);
     const q=doc.getElementById("bank-proof-tab-questions"),p=doc.getElementById("bank-proof-tab-proofs");
+    let hiddenForProofs=[];
     function setTab(proofs){
      q.setAttribute("aria-pressed",String(!proofs));p.setAttribute("aria-pressed",String(proofs));
-     app.style.display=proofs?"none":"";
+     if(proofs){
+      hiddenForProofs=[];
+      let node=tabs;
+      while(node&&node!==app){
+       const parent=node.parentElement;if(!parent)break;
+       Array.from(parent.children).forEach(sibling=>{if(sibling!==node){hiddenForProofs.push([sibling,sibling.style.display]);sibling.style.display="none"}});
+       node=parent;
+      }
+     }else{
+      hiddenForProofs.forEach(([el,display])=>{el.style.display=display});
+      hiddenForProofs=[];
+     }
      manager.style.display=proofs?"block":"none";
      if(proofs)requestProofs();
     }
