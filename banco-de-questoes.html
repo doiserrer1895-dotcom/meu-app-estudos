@@ -9,7 +9,7 @@
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:#050505}
 body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans-serif}
 #bank-tools{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0d0d0d;border-bottom:1px solid #303030;flex:none}
-#bank-tools button{border:1px solid #383838;background:#171717;color:#aaa;border-radius:999px;padding:8px 18px;font:600 13px inherit;cursor:pointer}
+#bank-tools button{border:1px solid #383838;background:#171717;color:#aaa;border-radius:999px;padding:8px 18px;font:600 13px Arial,sans-serif;cursor:pointer}
 #bank-tools button[aria-pressed="true"]{background:#f5f5f5;color:#111;border-color:#f5f5f5}
 #bank-tools .bank-tool-spacer{flex:1}
 #proof-manager{display:none;flex:1;min-height:0;overflow:auto;padding:14px;background:#050505}
@@ -464,7 +464,7 @@ window.addEventListener("message",function(event){
  if(!incoming){try{window.parent.postMessage({type:"eear-question-bank-data",data:X},location.origin)}catch(e){}publishTaxonomyToParent();return;}
  if(!Array.isArray(incoming.Q)||!Array.isArray(incoming.PROVAS))return;
  if(Array.isArray(X&&X.Q)&&X.Q.length>incoming.Q.length){try{window.parent.postMessage({type:"eear-question-bank-data",data:X,revision:Date.now()},location.origin)}catch(e){}publishTaxonomyToParent();return;}
- merge(incoming,true);if(incoming.TREE_FULL&&window.__applyQuestionBankTaxonomy)window.__applyQuestionBankTaxonomy(incoming.TREE_FULL);save();render();publishTaxonomyToParent();
+ merge(incoming,true);if(incoming.TREE_FULL&&window.__applyQuestionBankTaxonomy)window.__applyQuestionBankTaxonomy(incoming.TREE_FULL);save();render();publishTaxonomyToParent();try{if(typeof publishProofs==="function")publishProofs()}catch(e){}
 });
 
 `;
@@ -552,7 +552,7 @@ window.addEventListener("message",function(event){
      return out;
     }
     function publishProofs(){
-     const proofs=proofArrays()[0]||[],questions=questionArrays()[0]||[];
+     const proofs=[...new Map(proofArrays().flat().map(p=>[String(p&&p.id||""),p])).values()],questions=questionArrays()[0]||[];
      const items=proofs.map(p=>({id:String(p&&p.id||""),name:String(p&&(p.nome||p.name)||p&&p.id||"Prova sem nome"),board:String(p&&(p.b||p.banca)||""),year:String(p&&(p.ano||p.year)||""),date:String(p&&(p.dt||p.date)||""),count:questions.filter(q=>String(q&&q.prova||"")===String(p&&p.id||"")).length}));
      window.parent.postMessage({type:"eear-question-bank-provas",provas:items},location.origin);
     }
@@ -675,6 +675,7 @@ window.addEventListener("message",function(event){
    const data=event.data;
    if(data&&data.type==="eear-question-bank-provas"){renderProofs(data.provas||[]);return;}
    if(data&&data.type==="eear-question-bank-prova-deleted"){requestProofs();return;}
+   if(data&&data.type==="eear-question-bank-ready"&&document.body.classList.contains("proofs-open"))requestProofs();
    if(data&&allowed.has(data.type)){
     if(data.type==='eear-question-bank-data'&&data.data&&Array.isArray(data.data.Q)&&data.data.Q.length){
      const cloudHost=window.parent;
