@@ -509,12 +509,31 @@ window.addEventListener("message",function(event){
     (doc.head||doc.documentElement).appendChild(layout);
    }
    function installProofUI(){
-    const duplicateTabs=doc.getElementById("bank-proof-tabs");
-    const duplicateManager=doc.getElementById("bank-proof-manager");
-    const duplicateStyle=doc.getElementById("bank-proof-ui-style");
-    if(duplicateTabs)duplicateTabs.remove();
-    if(duplicateManager)duplicateManager.remove();
-    if(duplicateStyle)duplicateStyle.remove();
+    const oldTabs=doc.getElementById("bank-proof-tabs");
+    if(oldTabs)oldTabs.remove();
+    let style=doc.getElementById("bank-proof-ui-style");
+    if(!style){
+     style=doc.createElement("style");style.id="bank-proof-ui-style";
+     style.textContent='#bank-proof-manager{display:block!important;margin:14px 0;padding:14px;background:#080808;color:#f5f5f5;border:1px solid #303030;border-radius:12px}#bank-proof-manager h2{font-size:16px;margin:2px 0 5px}#bank-proof-manager .proof-subtitle{color:#999;margin:0 0 12px;font-size:12px}#bank-proof-list{display:flex;flex-direction:column;gap:8px}.proof-row{display:flex;align-items:center;gap:12px;padding:12px;background:#111;border:1px solid #303030;border-radius:10px}.proof-info{flex:1;min-width:0}.proof-name{font-weight:700;overflow-wrap:anywhere}.proof-meta{color:#999;font-size:12px;margin-top:4px}.proof-delete{display:flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border:1px solid #713333;border-radius:10px;background:#291515;color:#ff7777;cursor:pointer}.proof-delete svg{display:block;width:19px;height:19px}.proof-empty{padding:18px 12px;text-align:center;color:#999;border:1px dashed #383838;border-radius:10px}';
+     (doc.head||doc.documentElement).appendChild(style);
+    }
+    if(doc.getElementById("bank-proof-manager"))return;
+    const app=doc.getElementById("app")||doc.body;
+    function findFilterPanel(){
+     const labels=Array.from(app.querySelectorAll("*")).filter(el=>el.children.length<=2&&(el.textContent||"").replace(/\\s+/g," ").trim().toLowerCase()==="filtros");
+     for(const label of labels){
+      let panel=label;
+      for(let i=0;i<4&&panel.parentElement&&panel.parentElement!==app;i++)panel=panel.parentElement;
+      if(panel&&panel.parentNode&&panel!==app)return panel;
+     }
+     return null;
+    }
+    const anchor=findFilterPanel();
+    if(!anchor){setTimeout(installProofUI,350);return;}
+    const manager=doc.createElement("section");manager.id="bank-proof-manager";
+    manager.innerHTML='<h2>Provas cadastradas</h2><p class="proof-subtitle">Exclua uma prova pela lixeira ao lado dela.</p><div id="bank-proof-list"><div class="proof-empty">Carregando provas…</div></div>';
+    anchor.insertAdjacentElement("afterend",manager);
+    requestProofs();
    }
    installProofUI();
    if(bridgeInstalled)return;
