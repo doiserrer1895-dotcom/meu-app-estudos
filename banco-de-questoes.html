@@ -653,7 +653,7 @@ window.addEventListener("message",function(event){
    const name=document.createElement("div");name.className="proof-name";name.textContent=p.name||"Prova sem nome";
    const meta=document.createElement("div");meta.className="proof-meta";meta.textContent=[p.board,p.year,p.date,p.count+" questões"].filter(Boolean).join(" · ");
    info.append(name,meta);
-   const del=document.createElement("button");del.type="button";del.className="proof-delete";del.title="Excluir prova";del.setAttribute("aria-label","Excluir "+(p.name||"prova"));del.textContent="▤";
+   const del=document.createElement("button");del.type="button";del.className="proof-delete";del.title="Excluir prova";del.setAttribute("aria-label","Excluir "+(p.name||"prova"));del.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
    del.addEventListener("click",()=>{if(!confirm("Excluir a prova “"+(p.name||p.id)+"” e todas as questões vinculadas a ela? Essa ação não pode ser desfeita."))return;if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-delete-prova",id:p.id},location.origin)});
    row.append(info,del);host.appendChild(row);
   });
