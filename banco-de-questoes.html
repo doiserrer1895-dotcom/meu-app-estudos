@@ -518,16 +518,20 @@ window.addEventListener("message",function(event){
     const manager=doc.createElement("section");manager.id="bank-proof-manager";manager.innerHTML='<h2>Provas</h2><p class="proof-subtitle">Todas as provas cadastradas no banco.</p><div id="bank-proof-list"><div class="proof-empty">Carregando provas…</div></div>';
     const app=doc.getElementById("app")||doc.body;
     function findFilterPanel(){
-     const nodes=Array.from(app.querySelectorAll("*")).filter(el=>{
-      const t=(el.innerText||el.textContent||"").replace(/\s+/g," ");
-      return t.includes("Filtros")&&t.includes("Escolha mais de uma opção")&&el.querySelector("button");
+     const labels=Array.from(app.querySelectorAll("*")).filter(el=>{
+      if(el.children.length>2)return false;
+      return (el.textContent||"").replace(/\s+/g," ").trim().toLowerCase()==="filtros";
      });
-     nodes.sort((a,b)=>a.querySelectorAll("*").length-b.querySelectorAll("*").length);
-     return nodes[0]||null;
+     for(const label of labels){
+      let panel=label;
+      for(let i=0;i<4&&panel.parentElement&&panel.parentElement!==app;i++)panel=panel.parentElement;
+      if(panel&&panel.parentNode&&panel!==app)return panel;
+     }
+     return null;
     }
     const anchor=findFilterPanel();
-    if(anchor&&anchor.parentNode)anchor.insertAdjacentElement("afterend",tabs);
-    else app.insertBefore(tabs,app.firstChild);
+    if(!anchor){setTimeout(installProofUI,250);return;}
+    anchor.insertAdjacentElement("beforebegin",tabs);
     doc.body.appendChild(manager);
     const q=doc.getElementById("bank-proof-tab-questions"),p=doc.getElementById("bank-proof-tab-proofs");
     let hiddenForProofs=[];
@@ -603,7 +607,7 @@ window.addEventListener("message",function(event){
     window.addEventListener("message",function(event){
      if(event.source!==window.parent||event.origin!==location.origin)return;
      const command=event.data;
-     if(command&&command.type==="app-question-bank-list-provas"){publishProofs();return}
+     if(command&&command.type==="app-question-bank-list-provas"){[0,250,700,1500].forEach(delay=>setTimeout(publishProofs,delay));return}
      if(command&&command.type==="app-question-bank-delete-prova"){deleteProof(command.id);return}
      if(command&&command.type==="app-question-bank-restore"){[100,500,1200,2500].forEach(delay=>setTimeout(publishProofs,delay));return}
     });
