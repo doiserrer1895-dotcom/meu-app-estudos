@@ -529,11 +529,11 @@ window.addEventListener("message",function(event){
      return null;
     }
     const anchor=findFilterPanel();
-    if(!anchor){setTimeout(installProofUI,350);return;}
     const manager=doc.createElement("section");manager.id="bank-proof-manager";
-    manager.innerHTML='<h2>Provas cadastradas</h2><p class="proof-subtitle">Exclua uma prova pela lixeira ao lado dela.</p><div id="bank-proof-list"><div class="proof-empty">Carregando provas…</div></div>';
-    manager.style.display="block";
-    anchor.insertAdjacentElement("afterend",manager);
+    manager.innerHTML='<h2>Provas cadastradas</h2><p class="proof-subtitle">Use a lixeira ao lado de cada prova para excluí-la.</p><div id="bank-proof-list"><div class="proof-empty">Carregando provas…</div></div>';
+    manager.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;width:100%;box-sizing:border-box;";
+    if(anchor&&anchor.parentNode)anchor.insertAdjacentElement("afterend",manager);
+    else (app||doc.body).insertBefore(manager,(app||doc.body).firstChild);
     requestProofs();
    }
    installProofUI();
