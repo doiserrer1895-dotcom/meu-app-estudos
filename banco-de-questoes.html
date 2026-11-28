@@ -7,10 +7,38 @@
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:#050505}
-#bank{display:block;width:100%;height:100%;min-height:100%;border:0;background:#050505}
+body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans-serif}
+#bank-tools{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0d0d0d;border-bottom:1px solid #303030;flex:none}
+#bank-tools button{border:1px solid #383838;background:#171717;color:#aaa;border-radius:999px;padding:8px 18px;font:600 13px inherit;cursor:pointer}
+#bank-tools button[aria-pressed="true"]{background:#f5f5f5;color:#111;border-color:#f5f5f5}
+#bank-tools .bank-tool-spacer{flex:1}
+#proof-manager{display:none;flex:1;min-height:0;overflow:auto;padding:14px;background:#050505}
+#proof-manager h2{font-size:18px;margin:4px 0 6px}
+#proof-manager .proof-subtitle{color:#999;margin:0 0 14px;font-size:13px}
+#proof-list{display:flex;flex-direction:column;gap:8px}
+.proof-row{display:flex;align-items:center;gap:12px;padding:13px;background:#111;border:1px solid #303030;border-radius:12px}
+.proof-info{flex:1;min-width:0}
+.proof-name{font-weight:700;overflow-wrap:anywhere}
+.proof-meta{color:#999;font-size:12px;margin-top:4px}
+.proof-delete{flex:none;width:38px;height:38px;border:1px solid #5a2929;border-radius:10px;background:#241313;color:#ff7777;font-size:18px;cursor:pointer}
+.proof-empty{padding:28px 12px;text-align:center;color:#999;border:1px dashed #383838;border-radius:12px}
+#bank{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0;border:0;background:#050505}
+body.proofs-open #bank{display:none}
+body.proofs-open #proof-manager{display:block}
+@media(max-width:480px){#bank-tools{padding:7px 9px}#bank-tools button{padding:8px 14px}#proof-manager{padding:10px}}
 </style>
 </head>
 <body>
+<div id="bank-tools" role="tablist" aria-label="Área do banco de questões">
+ <button type="button" id="bank-tab-questions" role="tab" aria-pressed="true">Questões</button>
+ <button type="button" id="bank-tab-proofs" role="tab" aria-pressed="false">Provas</button>
+ <span class="bank-tool-spacer"></span>
+</div>
+<section id="proof-manager" aria-label="Provas cadastradas">
+ <h2>Provas</h2>
+ <p class="proof-subtitle">Todas as provas cadastradas no banco. Use a lixeira para remover uma prova e as questões vinculadas a ela.</p>
+ <div id="proof-list"><div class="proof-empty">Carregando provas…</div></div>
+</section>
 <iframe id="bank" title="Banco de Questões EEAR" allow="fullscreen"></iframe>
 <script>
 (function(){
@@ -511,6 +539,41 @@ window.addEventListener("message",function(event){
      window.parent.postMessage({type:'eear-question-taxonomy-full',hierarchy},location.origin);
      return true;
     }
+    function proofArrays(){
+     const out=[];
+     try{if(typeof X!=="undefined"&&X&&Array.isArray(X.PROVAS))out.push(X.PROVAS)}catch(e){}
+     try{if(typeof PROVAS!=="undefined"&&Array.isArray(PROVAS)&&!out.includes(PROVAS))out.push(PROVAS)}catch(e){}
+     return out;
+    }
+    function questionArrays(){
+     const out=[];
+     try{if(typeof X!=="undefined"&&X&&Array.isArray(X.Q))out.push(X.Q)}catch(e){}
+     try{if(typeof Q!=="undefined"&&Array.isArray(Q)&&!out.includes(Q))out.push(Q)}catch(e){}
+     return out;
+    }
+    function publishProofs(){
+     const proofs=proofArrays()[0]||[],questions=questionArrays()[0]||[];
+     const items=proofs.map(p=>({id:String(p&&p.id||""),name:String(p&&(p.nome||p.name)||p&&p.id||"Prova sem nome"),board:String(p&&(p.b||p.banca)||""),year:String(p&&(p.ano||p.year)||""),date:String(p&&(p.dt||p.date)||""),count:questions.filter(q=>String(q&&q.prova||"")===String(p&&p.id||"")).length}));
+     window.parent.postMessage({type:"eear-question-bank-provas",provas:items},location.origin);
+    }
+    function deleteProof(id){
+     id=String(id||"");if(!id)return;
+     const questionLists=questionArrays(),removed=[];
+     questionLists.forEach(list=>{for(let i=list.length-1;i>=0;i--)if(String(list[i]&&list[i].prova||"")===id)removed.push(list.splice(i,1)[0])});
+     proofArrays().forEach(list=>{for(let i=list.length-1;i>=0;i--)if(String(list[i]&&list[i].id||"")===id)list.splice(i,1)});
+     try{if(typeof X!=="undefined"&&X){
+      X.PROVAS=proofArrays()[0]||[];X.Q=questionLists[0]||[];
+      if(X.IMG&&typeof X.IMG==="object")removed.forEach(q=>{if(q&&q.id)delete X.IMG[q.id];if(q&&q.x&&!questionLists.some(list=>list.some(other=>other&&String(other.x||"")===String(q.x))))delete X.IMG[q.x]});
+     }}catch(e){}
+     try{if(typeof save==="function")save();if(typeof render==="function")render()}catch(e){}
+     window.parent.postMessage({type:"eear-question-bank-prova-deleted",id,removed:removed.length},location.origin);publishProofs();
+    }
+    window.addEventListener("message",function(event){
+     if(event.source!==window.parent||event.origin!==location.origin)return;
+     const command=event.data;
+     if(command&&command.type==="app-question-bank-list-provas"){publishProofs();return}
+     if(command&&command.type==="app-question-bank-delete-prova"){deleteProof(command.id);return}
+    });
     window.addEventListener('message',function(event){
      if(event.source!==window.parent||event.origin!==location.origin)return;
      const msg=event.data;
@@ -579,10 +642,39 @@ window.addEventListener("message",function(event){
    if(pendingFilter){bank.contentWindow.postMessage(pendingFilter,location.origin);pendingFilter=null;}if(pendingParentMessage){bank.contentWindow.postMessage(pendingParentMessage,location.origin);pendingParentMessage=null;}
   }catch(error){bridgeInstalled=false;console.error('Falha ao instalar integração do Banco de Questões:',error)}
  }
+ function requestProofs(){if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-list-provas"},location.origin)}
+ function renderProofs(items){
+  const host=document.getElementById("proof-list");if(!host)return;
+  host.replaceChildren();const proofs=Array.isArray(items)?items:[];
+  proofs.sort((a,b)=>String(b.year||"").localeCompare(String(a.year||""))||String(a.name||"").localeCompare(String(b.name||"")));
+  if(!proofs.length){const empty=document.createElement("div");empty.className="proof-empty";empty.textContent="Nenhuma prova encontrada no banco.";host.appendChild(empty);return}
+  proofs.forEach(p=>{
+   const row=document.createElement("article");row.className="proof-row";
+   const info=document.createElement("div");info.className="proof-info";
+   const name=document.createElement("div");name.className="proof-name";name.textContent=p.name||"Prova sem nome";
+   const meta=document.createElement("div");meta.className="proof-meta";meta.textContent=[p.board,p.year,p.date,p.count+" questões"].filter(Boolean).join(" · ");
+   info.append(name,meta);
+   const del=document.createElement("button");del.type="button";del.className="proof-delete";del.title="Excluir prova";del.setAttribute("aria-label","Excluir "+(p.name||"prova"));del.textContent="▤";
+   del.addEventListener("click",()=>{if(!confirm("Excluir a prova “"+(p.name||p.id)+"” e todas as questões vinculadas a ela? Essa ação não pode ser desfeita."))return;if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-delete-prova",id:p.id},location.origin)});
+   row.append(info,del);host.appendChild(row);
+  });
+ }
+ document.getElementById("bank-tab-questions").addEventListener("click",()=>{
+  document.body.classList.remove("proofs-open");
+  document.getElementById("bank-tab-questions").setAttribute("aria-pressed","true");
+  document.getElementById("bank-tab-proofs").setAttribute("aria-pressed","false");
+ });
+ document.getElementById("bank-tab-proofs").addEventListener("click",()=>{
+  document.body.classList.add("proofs-open");
+  document.getElementById("bank-tab-questions").setAttribute("aria-pressed","false");
+  document.getElementById("bank-tab-proofs").setAttribute("aria-pressed","true");requestProofs();
+ });
  loadBankWithPdfFixes();
  window.addEventListener('message',function(event){
   if(event.source===bank.contentWindow){
    const data=event.data;
+   if(data&&data.type==="eear-question-bank-provas"){renderProofs(data.provas||[]);return;}
+   if(data&&data.type==="eear-question-bank-prova-deleted"){requestProofs();return;}
    if(data&&allowed.has(data.type)){
     if(data.type==='eear-question-bank-data'&&data.data&&Array.isArray(data.data.Q)&&data.data.Q.length){
      const cloudHost=window.parent;
