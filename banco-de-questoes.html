@@ -532,6 +532,7 @@ window.addEventListener("message",function(event){
     if(!anchor){setTimeout(installProofUI,350);return;}
     const manager=doc.createElement("section");manager.id="bank-proof-manager";
     manager.innerHTML='<h2>Provas cadastradas</h2><p class="proof-subtitle">Exclua uma prova pela lixeira ao lado dela.</p><div id="bank-proof-list"><div class="proof-empty">Carregando provas…</div></div>';
+    manager.style.display="block";
     anchor.insertAdjacentElement("afterend",manager);
     requestProofs();
    }
