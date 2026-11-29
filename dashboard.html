@@ -232,18 +232,19 @@ const hero=$('#hero');hero.onpointermove=e=>{const r=hero.getBoundingClientRect(
 (()=>{const cv=$('#flow'),cx=cv.getContext('2d'),mk=document.createElement('canvas'),mx=mk.getContext('2d');let W=0,H=0,dpr=1,tx=0,ty=0,hx=0,hy=0,on=false,hv=0,init=false,B=null,fade=0,fr=0,dirty=false;
 window.flowSetB=src=>{if(!src){B=null;return}const im=new Image();im.onload=()=>{B=im};im.src=src};
 const rs=()=>{dpr=Math.min(2,devicePixelRatio||1);const r=hero.getBoundingClientRect();W=r.width;H=r.height;[cv,mk].forEach(c=>{c.width=W*dpr;c.height=H*dpr});cx.setTransform(dpr,0,0,dpr,0,0);mx.setTransform(dpr,0,0,dpr,0,0)};rs();addEventListener('resize',rs);
-const mv=e=>{const r=hero.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(!init){hx=tx;hy=ty;init=true}on=true};
-hero.addEventListener('pointermove',mv);hero.addEventListener('pointerenter',mv);hero.addEventListener('pointerleave',()=>{on=false});
-const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const red=matchMedia('(prefers-reduced-motion:reduce)').matches;let raf=0;
+const wake=()=>{if(!raf&&!red)raf=requestAnimationFrame(tick)};
+const mv=e=>{const r=hero.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(!init){hx=tx;hy=ty;init=true}on=true;wake()};
+hero.addEventListener('pointermove',mv);hero.addEventListener('pointerenter',mv);hero.addEventListener('pointerleave',()=>{on=false;wake()});
 const cover=(c,im)=>{const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)/2,(H-h)/2,w,h)};
 const dab=(x,y,r,a)=>{const g=mx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${a*.5})`);g.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=g;mx.beginPath();mx.arc(x,y,r,0,7);mx.fill()};
-const tick=()=>{hv=on?Math.min(1,hv+.01):Math.max(0,hv-.03);fr++;fade=on?Math.min(1,fade+.12):Math.max(0,fade-.014);
+const tick=()=>{raf=0;hv=on?Math.min(1,hv+.01):Math.max(0,hv-.03);fr++;fade=on?Math.min(1,fade+.12):Math.max(0,fade-.014);
  if(!red){if(fr%4===0){mx.globalCompositeOperation='destination-out';mx.fillStyle='rgba(0,0,0,.018)';mx.fillRect(0,0,W,H);mx.globalCompositeOperation='source-over'}
   if(on){const px=hx,py=hy;hx+=(tx-hx)*.2;hy+=(ty-hy)*.2;const d=Math.hypot(hx-px,hy-py),r=62+38*hv,st=Math.max(1,Math.ceil(d/6));for(let k=1;k<=st;k++)dab(px+(hx-px)*k/st,py+(hy-py)*k/st,r,.2);dirty=true}
   if(!on&&fade===0&&dirty){mx.clearRect(0,0,W,H);dirty=false}}
  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
  if(!red&&fade>0){cx.globalAlpha=fade;cx.drawImage(mk,0,0,W,H);cx.globalAlpha=1;cx.globalCompositeOperation='source-in';if(B)cover(cx,B);else{cx.fillStyle=hero.classList.contains('has')?'rgba(160,210,255,.28)':'rgba(128,128,128,.18)';cx.fillRect(0,0,W,H)}cx.globalCompositeOperation='source-over'}
- requestAnimationFrame(tick)};requestAnimationFrame(tick);flowSetB(D.img.a?D.img.b:null)})();
+ if(on||fade>0||dirty)raf=requestAnimationFrame(tick)};flowSetB(D.img.a?D.img.b:null)})();
 
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.fx');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');if(c.classList.contains('sc')){c.style.setProperty('--ry',(x-.5)*7+'deg');c.style.setProperty('--rx',(.5-y)*6+'deg')}});
 document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.sc');if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
