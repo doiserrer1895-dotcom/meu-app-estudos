@@ -9,9 +9,9 @@
 :root{--bg:#f5f5f5;--card:#fff;--ink:#0a0a0a;--mut:#6b6b6b;--line:#e2e2e2;--g2:#a0a0a0;--soft:#efefef;--red:#e5484d;--yel:#f2b01e;--grn:#2fa56b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050505;--card:#101010;--ink:#fafafa;--mut:#8c8c8c;--line:#232323;--g2:#666;--soft:#1a1a1a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#050505;--card:#101010;--ink:#fafafa;--mut:#8c8c8c;--line:#232323;--g2:#666;--soft:#1a1a1a;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 70px}
+*{box-sizing:border-box}html{width:100%!important;height:100%!important;min-height:100dvh!important;max-width:100%!important;margin:0!important;overflow-x:hidden!important;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{width:100%!important;height:100%!important;min-height:100dvh!important;max-width:100%!important;margin:0!important;overflow-x:hidden!important;background:var(--bg);color:var(--ink);font:14px/1.55 "Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:100%!important;max-width:none!important;min-width:0!important;min-height:100dvh!important;margin:0!important;padding:22px 16px 70px}
 h1,h2,h3,.big{font-family:"Bricolage Grotesque","Manrope",sans-serif;margin:0;letter-spacing:-.03em}
 h1{font-size:44px;line-height:1;animation:up .7s cubic-bezier(.2,.8,.2,1) both}.sub{color:var(--mut);font-size:13px;margin-top:6px}.sub::first-letter{text-transform:uppercase}
 select,input,button{font:inherit;color:var(--ink)}
