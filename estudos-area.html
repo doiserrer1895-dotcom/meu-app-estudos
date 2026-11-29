@@ -886,7 +886,7 @@ function enterCommunity(){window.location.href='comunidade.html'}
 function enterCentralSettings(){inStudies=true;view='settings';render();scrollTo(0,0)}
 function backHome(){inStudies=false;render();scrollTo(0,0)}
 function homeScreen(){return `<section class="home-head"><div><div class="home-eyebrow">PAINEL GERAL</div><div class="home-greeting-line"><h1 class="home-greeting">${homeGreeting()}, ${esc(window.__displayName||"Estudante")}!</h1><button class="home-name-edit" type="button" aria-label="Editar nome" title="Editar nome">✎</button></div><div class="home-welcome">Seu progresso, suas ferramentas e sua rotina em um só lugar.</div></div><div class="home-clock"><small>HORÁRIO</small><strong id="home-time">${homeClock()}</strong></div></section><div class="home-prompt">Acesso rápido às suas áreas</div><article class="home-area constancy" aria-label="Constância Pessoal"><div class="home-art"><span class="home-symbol">◷</span></div><div class="home-info"><h2>Constância Pessoal</h2><p>Missões, hábitos, evolução e acompanhamento da sua constância.</p><button class="home-access" onclick="enterConstancia()">Acessar área <span>→</span></button></div></article><article class="home-area study"><div class="home-art"><span class="home-symbol">✦</span></div><div class="home-info"><h2>Estudos</h2><p>Questões, disciplinas, desempenho e organização em um só lugar.</p><button class="home-access" onclick="enterStudies()">Acessar área <span>→</span></button></div></article><article class="home-area community" aria-label="Comunidade"><div class="home-art"><span class="home-symbol">♧</span></div><div class="home-info"><h2>Comunidade</h2><p>Um espaço para conectar estudantes e compartilhar experiências.</p><button class="home-access" onclick="enterCommunity()">Acessar área <span>→</span></button></div></article><article class="home-area config"><div class="home-art"><span class="home-symbol">⚙</span></div><div class="home-info"><h2>Configurações</h2><p>Conta, sincronização e gerenciamento das cópias dos seus dados.</p><button class="home-access" onclick="enterCentralSettings()">Acessar área <span>→</span></button></div></article><div class="home-footer">Seu espaço, suas áreas, sua rotina.</div>`}
-function ensureQuestionBankFrame(){let frame=document.getElementById('question-bank-frame')||document.getElementById('question-bank-taxonomy-frame');if(frame)return frame;frame=document.createElement('iframe');frame.id='question-bank-taxonomy-frame';frame.className='question-bank-frame';frame.title='Banco de Questões';frame.src='banco-de-questoes.html?v=20261128eearonly8';frame.onload=function(){centerQuestionBankFrame(this)};document.body.appendChild(frame);return frame}
+function ensureQuestionBankFrame(){let frame=document.getElementById('question-bank-frame')||document.getElementById('question-bank-taxonomy-frame');if(frame)return frame;frame=document.createElement('iframe');frame.id='question-bank-taxonomy-frame';frame.className='question-bank-frame';frame.title='Banco de Questões';frame.src='banco-de-questoes.html?v=20261128eearonly9';frame.onload=function(){centerQuestionBankFrame(this)};document.body.appendChild(frame);return frame}
 function parkQuestionBankFrame(){const frame=document.getElementById('question-bank-frame')||document.getElementById('question-bank-taxonomy-frame');if(!frame)return;frame.id='question-bank-taxonomy-frame';frame.className='question-bank-frame';frame.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100dvh;min-height:0;opacity:0;pointer-events:none;visibility:visible;z-index:-1;border:0';if(frame.parentElement!==document.body)document.body.appendChild(frame)}
 function mountQuestionBankFrame(){const frame=ensureQuestionBankFrame(),shell=document.getElementById('question-bank-shell');if(!shell)return;frame.id='question-bank-frame';frame.className='question-bank-frame';frame.style.cssText='';shell.appendChild(frame)}
 
@@ -896,7 +896,7 @@ function render(){document.body.classList.remove('question-bank-fullscreen');doc
  if(view==='c')fillTop('ts','tt2',S.timer.top);if(view==='d'){fillTop('s','tp');fillTop('rsub','rtop')}if(sheet)fillTop('ss','st')}
 render();setInterval(tick,250);
 </script>
-<div id="cloud-user"><span id="cloud-email"></span><span id="cloud-status" role="status">Conectado</span><button id="cloud-backup" type="button">Baixar</button><button id="cloud-save-snapshot" type="button">Salvar cópia</button><button id="cloud-cloud-backup" type="button">Cópia nuvem</button><button id="cloud-restore" type="button">Restaurar</button><button id="cloud-import-button" type="button">Importar</button><button id="cloud-retry" type="button" hidden>Reenviar</button><button id="cloud-logout" type="button">Sair</button><input id="cloud-import-file" type="file" accept="application/json,.json" hidden></div>
+<div id="cloud-user"><span id="cloud-email"></span><span id="cloud-status" role="status">Conectado</span><button id="cloud-login" type="button" hidden>Conectar conta</button><button id="cloud-backup" type="button">Baixar</button><button id="cloud-save-snapshot" type="button">Salvar cópia</button><button id="cloud-cloud-backup" type="button">Cópia nuvem</button><button id="cloud-restore" type="button">Restaurar</button><button id="cloud-import-button" type="button">Importar</button><button id="cloud-retry" type="button" hidden>Reenviar</button><button id="cloud-logout" type="button">Sair</button><input id="cloud-import-file" type="file" accept="application/json,.json" hidden></div>
 <!-- AUTENTICAÇÃO E NUVEM: conecta a conta ao Supabase, carrega os dados privados do usuário e sincroniza alterações. Nunca inserir chave service_role neste código público. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -908,8 +908,7 @@ const layer=document.createElement('div');
 layer.id='cloud-auth';
 layer.innerHTML='<div class="panel"><h1>Meu App Estudos</h1><p id="auth-intro">Entre na sua conta para acessar seus estudos em qualquer dispositivo.</p><form id="auth-form"><label for="auth-name" id="auth-name-label" style="display:none">Seu nome</label><input id="auth-name" type="text" autocomplete="name" maxlength="60" placeholder="Como devemos te chamar?" style="display:none"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com"><label for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"><button class="primary" id="auth-submit" type="submit">Entrar</button></form><button class="switch" id="auth-switch" type="button">Criar uma conta</button><div class="message" id="auth-message" role="status"></div></div>';
 document.body.appendChild(layer);
-document.getElementById('app').style.visibility='hidden';
-document.getElementById('nav').style.visibility='hidden';
+layer.querySelector('.panel').insertAdjacentHTML('beforeend','<button class="switch" id="auth-close" type="button">Voltar ao app</button>');
 const msg=document.getElementById('auth-message');
 const submit=document.getElementById('auth-submit');
 const form=document.getElementById('auth-form');
@@ -929,6 +928,8 @@ function showApp(email){
  document.getElementById('nav').style.visibility='visible';
  document.getElementById('cloud-email').textContent=email||'Conta conectada';
  document.getElementById('cloud-user').style.display='flex';
+ document.getElementById('cloud-login').hidden=true;
+ ['cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-logout'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=false;});
 }
 function defaults(){return {edital:[],entries:[],reviews:[],tasks:[],sched:[],goal:20,goalQ:120,subjectColors:{},exam:{name:'',date:''},rem:[],sim:[],revs:[],pomo:{f:25,b:5,l:15},timer:{mode:'c',subj:'',top:'',run:0,st:0,acc:0,ph:'f',n:0},seeded:1}}
 function normalizeState(value){
@@ -1054,14 +1055,26 @@ async function init(){
   client.auth.onAuthStateChange((event)=>{
    if(event==='SIGNED_OUT'){
     activeUid=null;window.__activeUserId=null;ready=false;queuedState=null;clearTimeout(saveTimer);
-    document.getElementById('cloud-user').style.display='none';document.getElementById('app').style.visibility='hidden';document.getElementById('nav').style.visibility='hidden';
-    if(!document.body.contains(layer))document.body.appendChild(layer);
+    document.getElementById('app').style.visibility='visible';document.getElementById('nav').style.visibility='visible';
+    document.getElementById('cloud-user').style.display='flex';document.getElementById('cloud-email').textContent='Modo local';document.getElementById('cloud-status').textContent='Sem nuvem';document.getElementById('cloud-login').hidden=false;
+    ['cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-logout'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+    layer.style.display='none';
    }
   });
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
   if(data.session)await activate(data.session.user);
-  else{submit.disabled=false;message('Se ainda não tem cadastro, escolha “Criar uma conta”.');}
+  else{
+   layer.style.display='none';
+   document.getElementById('app').style.visibility='visible';
+   document.getElementById('nav').style.visibility='visible';
+   const bar=document.getElementById('cloud-user');
+   bar.style.display='flex';
+   document.getElementById('cloud-email').textContent='Modo local';
+   document.getElementById('cloud-status').textContent='Sem nuvem';
+   document.getElementById('cloud-login').hidden=false;
+   ['cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-logout'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  }
  }catch(e){submit.disabled=false;message(friendlyError(e),'error');}
 }
 switchBtn.addEventListener('click',()=>{
@@ -1095,6 +1108,8 @@ form.addEventListener('submit',async ev=>{
  }catch(e){message(friendlyError(e),'error');}
  finally{submit.disabled=false;switchBtn.disabled=false;}
 });
+document.getElementById('cloud-login').addEventListener('click',()=>{layer.style.display='flex';message('Entre para sincronizar seus estudos na nuvem.');});
+document.getElementById('auth-close').addEventListener('click',()=>{layer.style.display='none';});
 document.getElementById('cloud-logout').addEventListener('click',async()=>{
  const {error}=await client.auth.signOut();
  if(error)alert('Não foi possível sair: '+friendlyError(error));
