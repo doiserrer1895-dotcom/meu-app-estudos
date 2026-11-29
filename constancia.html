@@ -711,7 +711,7 @@ async function initConstanciaCloud(){
  const sessionResult=await CONSTANCIA_DB.auth.getSession();
  if(sessionResult.error)throw sessionResult.error;
  const user=sessionResult.data.session&&sessionResult.data.session.user;
- if(!user){window.location.href='index.html';return}
+ if(!user){constanciaCloudStatus('Modo local · sem nuvem');return}
  CONSTANCIA_USER_ID=user.id;
  const userKey=K+':'+user.id,pendingKey=K+':pending:'+user.id;
  let userCache=null,legacy=null,pending=null;
@@ -768,7 +768,7 @@ async function initConstanciaCloud(){
  CONSTANCIA_DB.auth.onAuthStateChange(function(event){if(event==='SIGNED_OUT'){CONSTANCIA_CLOUD_READY=false;CONSTANCIA_USER_ID=null;window.location.href='index.html'}});
  window.addEventListener('online',scheduleConstanciaCloud);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushConstanciaCloud()});
- await flushConstanciaCloud();
+ void flushConstanciaCloud();
 }
 const isLifestyle=k=>!!k&&(((k.id||'').toLowerCase()==='lifestyle')||((k.name||'').trim().toLowerCase()==='lifestyle'));
 const isVitalidade=k=>!!k&&(((k.id||'').toLowerCase()==='vitalidade')||((k.name||'').trim().toLowerCase()==='vitalidade'));
