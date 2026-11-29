@@ -678,7 +678,7 @@ function calcInc(){
   const qs=lista.filter(q=>norm(q.banca)===norm(S.banca));
   const pk=q=>q.prova||`${q.banca} ${q.ano}`;
   const provMap=new Map();qs.forEach(q=>{if(!provMap.has(pk(q)))provMap.set(pk(q),+q.ano||0)});
-  const provas=[...provMap.entries()].sort((a,b)=>b[1]-a[1]||String(b[0]).localeCompare(a[0])).slice(0,12).map(p=>p[0]);
+  const provas=[...provMap.entries()].sort((a,b)=>b[1]-a[1]||String(b[0]).localeCompare(a[0])).map(p=>p[0]);
   const set=new Set(provas);const q10=qs.filter(q=>set.has(pk(q)));
   const disc={},top={};
   q10.forEach(q=>{const dn=q.disciplina||'Sem disciplina';disc[dn]=(disc[dn]||0)+1;
@@ -1064,6 +1064,8 @@ function bancasBanco(){const m=new Map();fonteQuestoes().lista.forEach(q=>{const
 function resolveBanca(v){const n=norm(v);return[...bancasBanco().keys(),...BANCAS,...Object.keys(S.editais)].find(b=>norm(b)===n)||v.trim().replace(/\s+/g,' ')}
 $('#bancaPick').addEventListener('click',e=>{const c=e.target.closest('[data-banca]');if(c)setBanca(c.dataset.banca)});
 function setBanca(v){const inp=$('#bancaIn');v=(v||'').trim();if(!v){inp.value=S.banca;return}const b=resolveBanca(v);inp.value=b;if(b===S.banca)return;S.banca=b;incDisc='';save();renderAll();toast(`Banca: ${b}`)}
+function setBancaDigitando(v){const b=String(v||'').trim()?resolveBanca(v):'';if(b===S.banca)return;S.banca=b;incDisc='';save();renderAll()}
+$('#bancaIn').addEventListener('input',e=>setBancaDigitando(e.target.value));
 $('#bancaIn').addEventListener('change',e=>setBanca(e.target.value));
 $('#bancaIn').addEventListener('blur',e=>setBanca(e.target.value));
 $('#bancaIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
