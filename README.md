@@ -5,40 +5,39 @@ Aplicativo web pessoal para organizar estudos, acompanhar desempenho e acessar �
 - **Aplicativo:** https://doiserrer1895-dotcom.github.io/meu-app-estudos/
 - **Repositório:** https://github.com/doiserrer1895-dotcom/meu-app-estudos
 
-## Mapa das pastas
+## Estrutura
 
-| Local | O que tem |
+| Local | Conteúdo |
 |---|---|
-| Arquivos HTML na raiz | Páginas principais. Ficam na raiz para preservar os endereços e o GitHub Pages. |
-| `assets/` | Imagens e recursos visuais; imagens auxiliares do banco em `assets/banco-questoes/`. |
-| `banco-questoes/` | Nove pacotes GZIP do banco, manifesto e instruções. |
+| Arquivos HTML na raiz | Páginas e módulos principais do aplicativo. |
+| `assets/` | Imagens e recursos visuais, inclusive imagens do banco. |
+| `4.0/banco-de-questoes (2).html` | Fonte HTML carregada pelo Banco de Questões. |
+| `banco-questoes/` | Pacotes GZIP, manifesto, instruções e auditoria do banco. |
 | `database/` | Scripts SQL do Supabase. |
-| `docs/` | Manuais, recuperação e relatórios técnicos. |
-| `ferramentas/` | Ferramentas auxiliares de diagnóstico. |
-| `icons/` | Ícones do aplicativo. |
-| `backups/`, `.github/backups/` | Cópias históricas. |
+| `docs/` | Manuais e relatórios técnicos. |
+| `ferramentas/` | Diagnóstico auxiliar. |
+| `icons/` | Ícones do PWA. |
 | `.github/` | Configurações e automações do GitHub. |
 
-## Páginas principais
+## Páginas e módulos
 
-- `index.html`: entrada do aplicativo.
+- `index.html`: entrada e navegação central.
 - `dashboard-inicio.html`: painel inicial.
-- `estudos-area.html`: Estudos e Foco.
-- `nutricao.html`: Nutrição.
-- `constancia.html`: Constância.
-- `comunidade.html`: Comunidade e comparativos.
-- `questoes.html`: carregador do Banco de Questões.
+- `dashboard.html`: painel de estudos.
+- `estudos-area.html`: Estudos e Foco; inclui acesso aos módulos Nutrição, Constância e Comunidade.
+- `constancia.html` e `comunidade.html`: módulos acessados pela navegação.
+- `edital.html`: edital e incidência.
+- `banco-de-questoes.html`: carregador do Banco de Questões.
+- `eu-vs-plataforma.html`: comparativo de desempenho.
 - `service-worker.js` e `manifest.webmanifest`: cache e instalação.
 
-**Importante:** as páginas principais continuam na raiz porque os links atuais, o PWA e o GitHub Pages dependem desses caminhos. A organização foi feita nos materiais, scripts, documentação e ferramentas, sem deslocar as páginas usadas pelo app.
+**Importante:** não mover nem renomear páginas ou pacotes do banco sem revisar as referências e o carregamento do aplicativo.
 
 ## Manutenção e segurança
 
-1. Não mover nem renomear as páginas HTML da raiz sem revisar os links e o cache.
-2. Não renomear, separar ou recomprimir os nove arquivos GZIP.
-3. Preservar branches de backup antes de mudanças grandes.
-4. Nunca publicar senha, chave `service_role` ou segredo administrativo.
-5. Só considerar uma publicação concluída após o GitHub Pages terminar com sucesso e os fluxos principais serem verificados.
+1. Preservar os arquivos GZIP ativos e atualizar o manifesto/hashes quando houver alterações.
+2. Nunca publicar senha, chave `service_role` ou segredo administrativo.
+3. Só considerar uma publicação concluída após o GitHub Pages terminar com sucesso e os fluxos principais serem verificados.
 
 ## Documentação
 
@@ -46,4 +45,4 @@ Aplicativo web pessoal para organizar estudos, acompanhar desempenho e acessar �
 - [Como recuperar o aplicativo](docs/RECUPERAR-APP.md)
 - [Relatório de check-up](docs/CHECKUP-2026-11-12.md)
 
-Os scripts SQL ficam em `database/`. A versão 2.0 continua preservada na branch `backup-versao-2.0-2026-11-11`.
+Os scripts SQL ficam em `database/`.
