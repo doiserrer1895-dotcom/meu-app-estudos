@@ -163,7 +163,7 @@ html=html.replaceAll('.qi{display:block;max-width:100%;height:auto;','.qi{displa
    ];
    // Os pares acima são idênticos; não é necessário varrer e recriar o HTML para aplicá-los.
    const bankSaveBefore='const save=()=>idb("readwrite",X).catch(()=>toast("Não foi possível salvar no navegador. Use Exportar para guardar."));';
-   const bankSaveAfter='let bankSyncTimer=null;const save=()=>idb("readwrite",X).then(()=>{clearTimeout(bankSyncTimer);bankSyncTimer=setTimeout(()=>{try{const revision=Date.now();window.parent.postMessage({type:"eear-question-bank-data",data:X,revision},location.origin);window.parent.postMessage({type:"eear-question-taxonomy-full",hierarchy:TREE||{}},location.origin)}catch(e){}},3500)}).catch(()=>toast("Não foi possível salvar no navegador. Use Exportar para guardar."));';
+   const bankSaveAfter='let bankSyncTimer=null;const save=()=>idb("readwrite",X).then(()=>{clearTimeout(bankSyncTimer);bankSyncTimer=setTimeout(()=>{try{const revision=Date.now();window.parent.postMessage({type:"eear-question-bank-data",data:X,revision},location.origin);window.parent.postMessage({type:"eear-question-taxonomy-full",hierarchy:TREE||{}},location.origin);if(typeof window.__publishEditalIncidence==="function")window.__publishEditalIncidence()}catch(e){}},3500)}).catch(()=>toast("Não foi possível salvar no navegador. Use Exportar para guardar."));';
    if(!html.includes(bankSaveBefore))throw new Error("Não encontrei a função de salvamento do Banco de Questões.");
    html=html.replace(bankSaveBefore,bankSaveAfter);
    const bankLoadBefore='idb("readonly").then(x=>{if(x&&x.Q){X=Object.assign(X,x);merge({Q:x.Q,IMG:x.IMG,PROVAS:x.PROVAS,TREE:x.TREE},false);render()}}).catch(()=>{});';
@@ -591,6 +591,16 @@ window.addEventListener("message",function(event){
      const items=proofs.map(p=>({id:String(p&&p.id||""),name:String(p&&(p.nome||p.name)||p&&p.id||"Prova sem nome"),board:String(p&&(p.b||p.banca)||""),year:String(p&&(p.ano||p.year)||""),date:String(p&&(p.dt||p.date)||""),count:questions.filter(q=>String(q&&q.prova||"")===String(p&&p.id||"")).length}));
      window.parent.postMessage({type:"eear-question-bank-provas",provas:items},location.origin);
     }
+    const editalChannel=typeof BroadcastChannel!=="undefined"?new BroadcastChannel("eear-edital-incidence-v1"):null;
+    function publishEditalIncidence(){
+     if(!editalChannel||typeof X==="undefined"||!X||!Array.isArray(X.Q))return;
+     const years={},proofs={};
+     (Array.isArray(X.PROVAS)?X.PROVAS:[]).forEach(p=>{if(p&&p.id!=null){years[String(p.id)]=p.ano||p.year||0;proofs[String(p.id)]=p}});
+     const questions=X.Q.map(q=>{const proof=proofs[String(q&&q.prova||"")]||{};return {banca:q&&q.b||proof.b||proof.banca||"",ano:years[String(q&&q.prova||"")]||0,prova:q&&q.prova||"",disciplina:q&&q.d||"",topico:q&&(q.t||q.m)||""}});
+     editalChannel.postMessage({type:"edital-incidence-data",questions});
+    }
+    window.__publishEditalIncidence=publishEditalIncidence;
+    if(editalChannel)editalChannel.onmessage=e=>{if(e.data&&e.data.type==="edital-incidence-request")publishEditalIncidence()};
     function deleteProof(id){
      id=String(id||"");if(!id)return;
      const questionLists=questionArrays(),removed=[];
@@ -652,6 +662,7 @@ window.addEventListener("message",function(event){
        // A lista de provas só fica disponível quando X/Q termina de carregar.
        // Publica nesse instante para liberar a criação das lixeiras nos cartões.
        publishProofs();
+       publishEditalIncidence();
        try{
         const appHost=window.parent&&window.parent.parent;
         if(appHost&&typeof appHost.__saveQuestionBankCloud==='function'){
