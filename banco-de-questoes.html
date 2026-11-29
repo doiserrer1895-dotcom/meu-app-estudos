@@ -680,9 +680,6 @@ window.addEventListener("message",function(event){
   ensureProofManagerUI();
   attachProofTrash();
  }
- function proofManagerEscape(value){
-  return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- }
  function ensureProofManagerUI(){
   const inner=bank.contentDocument;if(!inner||!inner.body)return;
   let style=inner.getElementById("proof-manager-ui-style");
@@ -705,7 +702,7 @@ window.addEventListener("message",function(event){
    modal.addEventListener("click",event=>{if(event.target===modal||event.target.closest("[data-close-proof-manager]"))modal.classList.remove("open")});
   }
   if(!inner.getElementById("proof-manager-open")){
-   const heading=Array.from(inner.querySelectorAll("h1,h2,h3,h4,[role='tab'],button")).find(el=>{
+   const heading=Array.from(inner.querySelectorAll("h1,h2,h3,h4,[role='tab'],button,div,span")).find(el=>{
     if(el.closest("#proof-manager-modal"))return false;
     const label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim().toLocaleLowerCase("pt-BR");
     return label==="provas antigas"||label.startsWith("provas antigas ·")||label.startsWith("provas antigas (");
