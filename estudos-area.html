@@ -864,21 +864,10 @@ function render(){document.body.classList.remove('question-bank-fullscreen');doc
  $('#nav').innerHTML='';$('#nav').style.setProperty('display','none','important');
  if(view==='c')fillTop('ts','tt2',S.timer.top);if(view==='d'){fillTop('s','tp');fillTop('rsub','rtop')}if(sheet)fillTop('ss','st')}
 render();
-// Pré-carrega o Banco de Questões em segundo plano durante um período ocioso.
-function scheduleQuestionBankWarmup(){
- let started=false;
- const warm=()=>{
-  if(started||!inStudies||view==='s')return;
-  started=true;
-  // Criar o iframe é essencial: apenas estacionar um iframe inexistente não pré-carrega nada.
-  const frame=ensureQuestionBankFrame();
-  if(frame)parkQuestionBankFrame();
- };
- if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:4000});
- else setTimeout(warm,2200);
-}
-if(document.readyState==='complete')scheduleQuestionBankWarmup();
-else window.addEventListener('load',scheduleQuestionBankWarmup,{once:true});
+// Banco de Questões: carregamento sob demanda para evitar consumo de memória
+// e processamento enquanto o usuário está em outras abas.
+function scheduleQuestionBankWarmup(){/* carregamento ocorre somente ao abrir a aba Questões */}
+
 setInterval(tick,1000);
 </script>
 <div id="cloud-user"><span id="cloud-email"></span><span id="cloud-status" role="status">Conectado</span><button id="cloud-login" type="button" hidden>Conectar conta</button><button id="cloud-backup" type="button">Baixar</button><button id="cloud-save-snapshot" type="button">Salvar cópia</button><button id="cloud-cloud-backup" type="button">Cópia nuvem</button><button id="cloud-restore" type="button">Restaurar</button><button id="cloud-import-button" type="button">Importar</button><button id="cloud-retry" type="button" hidden>Reenviar</button><button id="cloud-logout" type="button">Sair</button><input id="cloud-import-file" type="file" accept="application/json,.json" hidden></div>
