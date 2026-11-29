@@ -315,6 +315,73 @@ input,select{background:rgba(255,255,255,.055);border-color:var(--bd);border-rad
 .theme-choice button.active{background:var(--ac);color:var(--actx);border-color:var(--ac);box-shadow:0 6px 18px rgba(127,127,127,.15)}
 :root[data-theme="light"] .theme-choice button{background:#fff;color:#111;border-color:#ddd}
 :root[data-theme="light"] .theme-choice button.active{background:#111;color:#fff;border-color:#111}
+
+/* Correções gerais de layout e responsividade da área Estudos. */
+#app{width:100%;min-width:0}
+#app>*{min-width:0}
+.card,.tile,.ldc,.question-bank-shell{min-width:0}
+.card{overflow-wrap:anywhere}
+.card svg{max-width:100%}
+.discipline-performance-chart,.weekly-study-chart,.monthly-study-chart{width:100%;max-width:720px;margin:0 auto}
+.discipline-performance-chart svg,.weekly-study-chart svg,.monthly-study-chart svg{width:100%;height:auto;display:block}
+.monthcal,.monthhead{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mday{min-width:0;overflow:hidden}
+.mday .study{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.t3,.tiles,.two,.two3,.monthstats{min-width:0}
+.tile{min-width:0;overflow-wrap:anywhere}
+.tile b{font-variant-numeric:tabular-nums}
+.ldh{min-width:0}
+.ldh .g{min-width:0;overflow:hidden}
+.ldh .pct{flex:none}
+.ldh .go{flex:none}
+input,select,textarea,button{max-width:100%;font-family:inherit}
+button{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:600px){
+ #app{padding-left:10px;padding-right:10px}
+ .card{padding:14px;margin-bottom:11px;border-radius:17px}
+ .top{font-size:18px;gap:6px}
+ .sub{font-size:12px}
+ .t3{gap:5px}
+ .t3 .tile{padding:10px 4px}
+ .t3 .tile b{font-size:clamp(14px,4.2vw,18px)}
+ .t3 .tile small{font-size:10px;line-height:1.3}
+ .monthstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .monthstats .tile b{font-size:18px}
+ .monthcal{gap:3px}
+ .mday{min-height:54px;padding:3px;border-radius:7px}
+ .mday .num{font-size:11px;margin-bottom:2px}
+ .mday .study{font-size:8px;padding:2px;margin-top:2px}
+ .calh,.calg{gap:3px}
+ .cal{border-radius:7px;font-size:12px}
+ .ldh{gap:7px;padding-left:9px;min-height:68px}
+ .ldh b{font-size:14px}
+ .ldh small{font-size:11px}
+ .ldh .go{width:38px;font-size:18px;margin-left:0}
+ .ld-edit{width:30px;height:30px}
+ .ldh .pct{font-size:12px}
+ .ldb{padding:4px 10px 13px}
+ .chips{gap:5px}
+ .chip,.fc{font-size:12px;padding:8px 10px}
+ .fr{gap:6px}
+ .fs{max-width:100%}
+ .pt{grid-template-columns:minmax(90px,1fr) 42px 34px 34px 34px 34px;gap:2px;font-size:10px}
+ .pt.ph{font-size:9px}
+ .tq{grid-template-columns:minmax(0,1fr) 40px 52px 44px;gap:3px;font-size:11px}
+ .tq.th{font-size:9px}
+ .bn{font-size:clamp(34px,10vw,48px)}
+ .bi{width:46px;height:46px}
+ .leg{gap:9px;flex-wrap:wrap;font-size:11px}
+}
+@media(max-width:380px){
+ #app{padding-left:8px;padding-right:8px}
+ .card{padding:12px;border-radius:15px}
+ .t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ldh .pct{display:none}
+ .pt{grid-template-columns:minmax(78px,1fr) 36px 30px 30px 30px 30px;font-size:9px}
+ .tq{grid-template-columns:minmax(0,1fr) 34px 44px 38px;font-size:10px}
+ .mday{min-height:48px}
+}
 </style>
 </head><body class="embedded"><div id="app"></div><div id="nav"><div></div></div>
 <!-- SCRIPT PRINCIPAL: controla a tela inicial, disciplinas, cronograma, registros, desempenho e salvamento local temporário. A sincronização da conta com a nuvem fica no bloco de autenticação mais abaixo. -->
@@ -373,7 +440,7 @@ function shift(k){if(mode==='w')ref.setDate(ref.getDate()+7*k);else if(mode==='m
 function setMode(m){mode=m;ref=new Date();render()}
 
 async function syncEuVsPlatformFrame(){
- const frame=document.querySelector('iframe[title="Eu versus semana"]');if(!frame)return;
+ const frame=document.querySelector('iframe[title="Eu vs Plataforma"],iframe[title="Eu versus semana"]');if(!frame)return;
  // O histórico atual do app é a fonte oficial. Não mesclar totais/sessões antigos da nuvem,
  // pois isso faria um estudo apagado reaparecer no gráfico.
  const entries=[].concat(Array.isArray(S.entries)?S.entries:[],Array.isArray(S.sim)?S.sim:[]).filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(String(e.date||"")));
