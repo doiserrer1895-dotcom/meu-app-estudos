@@ -153,7 +153,7 @@ html,body{min-height:100%;background:#000!important;color-scheme:dark}body,.main
 <button class="navitem active" data-page="home" onclick="route('home',this)"><span class="ico">⌂</span>Início</button>
 <div class="navlabel">ÁREAS DO APP</div>
 <div class="group" id="g-study"><button class="navitem" onclick="toggleGroup('g-study')"> <span class="ico">▤</span> Estudos <span style="margin-left:auto">⌄</span></button><div class="subitems">
-<button class="subitem" data-page="study-d" onclick="route('study-d',this)"><span class="tool-ico" data-icon="d">▦</span>Visão geral</button>
+<button class="subitem" data-page="study-d" onclick="route('study-d',this)"><span class="tool-ico" data-icon="d">▦</span>Dashboard</button>
 
 <button class="subitem" data-page="study-s" onclick="route('study-s',this)">
 <span class="tool-ico">▤</span>Banco de Questões</button>
@@ -165,7 +165,7 @@ html,body{min-height:100%;background:#000!important;color-scheme:dark}body,.main
 </aside><main class="main"><header class="topbar"><div class="lefttop"><button class="hamb" onclick="drawer(true)" aria-label="Abrir menu">☰</button><div class="crumb" id="crumb"><b>Início / Painel geral</b></div></div><div class="top-actions"></div></header><div class="content"><section class="dashboardHome visible" id="dashboardHome" aria-label="Início · Painel geral"><iframe class="dashboardFrameMain" id="dashboardFrameMain" title="Painel geral" src="dashboard-inicio.html?v=20261127cloudsync3"></iframe></section>
 <iframe class="appframe" id="appframe" title="Área do aplicativo" src="about:blank" style="display:none"></iframe><iframe class="appframe" id="studyframe" title="Área de Estudos" src="about:blank" style="display:none"></iframe></div></main></div>
 <script>
-const names={'home':'Início / Painel geral','study-d':'Estudos / Visão geral','study-s':'Estudos / Questões','study-f':'Estudos / Desempenho','constancy':'Constância pessoal / Visão geral','constancy-field':'Constância pessoal / Campo','constancy-profile':'Constância pessoal / Perfil','community':'Comunidade / Ranking','community-friends':'Comunidade / Amigos','settings':'Configurações'};
+const names={'home':'Início / Painel geral','study-d':'Estudos / Dashboard','study-s':'Estudos / Questões','study-f':'Estudos / Desempenho','constancy':'Constância pessoal / Visão geral','constancy-field':'Constância pessoal / Campo','constancy-profile':'Constância pessoal / Perfil','community':'Comunidade / Ranking','community-friends':'Comunidade / Amigos','settings':'Configurações'};
 
 function updateWelcome(){
  const now=new Date(),h=now.getHours(),part=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
