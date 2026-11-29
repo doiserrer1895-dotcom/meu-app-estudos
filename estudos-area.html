@@ -235,9 +235,9 @@ body.question-bank-fullscreen .question-bank-frame{position:absolute;inset:0;dis
 /* Dashboard de Estudos: a rolagem fica somente dentro do painel incorporado. */
 html[data-embedded="1"].study-dashboard-host,html[data-embedded="1"].study-dashboard-host body{height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;scrollbar-width:none!important;scrollbar-gutter:auto!important}
 html[data-embedded="1"].study-dashboard-host::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-html[data-embedded="1"].study-dashboard-host #app{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;overflow:hidden!important;box-sizing:border-box!important}
+html[data-embedded="1"].study-dashboard-host #app{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important}
 html[data-embedded="1"].study-dashboard-host #app>.top,html[data-embedded="1"].study-dashboard-host #app>.seg{flex:0 0 auto!important}
-html[data-embedded="1"].study-dashboard-host #study-dashboard{display:block!important;flex:1 1 0%!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important;border:0!important}
+html[data-embedded="1"].study-dashboard-host #study-dashboard{position:relative!important;left:auto!important;right:auto!important;display:block!important;flex:1 1 0%!important;align-self:stretch!important;width:100%!important;max-width:none!important;min-width:0!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;box-sizing:border-box!important}
 </style>
 <link rel="manifest" href="/meu-app-estudos/manifest.webmanifest">
 <meta name="theme-color" content="#050505">
