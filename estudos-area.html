@@ -875,6 +875,8 @@ const layer=document.createElement('div');
 layer.id='cloud-auth';
 layer.innerHTML='<div class="panel"><h1>Meu App Estudos</h1><p id="auth-intro">Entre na sua conta para acessar seus estudos em qualquer dispositivo.</p><form id="auth-form"><label for="auth-name" id="auth-name-label" style="display:none">Seu nome</label><input id="auth-name" type="text" autocomplete="name" maxlength="60" placeholder="Como devemos te chamar?" style="display:none"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com"><label for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"><button class="primary" id="auth-submit" type="submit">Entrar</button></form><button class="switch" id="auth-switch" type="button">Criar uma conta</button><div class="message" id="auth-message" role="status"></div></div>';
 document.body.appendChild(layer);
+// A autenticação da nuvem é opcional: nunca bloquear a abertura da área de Estudos.
+layer.style.display='none';
 layer.querySelector('.panel').insertAdjacentHTML('beforeend','<button class="switch" id="auth-close" type="button">Voltar ao app</button>');
 const msg=document.getElementById('auth-message');
 const submit=document.getElementById('auth-submit');
@@ -1042,7 +1044,17 @@ async function init(){
    document.getElementById('cloud-login').hidden=false;
    ['cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-logout'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
   }
- }catch(e){submit.disabled=false;message(friendlyError(e),'error');}
+ }catch(e){
+  console.warn('Nuvem indisponível; mantendo Estudos em modo local:',e);
+  layer.style.display='none';
+  document.getElementById('app').style.visibility='visible';
+  document.getElementById('nav').style.visibility='visible';
+  const bar=document.getElementById('cloud-user');bar.style.display='flex';
+  document.getElementById('cloud-email').textContent='Modo local';
+  document.getElementById('cloud-status').textContent='Sem nuvem';
+  document.getElementById('cloud-login').hidden=false;
+  ['cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-logout'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+}
 }
 switchBtn.addEventListener('click',()=>{
  creating=!creating;
