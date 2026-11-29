@@ -639,113 +639,13 @@ window.addEventListener("message",function(event){
  }
  function requestProofs(){if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-list-provas"},location.origin)}
  let knownProofs=[];
- function proofNorm(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
- function attachProofTrash(){
-  const inner=bank.contentDocument;if(!inner||!inner.body)return;
-  if(!knownProofs.length){try{const exported=inner.defaultView&&inner.defaultView.__EEAR_BANK_EXPORT__,list=exported&&Array.isArray(exported.PROVAS)?exported.PROVAS:[];knownProofs=list.map(p=>({id:String(p&&p.id||""),name:String(p&&(p.nome||p.name)||p&&p.id||"Prova sem nome"),board:String(p&&(p.b||p.banca)||""),year:String(p&&(p.ano||p.year)||""),date:String(p&&(p.dt||p.date)||"")})).filter(p=>p.id)}catch(e){}}
-  if(!knownProofs.length)return;
-  // Os cartões podem usar texto adicional/ícones no botão; não exigir igualdade exata.
-  const controls=Array.from(inner.querySelectorAll("button,a,[role=button]")).filter(el=>{
-   const label=[el.innerText,el.textContent,el.getAttribute("aria-label"),el.getAttribute("title")].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
-   return /resolver\s+prova/i.test(label);
-  });
-  controls.forEach((control,index)=>{
-   if(control.dataset.proofTrashInstalled==="1"||control.parentElement&&control.parentElement.querySelector(":scope > [data-proof-trash='1']"))return;
-   let card=control,cardText="";
-   for(let node=control.parentElement,depth=0;node&&depth<10;node=node.parentElement,depth++){
-    const t=(node.innerText||node.textContent||"").replace(/\s+/g," ").trim(),n=proofNorm(t);
-    if(/\b\d{4}\b/.test(t)&&/questoes?/i.test(t)&&n.includes("resolver prova")){card=node;cardText=n;break;}
-   }
-   if(!cardText)cardText=proofNorm(card.innerText||card.textContent||"");
-   const proof=knownProofs.find(p=>p.name&&cardText.includes(proofNorm(p.name)))||
-    knownProofs.find(p=>p.year&&cardText.includes(proofNorm(p.year))&&(!p.board||cardText.includes(proofNorm(p.board))))||knownProofs[index];
-   if(!proof||!proof.id)return;
-   const del=inner.createElement("button");del.type="button";del.className="proof-delete";del.dataset.proofTrash="1";del.title="Excluir prova";del.setAttribute("aria-label","Excluir "+(proof.name||"prova"));
-   del.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
-   del.style.cssText="display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;margin-left:8px;border:1px solid #713333;border-radius:10px;background:#291515;color:#ff7777;cursor:pointer;vertical-align:middle";
-   control.insertAdjacentElement("afterend",del);
-   control.dataset.proofTrashInstalled="1";
-   del.addEventListener("click",()=>{
-    if(!inner.defaultView.confirm("Excluir a prova “"+(proof.name||proof.id)+"” e todas as questões vinculadas a ela? Essa ação não pode ser desfeita."))return;
-    if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-delete-prova",id:proof.id},location.origin);
-   });
-  });
- }
- function observeProofCards(){
-  const inner=bank.contentDocument;if(!inner||!inner.body||inner.__proofTrashObserver)return;
-  let queued=false;
-  const run=()=>{queued=false;ensureProofManagerUI();attachProofTrash()};
-  inner.__proofTrashObserver=new MutationObserver(()=>{if(queued)return;queued=true;setTimeout(run,100)});
-  inner.__proofTrashObserver.observe(inner.body,{childList:true,subtree:true});
-  ensureProofManagerUI();
-  attachProofTrash();
- }
- function ensureProofManagerUI(){
-  const inner=bank.contentDocument;if(!inner||!inner.body)return;
-  let style=inner.getElementById("proof-manager-ui-style");
-  if(!style){style=inner.createElement("style");style.id="proof-manager-ui-style";style.textContent=
-   "#proof-manager-modal{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);color:#f5f5f5;font:14px Inter,Arial,sans-serif}"+
-   "#proof-manager-modal.open{display:flex}#proof-manager-dialog{width:min(620px,100%);max-height:min(82dvh,760px);display:flex;flex-direction:column;overflow:hidden;background:#090909;border:1px solid #383838;border-radius:16px;box-shadow:0 24px 80px #000}"+
-   ".pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #303030}.pm-head h2{margin:0;font-size:17px;color:#fff}.pm-count{font-size:12px;color:#aaa;margin-top:4px}.pm-close{width:36px;height:36px;border:1px solid #444;border-radius:9px;background:#171717;color:#fff;font-size:20px;cursor:pointer}"+
-   "#proof-manager-items{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.pm-row{display:flex;align-items:center;gap:12px;padding:12px;background:#111;border:1px solid #303030;border-radius:11px;min-width:0}.pm-info{flex:1;min-width:0}.pm-name{font-weight:750;color:#fff;overflow-wrap:anywhere}.pm-meta{margin-top:4px;color:#aaa;font-size:12px;line-height:1.5}.pm-delete{flex:none;width:40px;height:40px;border:1px solid #713333;border-radius:10px;background:#291515;color:#ff8585;font-size:18px;cursor:pointer}.pm-delete:disabled{opacity:.55;cursor:wait}.pm-empty{padding:30px 12px;text-align:center;color:#aaa;border:1px dashed #383838;border-radius:11px}"+
-   "@media(max-width:560px){#proof-manager-modal{padding:10px}#proof-manager-dialog{max-height:88dvh}.pm-head{padding:13px}.pm-row{padding:10px}}";
-   (inner.head||inner.documentElement).appendChild(style);
-  }
-  let modal=inner.getElementById("proof-manager-modal");
-  if(!modal){
-   modal=inner.createElement("div");modal.id="proof-manager-modal";
-   const dialog=inner.createElement("section");dialog.id="proof-manager-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Gerenciar provas antigas");
-   const head=inner.createElement("header");head.className="pm-head";
-   const title=inner.createElement("div");const h=inner.createElement("h2");h.textContent="Apagar provas";const count=inner.createElement("div");count.className="pm-count";count.id="proof-manager-count";title.append(h,count);
-   const close=inner.createElement("button");close.type="button";close.className="pm-close";close.textContent="×";close.setAttribute("aria-label","Fechar");close.dataset.closeProofManager="1";head.append(title,close);
-   const list=inner.createElement("div");list.id="proof-manager-items";dialog.append(head,list);modal.appendChild(dialog);inner.body.appendChild(modal);
-   modal.addEventListener("click",event=>{if(event.target===modal||event.target.closest("[data-close-proof-manager]"))modal.classList.remove("open")});
-  }
-  if(!inner.getElementById("proof-manager-open")){
-   const heading=Array.from(inner.querySelectorAll("h1,h2,h3,h4,[role='tab'],button,div,span")).find(el=>{
-    if(el.closest("#proof-manager-modal"))return false;
-    const label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim().toLocaleLowerCase("pt-BR");
-    return label==="provas antigas"||label.startsWith("provas antigas ·")||label.startsWith("provas antigas (");
-   });
-   if(heading){
-    const button=inner.createElement("button");button.id="proof-manager-open";button.type="button";button.textContent="Apagar provas";button.title="Ver e excluir provas antigas";
-    button.style.cssText="display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;margin:0 0 0 10px;padding:8px 12px;border:1px solid #713333;border-radius:9px;background:#241313;color:#ff8585;font:650 12px Inter,Arial,sans-serif;cursor:pointer;white-space:nowrap";
-    heading.style.display="inline-block";heading.style.verticalAlign="middle";heading.insertAdjacentElement("afterend",button);
-    button.addEventListener("click",()=>{renderProofManager();modal.classList.add("open")});
-   }
-  }
-  renderProofManager();
- }
- function renderProofManager(){
-  const inner=bank.contentDocument;if(!inner)return;
-  const modal=inner.getElementById("proof-manager-modal"),list=inner.getElementById("proof-manager-items"),count=inner.getElementById("proof-manager-count");
-  if(!modal||!list||!count)return;
-  count.textContent=knownProofs.length+" prova(s) cadastrada(s) no banco";
-  list.replaceChildren();
-  if(!knownProofs.length){const empty=inner.createElement("div");empty.className="pm-empty";empty.textContent="Nenhuma prova cadastrada no banco.";list.appendChild(empty);return}
-  knownProofs.forEach(proof=>{
-   const row=inner.createElement("article");row.className="pm-row";
-   const info=inner.createElement("div");info.className="pm-info";
-   const name=inner.createElement("div");name.className="pm-name";name.textContent=proof.name||"Prova sem nome";
-   const meta=inner.createElement("div");meta.className="pm-meta";
-   meta.textContent=[proof.board,proof.year,proof.date,Number(proof.count||0)+" questão(ões)"].filter(Boolean).join(" · ");
-   info.append(name,meta);
-   const del=inner.createElement("button");del.type="button";del.className="pm-delete";del.textContent="♲";del.title="Excluir esta prova e as questões vinculadas";del.setAttribute("aria-label","Excluir "+(proof.name||"prova"));
-   del.addEventListener("click",()=>{
-    if(!inner.defaultView.confirm("Excluir a prova “"+(proof.name||proof.id)+"” e todas as questões vinculadas a ela? Essa ação não pode ser desfeita."))return;
-    del.disabled=true;del.textContent="…";
-    if(bank.contentWindow)bank.contentWindow.postMessage({type:"app-question-bank-delete-prova",id:proof.id},location.origin);
-   });
-   row.append(info,del);list.appendChild(row);
-  });
- }
- function renderProofs(items){
-  knownProofs=Array.isArray(items)?items:[];
-  ensureProofManagerUI();
-  observeProofCards();
-  attachProofTrash();
-  renderProofManager();
- }
+ // Gerenciador e lixeiras de exclusão removidos a pedido do usuário.
+ function attachProofTrash(){}
+ function observeProofCards(){}
+ function ensureProofManagerUI(){}
+ function renderProofManager(){}
+ function renderProofs(items){knownProofs=Array.isArray(items)?items:[];}
+
 
  loadBankWithPdfFixes();
  window.addEventListener('message',function(event){
