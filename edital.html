@@ -658,8 +658,9 @@ let filtro='all',ordem='edital',busca='',incDisc='';
 function cor(nome){const k=norm(nome);if(S.cores[k])return S.cores[k];if(CORES_PADRAO[k])return CORES_PADRAO[k];let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PALETA[h%PALETA.length]}
 
 /* Banco de questões: integra com o app (localStorage "bancoQuestoes" ou window.EditalTab.setQuestoes) */
+let liveBankQuestions=[],liveBankReceived=false;
 function bancoExterno(){try{const r=JSON.parse(localStorage.getItem('bancoQuestoes'));return Array.isArray(r)&&r.length?r:null}catch(e){return null}}
-function fonteQuestoes(){const ext=bancoExterno();if(ext)return{lista:ext,tipo:'banco'};if(S.questoes.length)return{lista:S.questoes,tipo:'importado'};return{lista:[],tipo:'vazio'}}
+function fonteQuestoes(){if(liveBankReceived)return{lista:liveBankQuestions,tipo:'banco'};const ext=bancoExterno();if(ext)return{lista:ext,tipo:'banco'};if(S.questoes.length)return{lista:S.questoes,tipo:'importado'};return{lista:[],tipo:'vazio'}}
 
 const edital=()=>S.editais[S.banca];
 function allTopics(){const e=edital();if(!e)return[];return e.disciplinas.flatMap(d=>d.topicos.map(t=>({...t,disc:d.nome,discId:d.id})))}
@@ -1093,6 +1094,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checaBanco
 /* API para o app principal */
 window.EditalTab={setQuestoes(l){S.questoes=Array.isArray(l)?l:[];save();renderAll()},getEstado:()=>JSON.parse(JSON.stringify(S))};
 addEventListener('storage',e=>{if(e.key==='bancoQuestoes')renderAll()});
+const editalIncidenceChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('eear-edital-incidence-v1'):null;
+if(editalIncidenceChannel){
+ editalIncidenceChannel.onmessage=event=>{const msg=event.data;if(!msg||msg.type!=='edital-incidence-data'||!Array.isArray(msg.questions))return;liveBankQuestions=msg.questions;liveBankReceived=true;renderAll()};
+ editalIncidenceChannel.postMessage({type:'edital-incidence-request'});
+}
 
 calcInc();
 renderAll();
