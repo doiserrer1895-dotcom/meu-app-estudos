@@ -667,8 +667,9 @@ let S={items:[]};
 try{const r=JSON.parse(localStorage.getItem(K));if(r&&Array.isArray(r.items))S=r}catch(e){}
 S.skills=Array.isArray(S.skills)?S.skills:[];
 // Salva primeiro no dispositivo; depois agenda a sincronização privada da conta autenticada.
-let CONSTANCIA_USER_ID=null,CONSTANCIA_DB=null,CONSTANCIA_CLOUD_READY=false,CONSTANCIA_SAVE_TIMER=null,CONSTANCIA_SAVING=false,CONSTANCIA_CLOUD_DIRTY=false;
+let CONSTANCIA_USER_ID=null,CONSTANCIA_DB=null,CONSTANCIA_CLOUD_READY=false,CONSTANCIA_SAVE_TIMER=null,CONSTANCIA_SAVING=false,CONSTANCIA_CLOUD_DIRTY=false,CONSTANCIA_LOCAL_REVISION=0;
 const save=()=>{
+ CONSTANCIA_LOCAL_REVISION++;
  try{localStorage.setItem(CONSTANCIA_USER_ID?K+':'+CONSTANCIA_USER_ID:K,JSON.stringify(S))}catch(e){}
  if(window.__constanciaCloudSave)window.__constanciaCloudSave();
 };
@@ -706,6 +707,7 @@ function scheduleConstanciaCloud(){
  CONSTANCIA_SAVE_TIMER=setTimeout(flushConstanciaCloud,650);
 }
 async function initConstanciaCloud(){
+ const localRevisionAtStart=CONSTANCIA_LOCAL_REVISION;
  if(!window.supabase||!window.supabase.createClient){constanciaCloudStatus('Biblioteca de nuvem indisponível',true);return}
  CONSTANCIA_DB=window.supabase.createClient('https://nwwwydwevgftbpjuasgz.supabase.co','sb_publishable_7-zqJxrp67zBzWZcwUmlQw_wLpb-Gqc');
  const sessionResult=await CONSTANCIA_DB.auth.getSession();
@@ -719,6 +721,17 @@ async function initConstanciaCloud(){
  try{const raw=localStorage.getItem(K);if(raw)legacy=JSON.parse(raw)}catch(e){}
  try{const raw=localStorage.getItem(pendingKey);if(raw)pending=JSON.parse(raw)}catch(e){}
  const cloudResult=await CONSTANCIA_DB.from('constancia_data').select('data').eq('user_id',user.id).maybeSingle();
+ // Se o usuário já alterou algo enquanto a nuvem carregava, a versão local tem prioridade.
+ // Isso evita que uma resposta atrasada da rede apague uma edição feita logo após abrir a tela.
+ if(CONSTANCIA_LOCAL_REVISION!==localRevisionAtStart){
+  try{localStorage.setItem(userKey,JSON.stringify(S));localStorage.setItem(pendingKey,JSON.stringify(S))}catch(e){}
+  CONSTANCIA_CLOUD_READY=true;window.__constanciaCloudSave=scheduleConstanciaCloud;
+  CONSTANCIA_DB.auth.onAuthStateChange(function(event){if(event==='SIGNED_OUT'){CONSTANCIA_CLOUD_READY=false;CONSTANCIA_USER_ID=null;window.location.href='index.html'}});
+  window.addEventListener('online',scheduleConstanciaCloud);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushConstanciaCloud()});
+  void flushConstanciaCloud();
+  return;
+ }
  if(cloudResult.error){
   console.error('Não foi possível consultar a nuvem da Constância:',cloudResult.error);
   const missingTable=cloudResult.error.code==='42P01'||cloudResult.error.code==='PGRST205';
@@ -1323,6 +1336,7 @@ function render(){
   if(on){c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}else{c.classList.add('on');void c.offsetWidth;c.classList.remove('on')}});
  const g=document.getElementById('gp');if(g){const to=+g.dataset.p;animG(GP,to);GP=to}
 }
+render();
 initConstanciaCloud().then(function(){render()}).catch(function(error){console.error('Falha ao iniciar sincronização da Constância:',error);constanciaCloudStatus('Dados locais preservados · nuvem indisponível',true);render()});
 </script>
 </body>
