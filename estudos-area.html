@@ -654,14 +654,7 @@ function ldiRefresh(){const el=$('#ldiList');if(el)el.innerHTML=ldiList()}
 function tgO(id){open[id]=!open[id];render()}
 function ldiAll(){const L=ldiFiltered(),a=L.length&&L.every(m=>open[m.id]);L.forEach(m=>open[m.id]=!a);render()}
 function tgDiff(id,d){const m=S.edital.find(x=>x.id===id);if(!m)return;m.diff=m.diff===d?'':d;save();render()}
-function vP(){const C={all:S.edital.length,prog:0,done:0,new:0};S.edital.forEach(m=>C[mStat(m).st]++);
- const L=ldiFiltered(),a=L.length&&L.every(m=>open[m.id]);
- return `<div class="top">LDI</div><div class="sub">Edital e conteúdo programático</div>
- <div class="ldsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ldq" placeholder="Buscar matéria ou tópico..." value="${esc(ldi.q)}" oninput="ldi.q=this.value;ldiRefresh()"></div>
- <div class="fr">${[['all','Todas'],['prog','Em andamento'],['done','Prontas'],['new','Não iniciadas']].map(([k,n])=>`<button class="fc ${ldi.st===k?'on':''}" onclick="ldi.st='${k}';render()">${n}<i>${C[k]}</i></button>`).join('')}</div>
- <div class="fr"><select class="fs" onchange="ldi.df=this.value;render()"><option value="all">Toda dificuldade</option>${DIFFS.map(d=>`<option value="${d}"${ldi.df===d?' selected':''}>${d}</option>`).join('')}</select><button class="fc fb" onclick="ldiAll()">${a?'Recolher tudo':'Expandir tudo'}</button></div>
- <div id="ldiList" style="margin-top:14px">${ldiList()}</div>
- <div class="card"><h2>Adicionar disciplina do banco de questões</h2><div class="add"><select id="nm"><option value="">Escolha uma disciplina</option>${opts(bankSubjects(),'')}</select><button class="btn" onclick="addM()">Adicionar</button></div><small class="sub">As disciplinas e os tópicos são carregados do banco de questões.</small></div>`+vS()}
+function vP(){return `<div style="min-height:65vh;display:grid;place-items:center;font-size:16px;font-weight:800;color:var(--muted)">Em breve</div>`}
 function addM(){const v=$('#nm').value.trim();if(v&&!S.edital.some(m=>m.name.toLowerCase()===v.toLowerCase())){const id=uid();S.edital.push({id,name:v,topics:[],days:[]});open[id]=true;save();render()}}
 function editSubject(id){const m=S.edital.find(x=>x.id===id);if(!m)return;const oldName=m.name,next=prompt('Digite o novo nome da matéria:',oldName);if(next===null)return;const name=next.trim();if(!name){alert('O nome da matéria não pode ficar vazio.');return;}if(S.edital.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){alert('Já existe uma matéria com esse nome.');return;}if(name===oldName)return;m.name=name;['entries','sched','revs','sim'].forEach(key=>(S[key]||[]).forEach(item=>{if(item.subj===oldName)item.subj=name}));if(S.timer&&S.timer.subj===oldName)S.timer.subj=name;if(S.subjectColors&&S.subjectColors[oldName]){S.subjectColors[name]=S.subjectColors[oldName];delete S.subjectColors[oldName];}save();render()}
 
