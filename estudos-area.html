@@ -497,7 +497,7 @@ function settingsPanel(){
 function getAppTheme(){try{return localStorage.getItem('app-theme-evolucao')||'dark'}catch(e){return 'dark'}}
 function setAppTheme(theme){const value=theme==='light'?'light':'dark';try{localStorage.setItem('app-theme-evolucao',value)}catch(e){}document.documentElement.setAttribute('data-theme',value);try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'app-theme-change',theme:value},location.origin)}catch(e){}if(view==='settings')render()}
 document.documentElement.setAttribute('data-theme',getAppTheme());
-function go(v){if(v!=='settings')parkCloudControls();view=v;scrollTo(0,0);render()}
+function go(v){if(!['d','p','s','c','f','settings'].includes(v))return false;if(v!=='settings')parkCloudControls();view=v;scrollTo(0,0);render();return true}window.__studyNavigate=go;
 
 
 function grid(W,H,L,T,Bt,mx,fmt){let s='';for(let i=0;i<=3;i++){const y=T+(H-Bt-T)*i/3;s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--bd)" stroke-dasharray="3 4"/><text x="${L-6}" y="${y+4}" text-anchor="end" fill="var(--mu)" font-size="10">${fmt(mx*(1-i/3))}</text>`}return s}
