@@ -60,7 +60,7 @@ function filterEmbeddedArray(source,marker,field){
 html=filterEmbeddedArray(html,"const PROVAS=","id");
 html=filterEmbeddedArray(html,"const Q=","prova");
 const mergeBefore="function merge(x,persist){";
-const mergeAfter='function merge(x,persist){x.PROVAS=(Array.isArray(x.PROVAS)?x.PROVAS:[]).filter(p=>!removedProofIds.has(String(p&&p.id||"").trim().toUpperCase()));x.Q=(Array.isArray(x.Q)?x.Q:[]).filter(q=>!removedProofIds.has(String(q&&q.prova||"").trim().toUpperCase()));';
+const mergeAfter='function merge(x,persist){x.PROVAS=(Array.isArray(x.PROVAS)?x.PROVAS:[]).filter(p=>!removedProofIds.has(String(p&&p.id||"").trim().toUpperCase()));x.Q=(Array.isArray(x.Q)?x.Q:[]).filter(q=>!removedProofIds.has(String(q&&q.prova||"").trim().toUpperCase()));if(typeof X!=="undefined"&&X){X.PROVAS=(Array.isArray(X.PROVAS)?X.PROVAS:[]).filter(p=>!removedProofIds.has(String(p&&p.id||"").trim().toUpperCase()));X.Q=(Array.isArray(X.Q)?X.Q:[]).filter(q=>!removedProofIds.has(String(q&&q.prova||"").trim().toUpperCase()));if(typeof idb==="function")idb("readwrite",X).catch(()=>{});}';
 if(!html.includes(mergeBefore))throw new Error("Função de mesclagem do banco não encontrada");
 html=html.replace(mergeBefore,mergeAfter);
 
