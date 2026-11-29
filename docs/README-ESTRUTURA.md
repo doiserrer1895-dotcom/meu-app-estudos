@@ -2,26 +2,26 @@
 
 ## Páginas do aplicativo
 
-As páginas HTML principais permanecem na raiz do repositório para preservar os endereços usados pelo GitHub Pages, pela navegação e pelo Service Worker.
+As páginas HTML principais permanecem na raiz para preservar os endereços usados pelo GitHub Pages e pela navegação.
 
-- `index.html`: entrada do app.
+- `index.html`: entrada e navegação central.
 - `dashboard-inicio.html`: painel inicial.
-- `estudos-area.html`: Estudos e Foco.
-- `nutricao.html`: Nutrição.
-- `constancia.html`: Constância.
-- `comunidade.html`: Comunidade e comparativos.
-- `questoes.html`: carregador do Banco de Questões.
+- `dashboard.html`: painel de estudos.
+- `estudos-area.html`: Estudos e Foco; inclui os módulos Nutrição, Constância e Comunidade.
+- `constancia.html` e `comunidade.html`: módulos acessados pela navegação.
+- `edital.html`: edital e incidência.
+- `banco-de-questoes.html`: carregador do Banco de Questões.
+- `eu-vs-plataforma.html`: comparativo de desempenho.
 
-## Pastas
+## Pastas e arquivos de suporte
 
-- `assets/`: imagens e recursos visuais.
-- `assets/banco-questoes/`: imagens auxiliares e arquivo `bt_questoes.json`.
-- `banco-questoes/`: nove partes GZIP do Banco de Questões, manifesto, instruções e somas de verificação. Não renomear nem recomprimir os arquivos GZIP.
+- `assets/`: imagens e recursos visuais, inclusive imagens auxiliares do banco.
+- `4.0/banco-de-questoes (2).html`: fonte HTML carregada pelo banco atual.
+- `banco-questoes/`: pacotes GZIP, manifesto, instruções e somas de verificação. Não renomear nem recomprimir os pacotes ativos.
 - `database/`: scripts SQL do Supabase.
 - `docs/`: manuais e relatórios técnicos.
-- `ferramentas/`: páginas auxiliares de diagnóstico.
+- `ferramentas/`: diagnóstico auxiliar.
 - `icons/`: ícones do PWA.
-- `backups/` e `.github/backups/`: cópias históricas.
 - `.github/`: automações e configurações do repositório.
 
 ## Banco de dados e segurança
@@ -34,4 +34,4 @@ O GitHub Pages publica a partir da raiz da branch `main`. Não mover os arquivos
 
 ## Regra para alterações
 
-Antes de mudar uma função importante, identificar o que ela lê, o que altera e onde salva os dados. Fazer mudanças pequenas e preservar uma branch de backup.
+Antes de mudar uma função importante, identificar o que ela lê, o que altera e onde salva os dados. Fazer mudanças pequenas e verificar os fluxos principais após a publicação.
