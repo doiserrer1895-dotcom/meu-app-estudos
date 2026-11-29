@@ -1,5 +1,5 @@
-// SERVICE WORKER: cache offline resiliente, mantendo o banco de questões.
-const CACHE_NAME="meu-app-estudos-shell-v226";
+// SERVICE WORKER: cache offline resiliente, priorizando HTML atualizado.
+const CACHE_NAME="meu-app-estudos-shell-v227";
 const BASE = "/meu-app-estudos/";
 const SHELL = [BASE, BASE + "index.html", BASE + "dashboard-inicio.html", BASE + "dashboard.html", BASE + "constancia.html", BASE + "comunidade.html", BASE + "eu-vs-plataforma.html", BASE + "manifest.webmanifest", BASE + "icons/icon.svg", BASE + "assets/caverna-logo.webp", BASE + "assets/caverna-loader.svg"];
 
@@ -10,7 +10,6 @@ self.addEventListener("message", (event) => {
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Arquivo opcional que falhar não deve bloquear a instalação do SW.
     await Promise.allSettled(SHELL.map(async (url) => {
       try {
         const response = await fetch(url, { cache: "reload" });
@@ -34,22 +33,20 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    // Entrega a versão já armazenada imediatamente e atualiza o cache em segundo plano.
-    const refresh = fetch(request, { cache: "no-store" }).then(async (response) => {
-      if (response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
-        const url = new URL(request.url);
-        if (!url.search) await cache.put(url.pathname, response.clone());
-      }
-      return response;
-    }).catch(() => null);
-    event.waitUntil(refresh.then(() => {}));
+    // Busca primeiro a versão publicada; usa o cache somente se estiver offline.
     event.respondWith((async () => {
       const url = new URL(request.url);
-      const cached = await caches.match(request) || await caches.match(url.pathname);
-      if (cached) return cached;
-      return await refresh || await caches.match(BASE);
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+          if (!url.search) await cache.put(url.pathname, response.clone());
+        }
+        return response;
+      } catch (_) {
+        return await caches.match(request) || await caches.match(url.pathname) || await caches.match(BASE);
+      }
     })());
     return;
   }
