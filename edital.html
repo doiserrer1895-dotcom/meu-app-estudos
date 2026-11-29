@@ -14,8 +14,7 @@ body{min-height:100%!important;height:auto!important;overflow:visible!important;
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+
 <style>
 /* Layout: painel de cabine monocromático — faixa de comando no topo, três ferramentas empilhadas (LDI → Incidência → Agenda). Cor só para status (pendente/concluído) e para as disciplinas. */
 :root{
@@ -825,10 +824,23 @@ function renderAgenda(){
 function renderAll(){calcInc();renderTop();renderLDI();renderInc();renderAgenda()}
 
 /* ================= LEITURA DO EDITAL ================= */
+let pdfJsLoadPromise=null;
+async function ensurePdfJs(){
+  if(window.pdfjsLib)return window.pdfjsLib;
+  if(!pdfJsLoadPromise)pdfJsLoadPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    script.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(new Error('Leitor de PDF não carregou.'));
+    script.onerror=()=>reject(new Error('Não foi possível carregar o leitor de PDF. Verifique a conexão ou use "Colar texto".'));
+    document.head.appendChild(script);
+  });
+  const lib=await pdfJsLoadPromise;
+  if(lib.GlobalWorkerOptions&&!lib.GlobalWorkerOptions.workerSrc)lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  return lib;
+}
 async function lerPDF(file){
-  if(!window.pdfjsLib)throw new Error('Leitor de PDF não carregou. Use "Colar texto".');
-  if(pdfjsLib.GlobalWorkerOptions&&!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';
+  const lib=await ensurePdfJs();
+  const pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise;let text='';
   for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent();let lastY=null;
     for(const it of tc.items){const y=it.transform[5];if(lastY!==null&&Math.abs(y-lastY)>2)text+='\n';text+=it.str;lastY=y;if(it.hasEOL){text+='\n';lastY=null}}
     text+='\n';$('#dropProg').style.width=(p/pdf.numPages*100)+'%';$('#dropP').textContent=`Lendo página ${p} de ${pdf.numPages}…`}
