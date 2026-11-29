@@ -861,7 +861,7 @@ function render(){document.body.classList.remove('question-bank-fullscreen');doc
  $('#app').innerHTML={d:vG,p:vP,s:vQ,c:vC,f:vF}[view]();if(view==='s')mountQuestionBankFrame();else if(view==='p'||view==='d')parkQuestionBankFrame();if(view==='f')syncEuVsPlatformFrame();const top=$('#app .top');if(top){top.style.display='flex';top.style.alignItems='center';top.style.justifyContent='space-between';top.innerHTML=esc(({d:'Visão Geral',p:'LDI',s:'Questões',c:'Foco',f:'Desempenho'})[view]||'Estudos');}
  $('#nav').innerHTML='';$('#nav').style.setProperty('display','none','important');
  if(view==='c')fillTop('ts','tt2',S.timer.top);if(view==='d'){fillTop('s','tp');fillTop('rsub','rtop')}if(sheet)fillTop('ss','st')}
-render();setInterval(tick,250);
+render();setInterval(tick,1000);
 </script>
 <div id="cloud-user"><span id="cloud-email"></span><span id="cloud-status" role="status">Conectado</span><button id="cloud-login" type="button" hidden>Conectar conta</button><button id="cloud-backup" type="button">Baixar</button><button id="cloud-save-snapshot" type="button">Salvar cópia</button><button id="cloud-cloud-backup" type="button">Cópia nuvem</button><button id="cloud-restore" type="button">Restaurar</button><button id="cloud-import-button" type="button">Importar</button><button id="cloud-retry" type="button" hidden>Reenviar</button><button id="cloud-logout" type="button">Sair</button><input id="cloud-import-file" type="file" accept="application/json,.json" hidden></div>
 <!-- AUTENTICAÇÃO E NUVEM: conecta a conta ao Supabase, carrega os dados privados do usuário e sincroniza alterações. Nunca inserir chave service_role neste código público. -->
@@ -966,8 +966,12 @@ async function activate(user){
  clearTimeout(saveTimer);queuedState=null;
  activeUid=user.id;window.__activeUserId=null;ready=false;submit.disabled=true;message('Carregando seus estudos...');
  try{
-  const result=await client.from('estudos').select('dados').eq('id',user.id).maybeSingle();
-  if(result.error)throw result.error;
+  const [result,bankResult]=await Promise.all([
+  client.from('estudos').select('dados').eq('id',user.id).maybeSingle(),
+  client.from('question_bank_data').select('data').eq('user_id',user.id).maybeSingle()
+ ]);
+ if(result.error)throw result.error;
+ if(bankResult.error)throw bankResult.error;
   const cacheKey=K+':'+user.id,pendingKey=K+':pending:'+user.id;
   let cloudState=result.data&&result.data.dados&&typeof result.data.dados==='object'?normalizeState(result.data.dados):null;
   let pending=null;
@@ -992,9 +996,7 @@ async function activate(user){
    const saved=await client.from('estudos').upsert({id:user.id,dados:S,atualizado_em:new Date().toISOString()},{onConflict:'id'});
    if(saved.error)throw saved.error;
   }
-  const bankResult=await client.from('question_bank_data').select('data').eq('user_id',user.id).maybeSingle();
-  if(bankResult.error)throw bankResult.error;
-  const cloudBankData=bankResult.data&&bankResult.data.data&&Array.isArray(bankResult.data.data.Q)?bankResult.data.data:null;
+    const cloudBankData=bankResult.data&&bankResult.data.data&&Array.isArray(bankResult.data.data.Q)?bankResult.data.data:null;
   window.__questionBankCloudCache=queuedQuestionBank||window.__pendingQuestionBankCloudData||cloudBankData||window.__questionBankCloudCache||(S.questionBank||null);
   window.__activeUserId=user.id;
   localStorage.setItem(cacheKey,JSON.stringify(S));
@@ -1280,7 +1282,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
       const registration = await navigator.serviceWorker.register(
-        "/meu-app-estudos/service-worker.js?v=60",
+        "/meu-app-estudos/service-worker.js?v=61",
         { scope: "/meu-app-estudos/", updateViaCache: "none" }
       );
       await registration.update();
