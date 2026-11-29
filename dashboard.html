@@ -114,7 +114,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .wk .c.ok .tk i{background:linear-gradient(180deg,color-mix(in srgb,var(--grn) 70%,#fff),var(--grn));opacity:1}.wk .c.t .tk i{opacity:1;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 70%,var(--bg)),var(--ink))}.wk .c.t.ok .tk i{background:linear-gradient(180deg,color-mix(in srgb,var(--grn) 70%,#fff),var(--grn))}.wk .c:hover .tk i{opacity:1;filter:brightness(1.12)}
 .wk .c span{font-size:10.5px;font-weight:600;color:var(--mut)}.wk .c.t span,.wk .c.t em{color:var(--ink)}.wk .c.t span{background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:99px;margin-top:-1px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-@media(pointer:coarse){.hero .bm i,.pb i::after,.tl2 .fl::after,.tl2 .nd2.h .dt::after{animation:none!important}.fx{transform:none!important;transition:opacity .2s ease,border-color .2s ease,box-shadow .2s ease!important}}
+@media(pointer:coarse){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.fx{transform:none!important}}
 </style>
 </head>
 <body>
@@ -184,7 +184,7 @@ const all=()=>SUBS.flatMap(([k])=>D.subs[k].map(t=>({...t,k})));
 const days=d=>Math.round((new Date(d+'T00:00')-new Date(iso(hoje)+'T00:00'))/864e5),when=n=>n<0?`atrasada há ${-n} ${n===-1?'dia':'dias'}`:n===0?'hoje':n===1?'amanhã':`em ${n} dias`;
 const mins=()=>{const f=LS.get('foco:min',null);return f==null?agg(all()).m:+f};
 
-const dayMin=k=>{const f=LS.get('foco:log',null);return f&&f[k]!=null?+f[k]:(D.log[k]||0)},WL=['D','S','T','Q','Q','S','S'];
+const dayMin=k=>+(D.log[k]||0),WL=['D','S','T','Q','Q','S','S'];
 const wkDays=()=>{const d=hoje.getDay(),mon=addD(hoje,-((d+6)%7));return[...Array(7)].map((_,i)=>addD(mon,i))};
 const wbars=(arr,ref,lbl,fmt,cf)=>{const mx=Math.max(ref,...arr.map(a=>a.v),1),H=96;return arr.map((a,i)=>{const h=a.v>0?Math.max(8,a.v/mx*H):0,ok=ref>0&&a.v>=ref;return`<div class="c${a.t?' t':''}${ok?' ok':''}" title="${lbl[i]}: ${fmt(a.v)}"><em>${a.v>0?cf(a.v):''}</em><div class="tw"><div class="tk"><i style="height:${h}px;--i:${i}"></i></div>${ref>0?`<u style="bottom:${ref/mx*H}px"></u>`:''}</div><span>${lbl[i]}</span></div>`}).join('')};
 const bars=(arr,ref,lbl,fmt)=>{const mx=Math.max(ref,...arr.map(a=>a.v),1);return arr.map((a,i)=>`<div class="c${a.t?' t':''}" title="${lbl[i]}: ${fmt(a.v)}"><i style="height:${Math.max(4,a.v/mx*52)}px;--i:${i}"></i><span>${lbl[i]}</span></div>`).join('')};
