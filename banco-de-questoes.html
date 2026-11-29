@@ -36,10 +36,34 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
  const bank=document.getElementById('bank');
  async function loadBankWithPdfFixes(){
   try{
-   const source=new URL('banco-de-questoes%20(2).html?v=20261128proofmanager1',location.href);
+   const source=new URL('4.0/banco-de-questoes%20(2).html?v=20261128restorebank1',location.href);
    const response=await fetch(source,{cache:'force-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
-   let html=await response.text();
+   
+let html=await response.text();
+const removedProofIds=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);
+function filterEmbeddedArray(source,marker,field){
+ const at=source.indexOf(marker);if(at<0)throw new Error("Array não encontrado: "+marker);
+ const start=source.indexOf("[",at);let depth=0,quote="",escaped=false,end=-1;
+ for(let i=start;i<source.length;i++){
+  const ch=source[i];
+  if(quote){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch===quote)quote="";continue;}
+  if(ch==='"'||ch==="'"){quote=ch;continue;}
+  if(ch==="[")depth++;
+  else if(ch==="]"){depth--;if(depth===0){end=i+1;break;}}
+ }
+ if(end<0)throw new Error("Array incompleto: "+marker);
+ const data=JSON.parse(source.slice(start,end));
+ const clean=data.filter(item=>!removedProofIds.has(String(field==="id"?item&&item.id:item&&item.prova||"").trim().toUpperCase()));
+ return source.slice(0,start)+JSON.stringify(clean)+source.slice(end);
+}
+html=filterEmbeddedArray(html,"const PROVAS=","id");
+html=filterEmbeddedArray(html,"const Q=","prova");
+const mergeBefore="function merge(x,persist){";
+const mergeAfter='function merge(x,persist){x.PROVAS=(Array.isArray(x.PROVAS)?x.PROVAS:[]).filter(p=>!removedProofIds.has(String(p&&p.id||"").trim().toUpperCase()));x.Q=(Array.isArray(x.Q)?x.Q:[]).filter(q=>!removedProofIds.has(String(q&&q.prova||"").trim().toUpperCase()));';
+if(!html.includes(mergeBefore))throw new Error("Função de mesclagem do banco não encontrada");
+html=html.replace(mergeBefore,mergeAfter);
+
    html=html.replaceAll('.qi{display:block;max-width:100%;height:auto;','.qi{display:block;width:100%!important;max-width:100%!important;height:auto!important;');
    html=html.replace(/<img\b[^>]*\bclass\s*=\s*["'][^"']*\bqi\b[^"']*["'][^>]*>/gi,tag=>{if(!/\bloading\s*=/.test(tag))tag=tag.replace(/^<img\b/i,'<img loading="lazy"');if(!/\bdecoding\s*=/.test(tag))tag=tag.replace(/^<img\b/i,'<img decoding="async"');return tag});
    // O banco tinha mais de 1.300 questões sendo convertidas em HTML e inseridas no DOM de uma só vez.
