@@ -114,6 +114,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .wk .c.ok .tk i{background:linear-gradient(180deg,color-mix(in srgb,var(--grn) 70%,#fff),var(--grn));opacity:1}.wk .c.t .tk i{opacity:1;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 70%,var(--bg)),var(--ink))}.wk .c.t.ok .tk i{background:linear-gradient(180deg,color-mix(in srgb,var(--grn) 70%,#fff),var(--grn))}.wk .c:hover .tk i{opacity:1;filter:brightness(1.12)}
 .wk .c span{font-size:10.5px;font-weight:600;color:var(--mut)}.wk .c.t span,.wk .c.t em{color:var(--ink)}.wk .c.t span{background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:99px;margin-top:-1px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(pointer:coarse){.hero .bm i,.pb i::after,.tl2 .fl::after,.tl2 .nd2.h .dt::after{animation:none!important}.fx{transform:none!important;transition:opacity .2s ease,border-color .2s ease,box-shadow .2s ease!important}}
 </style>
 </head>
 <body>
@@ -232,7 +233,7 @@ const hero=$('#hero');hero.onpointermove=e=>{const r=hero.getBoundingClientRect(
 (()=>{const cv=$('#flow'),cx=cv.getContext('2d'),mk=document.createElement('canvas'),mx=mk.getContext('2d');let W=0,H=0,dpr=1,tx=0,ty=0,hx=0,hy=0,on=false,hv=0,init=false,B=null,fade=0,fr=0,dirty=false;
 window.flowSetB=src=>{if(!src){B=null;return}const im=new Image();im.onload=()=>{B=im};im.src=src};
 const rs=()=>{dpr=Math.min(2,devicePixelRatio||1);const r=hero.getBoundingClientRect();W=r.width;H=r.height;[cv,mk].forEach(c=>{c.width=W*dpr;c.height=H*dpr});cx.setTransform(dpr,0,0,dpr,0,0);mx.setTransform(dpr,0,0,dpr,0,0)};rs();addEventListener('resize',rs);
-const red=matchMedia('(prefers-reduced-motion:reduce)').matches;let raf=0;
+const red=matchMedia('(prefers-reduced-motion:reduce)').matches||matchMedia('(pointer:coarse)').matches;let raf=0;
 const wake=()=>{if(!raf&&!red)raf=requestAnimationFrame(tick)};
 const mv=e=>{const r=hero.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(!init){hx=tx;hy=ty;init=true}on=true;wake()};
 hero.addEventListener('pointermove',mv);hero.addEventListener('pointerenter',mv);hero.addEventListener('pointerleave',()=>{on=false;wake()});
@@ -246,7 +247,7 @@ const tick=()=>{raf=0;hv=on?Math.min(1,hv+.01):Math.max(0,hv-.03);fr++;fade=on?M
  if(!red&&fade>0){cx.globalAlpha=fade;cx.drawImage(mk,0,0,W,H);cx.globalAlpha=1;cx.globalCompositeOperation='source-in';if(B)cover(cx,B);else{cx.fillStyle=hero.classList.contains('has')?'rgba(160,210,255,.28)':'rgba(128,128,128,.18)';cx.fillRect(0,0,W,H)}cx.globalCompositeOperation='source-over'}
  if(on||fade>0||dirty)raf=requestAnimationFrame(tick)};flowSetB(D.img.a?D.img.b:null)})();
 
-document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.fx');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');if(c.classList.contains('sc')){c.style.setProperty('--ry',(x-.5)*7+'deg');c.style.setProperty('--rx',(.5-y)*6+'deg')}});
+document.addEventListener('pointermove',e=>{if(matchMedia('(pointer:coarse)').matches)return;const c=e.target.closest&&e.target.closest('.fx');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');if(c.classList.contains('sc')){c.style.setProperty('--ry',(x-.5)*7+'deg');c.style.setProperty('--rx',(.5-y)*6+'deg')}});
 document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.sc');if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
 [['dI','#dI'],['vI','#vI'],['dP','#dP'],['dP','#dH']].forEach(([k,id])=>{$(id).value=D[k];$(id).oninput=e=>{D[k]=e.target.value;if(k==='dP'){$('#dP').value=$('#dH').value=D[k]}save();rCd()}});
 $('#gH').value=D.goal.h;$('#gQ').value=D.goal.q;$('#gH').oninput=e=>{D.goal.h=+e.target.value||0;save();rWk()};$('#gQ').oninput=e=>{D.goal.q=+e.target.value||0;save();rWk()};
