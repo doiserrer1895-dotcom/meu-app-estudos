@@ -84,8 +84,6 @@ details.card summary{cursor:pointer;font-weight:700;font-size:16px}
 .cal{aspect-ratio:1;border:1px solid var(--bd);background:var(--in);color:var(--mu);border-radius:10px;font-size:13px;cursor:pointer;padding:0}
 .cal.on{background:var(--gr);color:#04121a;border-color:var(--gr);font-weight:700}.cal.now{outline:2px solid var(--ac)}.cal.sel{outline:2px solid var(--tx)}
 .overview-streak-calendar{width:96%;margin-left:auto;margin-right:auto}.discipline-performance-chart{width:55%;margin:0 auto}.weekly-study-chart{width:86%;margin:0 auto}
-.monthly-study-chart{width:62%;margin:0 auto}.discipline-performance-chart svg,.weekly-study-chart svg{display:block;width:100%;height:auto}
-.lt{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#04121a;flex:none}
 
 .t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.t3 .tile{padding:12px 6px}.t3 .tile b{font-size:17px;margin:6px 0}.t3 .tile small{font-size:11px}
 .pb{display:inline-block;min-width:32px;text-align:center;border-radius:6px;padding:2px 4px;font-size:12px;font-weight:700;color:#04121a}
@@ -99,7 +97,6 @@ details.card summary{cursor:pointer;font-weight:700;font-size:16px}
 .tag.rv{color:var(--ac)}
 .row .done{text-decoration:line-through;opacity:.5}
 .rev-white{background:var(--in);color:var(--tx);border:1px solid var(--bd)}.rev-green{background:rgba(74,222,128,.18);color:var(--gr)}.rev-red{background:rgba(248,113,113,.18);color:var(--rd)}
-.monthcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.mday{min-width:0;min-height:72px;border:1px solid var(--bd);border-radius:9px;background:var(--in);padding:4px;font-size:11px;overflow:hidden}.mday .num{font-weight:800;font-size:13px;margin-bottom:4px}.mday.today{outline:2px solid var(--ac)}.mday.selected{border:2px solid var(--tx)}.mday .study{display:block;background:var(--card);border-radius:5px;padding:3px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.mday.emptyday{opacity:.3}.monthhead{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;color:var(--mu);font-size:11px;margin-bottom:5px}.monthstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.monthstats .tile{padding:10px 4px}.monthstats .tile b{font-size:20px}
 .ldsearch{position:relative;margin-bottom:12px}.ldsearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mu);pointer-events:none}.ldsearch input{padding-left:42px;border-radius:16px}
 .fr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .fc{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--bd);color:var(--mu);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit}.fc i{font-style:normal;background:var(--in);border-radius:99px;padding:1px 8px;font-size:12px}
@@ -113,8 +110,6 @@ details.card summary{cursor:pointer;font-weight:700;font-size:16px}
 .ldb{padding:4px 16px 16px;border-top:1px solid var(--bd)}
 
 
-.bn{font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}.bl{color:#4cc7ff;font-weight:600;margin-top:8px}.bi{width:56px;height:56px;border-radius:16px;border:1px solid var(--bd);background:var(--in);display:flex;align-items:center;justify-content:center;color:#4cc7ff;flex:none}.bi svg{width:28px;height:28px}.bf{border-top:1px solid var(--bd);margin-top:16px;padding-top:12px;color:var(--mu);font-size:13px}
-.tq{display:grid;grid-template-columns:minmax(0,1fr) 48px 66px 52px;gap:4px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}.tq span:not(:first-child){text-align:center}.tq span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tq.th{color:var(--mu);font-size:11px;font-weight:700}.tq.tt{border:0;background:var(--in);border-radius:10px;padding:9px 6px;margin-top:8px;font-weight:700}
 #cloud-user{position:fixed;z-index:15;top:8px;right:8px;display:none;align-items:center;gap:8px;padding:7px 10px;background:var(--card);border:1px solid var(--bd);border-radius:999px;color:var(--tx);font-size:11px;max-width:calc(100vw - 16px)}
 #cloud-user span{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cloud-status{font-size:10px;color:var(--gr);white-space:nowrap}
@@ -136,14 +131,6 @@ details.card summary{cursor:pointer;font-weight:700;font-size:16px}
 #cloud-auth button:disabled{opacity:.55;cursor:wait}
 
 /* Seletor visual de disciplinas no desempenho */
-.disc-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.disc-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;border:1px solid var(--bd);border-radius:13px;padding:10px 12px;background:var(--in);color:var(--tx);font:600 13px inherit;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
-.disc-chip:active{transform:scale(.97)}
-.disc-chip .mark{width:9px;height:9px;border-radius:50%;flex:none}
-.disc-chip.on{font-weight:800;box-shadow:inset 0 0 0 1px currentColor}
-.disc-chip.all{border-style:dashed}
-.disc-filter-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;color:var(--mu);font-size:12px}
-.disc-filter-head button{border:0;background:none;color:var(--ac);font:700 12px inherit;cursor:pointer;padding:5px}
 /* Central de aplicativos */
 #app.home-shell{max-width:760px;padding:clamp(18px,4vw,34px) 18px 40px}
 .home-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0 28px}
@@ -331,9 +318,6 @@ input,select{background:rgba(255,255,255,.055);border-color:var(--bd);border-rad
 .card svg{max-width:100%}
 .discipline-performance-chart,.weekly-study-chart,.monthly-study-chart{width:100%;max-width:720px;margin:0 auto}
 .discipline-performance-chart svg,.weekly-study-chart svg,.monthly-study-chart svg{width:100%;height:auto;display:block}
-.monthcal,.monthhead{grid-template-columns:repeat(7,minmax(0,1fr))}
-.mday{min-width:0;overflow:hidden}
-.mday .study{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .t3,.tiles,.two,.two3,.monthstats{min-width:0}
 .tile{min-width:0;overflow-wrap:anywhere}
 .tile b{font-variant-numeric:tabular-nums}
@@ -353,12 +337,6 @@ button{touch-action:manipulation}
  .t3 .tile{padding:10px 4px}
  .t3 .tile b{font-size:clamp(14px,4.2vw,18px)}
  .t3 .tile small{font-size:10px;line-height:1.3}
- .monthstats{grid-template-columns:repeat(2,minmax(0,1fr))}
- .monthstats .tile b{font-size:18px}
- .monthcal{gap:3px}
- .mday{min-height:54px;padding:3px;border-radius:7px}
- .mday .num{font-size:11px;margin-bottom:2px}
- .mday .study{font-size:8px;padding:2px;margin-top:2px}
  .calh,.calg{gap:3px}
  .cal{border-radius:7px;font-size:12px}
  .ldh{gap:7px;padding-left:9px;min-height:68px}
@@ -374,10 +352,6 @@ button{touch-action:manipulation}
  .fs{max-width:100%}
  .pt{grid-template-columns:minmax(90px,1fr) 42px 34px 34px 34px 34px;gap:2px;font-size:10px}
  .pt.ph{font-size:9px}
- .tq{grid-template-columns:minmax(0,1fr) 40px 52px 44px;gap:3px;font-size:11px}
- .tq.th{font-size:9px}
- .bn{font-size:clamp(34px,10vw,48px)}
- .bi{width:46px;height:46px}
  .leg{gap:9px;flex-wrap:wrap;font-size:11px}
 }
 @media(max-width:380px){
@@ -386,8 +360,6 @@ button{touch-action:manipulation}
  .t3{grid-template-columns:repeat(3,minmax(0,1fr))}
  .ldh .pct{display:none}
  .pt{grid-template-columns:minmax(78px,1fr) 36px 30px 30px 30px 30px;font-size:9px}
- .tq{grid-template-columns:minmax(0,1fr) 34px 44px 38px;font-size:10px}
- .mday{min-height:48px}
 }
 </style>
 </head><body class="embedded"><div id="app"></div><div id="nav"><div></div></div>
@@ -1245,10 +1217,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// Ajusta a altura do componente Eu vs Plataforma ao conteúdo, deixando a rolagem somente na página.
 window.addEventListener("message",function(event){
- if(event.origin!==window.location.origin||!event.data||event.data.type!=="eu-vs-plataforma-height")return;
- document.querySelectorAll('iframe[title="Eu vs Plataforma"]').forEach(function(frame){
   if(frame.contentWindow===event.source&&Number.isFinite(event.data.height))frame.style.height=Math.max(320,event.data.height)+"px";
  });
 });
