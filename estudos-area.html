@@ -424,7 +424,7 @@ function subjectColor(n){return S.subjectColors&&S.subjectColors[n]||COL[0]}
 function notifyPerformanceDashboard(){
  try{window.parent.postMessage({type:'study-performance-updated'},location.origin)}catch(e){}
 }
-S.seeded=1;const save=()=>{let cloudQueued=false;if(window.__cloudSave)cloudQueued=window.__cloudSave(S)===true;if(!cloudQueued){try{const key=window.__activeUserId?K+':'+window.__activeUserId:K;localStorage.setItem(key,JSON.stringify(S))}catch(e){}};notifyPerformanceDashboard();if(typeof syncEuVsPlatformFrame==='function')syncEuVsPlatformFrame()};
+S.seeded=1;const save=()=>{let cloudQueued=false;if(window.__cloudSave)cloudQueued=window.__cloudSave(S)===true;if(!cloudQueued){try{const key=window.__activeUserId?K+':'+window.__activeUserId:K;localStorage.setItem(key,JSON.stringify(S))}catch(e){}};notifyPerformanceDashboard()};
 let view=new URLSearchParams(location.search).get('page')||'d',mode='m',ref=new Date(),open={},inStudies=new URLSearchParams(location.search).get('embedded')==='1';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -446,47 +446,6 @@ function period(){const y=ref.getFullYear(),m=ref.getMonth();
 function shift(k){if(mode==='w')ref.setDate(ref.getDate()+7*k);else if(mode==='m'){ref.setDate(1);ref.setMonth(ref.getMonth()+k)}else{ref.setDate(1);ref.setFullYear(ref.getFullYear()+k)}render()}
 function setMode(m){mode=m;ref=new Date();render()}
 
-async function syncEuVsPlatformFrame(){
- const frame=document.querySelector('iframe[title="Eu vs Plataforma"],iframe[title="Eu versus semana"]');if(!frame)return;
- // O histórico atual do app é a fonte oficial. Não mesclar totais/sessões antigos da nuvem,
- // pois isso faria um estudo apagado reaparecer no gráfico.
- const entries=[].concat(Array.isArray(S.entries)?S.entries:[],Array.isArray(S.sim)?S.sim:[]).filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(String(e.date||"")));
- const dailyMap={},sessionMap={};
- entries.forEach(e=>{
-  const minutes=Math.max(0,Number(e.h||0)-Number(e.p||0)/60)*60;
-  if(!Number.isFinite(minutes)||minutes<=0)return;
-  const date=String(e.date);
-  dailyMap[date]=(dailyMap[date]||0)+minutes;
-  if(!e.startedAt)return;
-  const key=String(e.sessionId||("entry:"+String(e.id||date+":"+e.startedAt)));
-  const x=sessionMap[key]||(sessionMap[key]={date,startedAt:String(e.startedAt),subj:String(e.subj||""),top:String(e.top||""),minutes:0});
-  x.minutes+=minutes;
- });
- const daily=Object.keys(dailyMap).sort().map(date=>({date,minutes:Math.round(dailyMap[date])}));
- const sessions=Object.keys(sessionMap).map(k=>sessionMap[k]).filter(x=>x.minutes>0);
- const T=S.timer||{},activeFocus=T.sessionStartedAt?{date:iso(new Date(T.sessionStartedAt)),startedAt:String(T.sessionStartedAt),subj:String(T.subj||""),top:String(T.top||""),status:T.run?"Em andamento":"Em pausa",minutes:Math.max(0,Math.floor((Number(T.acc||0)+(T.run?Date.now()-Number(T.st||Date.now()):0))/60000))}:null;
- const payload={type:"eu-vs-plataforma-period",mode:mode==="w"?"w":mode==="y"?"y":"m",ref:ref.toISOString(),daily,sessions,activeFocus};
- try{if(frame.contentWindow)frame.contentWindow.postMessage(payload,location.origin)}catch(e){}
-}
-// O iframe confirma que instalou o receptor; assim nenhum envio se perde durante o carregamento.
-window.addEventListener("message",function(event){
- if(event.origin!==location.origin||!event.data||event.data.type!=="eu-vs-plataforma-ready")return;
- syncEuVsPlatformFrame();
-});
-window.addEventListener("message",function(event){
- if(event.origin!==location.origin||!event.data||event.data.type!=="eu-vs-plataforma-height")return;
- const frame=document.querySelector('iframe[title="Eu vs Plataforma"]');
- if(!frame)return;
- const height=Math.max(1050,Math.min(2400,Math.ceil(Number(event.data.height)||0)+16));
- frame.style.height=height+"px";
-});
-window.addEventListener("message",function(event){
- if(event.origin!==location.origin||!event.data||event.data.type!=="eu-vs-plataforma-height")return;
- const frame=document.querySelector('iframe[title="Eu vs Plataforma"]');
- if(!frame)return;
- const height=Math.max(1050,Math.min(2400,Math.ceil(Number(event.data.height)||0)+16));
- frame.style.height=height+"px";
-});
 function parkCloudControls(){const box=$('#cloud-user');['cloud-email','cloud-status','cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-retry','cloud-logout','cloud-import-file'].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==box)box.appendChild(el)})}
 function settingsPanel(){
  let cs='Aguardando sincronização da Constância.',cc='var(--gr)';
@@ -817,8 +776,10 @@ function vG(){return`<iframe id="study-dashboard" title="Dashboard" src="dashboa
 function delE(id){S.entries=S.entries.filter(x=>x.id!==id);save();render()}
 
 /* ---------- DESEMPENHO: EM BREVE ---------- */
-let cm=new Date(),cs=null;
-function cmv(k){cm.setDate(1);cm.setMonth(cm.getMonth()+k);cs=null;render()}
+/* Mantém apenas os gráficos semanais usados pela ferramenta Foco. */
+function pHead(){const P=period();return`<div class="top"><button onclick="shift(-1)">‹</button>${P.title}<button onclick="shift(1)">›</button></div><div class="seg">${[['w','Semana'],['m','Mês'],['y','Ano']].map(x=>`<button class="${mode===x[0]?'on':''}" onclick="setMode('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
+function hbars(B,P){const W=340,H=170,L=30,Bt=24,T=10,mx=Math.max(1,...B.map(b=>b.h)),cw=(W-L)/P.n,bw=Math.min(22,cw*.6),ch=H-Bt-T;let s=grid(W,H,L,T,Bt,mx,f1);
+function fH(es,T,B,P){const t=today(),w0=mon(t),w1=new Date(w0);w1.setDate(w0.getDate()+6);const wk=sumP(w0,w1).h;
 function vF(){return '<section class="card" style="min-height:55vh;display:grid;place-items:center;text-align:center;padding:32px"><div><div style="font-size:clamp(28px,5vw,42px);font-weight:800;letter-spacing:-.04em">Em Breve</div></div></section>'}
 
 function homeGreeting(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
