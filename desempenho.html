@@ -309,12 +309,12 @@ h1{background:linear-gradient(105deg,#d2d2d2 0 43%,#fff 47.5%,#fff 50%,#fff 52.5
 @media(max-width:560px){.tcg{grid-template-columns:repeat(2,minmax(0,1fr))}.go{flex-basis:100%}.tb2{flex:1 1 40%}}
 .tb2.armed{background:#c0392b;color:#fff;border-color:#c0392b}
 
-/* Desempenho: barra de rolagem presa à extremidade direita do quadro. */
-html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:scroll;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#777 #171717}
+/* Desempenho: usar toda a largura disponível e deixar a rolagem no limite direito do viewport. */
+html{display:block;width:100%;max-width:100%;height:auto;min-height:100%;margin:0;overflow-x:hidden;overflow-y:scroll;scrollbar-gutter:auto!important;scrollbar-width:thin;scrollbar-color:#777 #171717}
 html::-webkit-scrollbar{display:block;width:10px;height:10px}
 html::-webkit-scrollbar-track{background:#171717}
 html::-webkit-scrollbar-thumb{background:#777;border:2px solid #171717;border-radius:8px}
-body{overflow-x:visible;overflow-y:visible}
+body{width:100%;max-width:100%;margin:0;overflow-x:hidden;overflow-y:visible}
 </style>
 </head>
 <body>
