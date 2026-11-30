@@ -126,6 +126,74 @@ html,body{min-height:100%;background:#000!important;color-scheme:dark}body,.main
 #caverna-loader .cav-bar i{display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#9db7cc,#fff,#9db7cc,transparent);animation:cav-slide 2.6s cubic-bezier(.5,0,.2,1) infinite}
 @keyframes cav-slide{0%{transform:translateX(-100%)}80%,100%{transform:translateX(230%)}}
 @media(prefers-reduced-motion:reduce){#caverna-loader .cav-spin,#caverna-loader .cav-spin-fast,#caverna-loader .cav-txt h1 b,#caverna-loader .cav-halo,#caverna-loader .cav-fx:before,#caverna-loader .cav-logo,#caverna-loader .cav-mark,#caverna-loader .cav-mark-glow,#caverna-loader .cav-bar i{animation:none}#caverna-loader .cav-fx i{display:none}}
+
+/* Sidebar CAVERNA: novo visual inspirado no layout enviado; rotas originais preservadas. */
+.layout{grid-template-columns:288px minmax(0,1fr);transition:grid-template-columns .32s cubic-bezier(.3,.7,.2,1)}
+.layout.cav-collapsed{grid-template-columns:82px minmax(0,1fr)}
+.sidebar.cav-side{width:288px;min-width:0;height:100dvh;position:sticky;top:0;z-index:10;overflow:hidden;padding:0 0 12px;background:#050505;color:#f5f5f5;border-right:1px solid #292929;display:flex;flex-direction:column;transition:width .32s cubic-bezier(.3,.7,.2,1)}
+.cav-side:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(300px circle at var(--gx,50%) var(--gy,18%),rgba(255,255,255,.065),transparent 72%);z-index:0}
+.cav-brand,.cav-welcome,.cav-scroll,.cav-footer{position:relative;z-index:1}
+.cav-brand{min-height:82px;display:flex;align-items:center;gap:13px;padding:16px 20px;border-bottom:1px solid #252525}
+.cav-emblem{width:43px;height:43px;object-fit:contain;flex:none;filter:drop-shadow(0 0 9px rgba(255,255,255,.2))}
+.cav-brand-copy{display:flex;flex-direction:column;gap:4px;white-space:nowrap}
+.cav-brand-copy strong{font-size:21px;line-height:1;font-weight:900;letter-spacing:.055em;color:#fff}
+.cav-brand-copy small{font-size:9px;letter-spacing:.16em;color:#8e8e8e;font-weight:700}
+.cav-welcome{margin:14px 13px 16px!important;padding:10px!important;border-radius:17px!important;background:#111!important;border:1px solid #292929!important;box-shadow:0 8px 28px #0008!important}
+.cav-welcome .welcomeGreeting{background:linear-gradient(145deg,#1a1a1a,#0b0b0b)!important;border:1px solid #303030!important;border-radius:12px!important;padding:12px!important}
+.cav-welcome .welcomeGreeting h2{font-size:13px!important;color:#eee!important}
+.cav-welcome .welcomeClock{margin-top:8px!important}
+.cav-welcome .welcomeClock strong{font-size:28px!important;color:#fff!important;letter-spacing:-.04em}
+.cav-welcome .welcomeClock span{font-size:10px!important;color:#969696!important}
+.cav-welcome .welcomeEdit{background:#222!important;color:#eee!important;border:1px solid #383838!important}
+.cav-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 13px 12px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.cav-section{margin:0 0 16px}
+.cav-section-label{padding:0 11px 8px;color:#777;font-size:9px;letter-spacing:.17em;font-weight:850}
+.cav-navitem,.cav-side .subitem{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:43px;margin:2px 0;padding:10px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#b8b8b8;text-align:left;font:650 12px/1.2 Archivo,Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.cav-navitem:hover,.cav-side .subitem:hover{background:#171717;color:#fff;border-color:#292929}
+.cav-navitem.active,.cav-side .subitem.active{background:#f1f1f1;color:#090909;border-color:#fff;box-shadow:0 6px 22px #fff1}
+.cav-ico{display:grid;place-items:center;width:20px;height:20px;flex:none;color:currentColor}
+.cav-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cav-navtext,.cav-subitem>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cav-chevron{margin-left:auto;font-size:16px;color:#777;transition:transform .25s}
+.cav-group.expanded>.cav-group-head .cav-chevron{transform:rotate(180deg)}
+.cav-subitems{display:none;padding:4px 0 4px 14px}
+.cav-group.expanded>.cav-subitems{display:block}
+.cav-side .subitem.cav-subitem{min-height:39px;padding:8px 10px;gap:10px;color:#999;font-size:11px}
+.cav-side .subitem.cav-subitem .cav-ico svg{width:17px;height:17px}
+.cav-side .subitem.cav-subitem.active{color:#080808}
+.cav-account{margin-top:4px}
+.cav-footer{padding:10px 13px 0;border-top:1px solid #252525}
+.cav-collapse{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 12px;border:1px solid #292929;border-radius:11px;background:#101010;color:#aaa;font:650 11px Archivo,system-ui,sans-serif;cursor:pointer}
+.cav-collapse:hover{background:#1b1b1b;color:#fff}
+.cav-side .navitem:not(.cav-navitem),.cav-side .navlabel{display:none}
+.sidebar.cav-side.cav-collapsed{width:82px;padding-left:0;padding-right:0}
+.layout.cav-collapsed .sidebar.cav-side{width:82px}
+.cav-collapsed .cav-brand{justify-content:center;padding:14px 8px}
+.cav-collapsed .cav-emblem{width:43px;height:43px}
+.cav-collapsed .cav-brand-copy,.cav-collapsed .cav-welcome,.cav-collapsed .cav-section-label,.cav-collapsed .cav-navtext,.cav-collapsed .cav-chevron,.cav-collapsed .cav-subitems,.cav-collapsed .cav-collapse .cav-navtext{display:none!important}
+.cav-collapsed .cav-scroll{padding:10px 9px}
+.cav-collapsed .cav-section{margin-bottom:13px}
+.cav-collapsed .cav-navitem{justify-content:center;padding:10px 0}
+.cav-collapsed .cav-ico{width:22px;height:22px}
+.cav-collapsed .cav-footer{padding:10px 9px 0}
+.cav-collapsed .cav-collapse{justify-content:center;padding:9px 0}
+@media(max-width:800px){
+ .layout,.layout.cav-collapsed{grid-template-columns:1fr}
+ .sidebar.cav-side,.layout.cav-collapsed .sidebar.cav-side{width:288px;max-width:86vw;position:fixed;left:0;top:0;height:100dvh;transform:translateX(-102%);transition:transform .24s ease;width:288px;padding-bottom:14px}
+ .sidebar.cav-side.show{transform:translateX(0)}
+ .cav-side.cav-collapsed .cav-brand-copy,.cav-side.cav-collapsed .cav-welcome,.cav-side.cav-collapsed .cav-section-label,.cav-side.cav-collapsed .cav-navtext,.cav-side.cav-collapsed .cav-chevron,.cav-side.cav-collapsed .cav-subitems{display:initial!important}
+ .cav-side.cav-collapsed .cav-brand{justify-content:flex-start;padding:16px 20px}
+ .cav-side.cav-collapsed .cav-navitem{justify-content:flex-start;padding:10px 12px}
+ .cav-side.cav-collapsed .cav-scroll{padding:0 13px 12px}
+ .cav-side.cav-collapsed .cav-section-label{display:block!important}
+ .cav-side.cav-collapsed .cav-subitems{display:none!important}
+ .cav-side.cav-collapsed .cav-group.expanded>.cav-subitems{display:block!important}
+ .cav-side.cav-collapsed .cav-footer{padding:10px 13px 0}
+ .cav-side.cav-collapsed .cav-collapse{justify-content:flex-start;padding:9px 12px}
+ #collapseSidebar{display:none}
+}
+@media(prefers-reduced-motion:reduce){.cav-side *{transition:none!important}}
+
 </style></head>
 <body>
 <div id="caverna-loader" role="status" aria-live="polite" aria-label="Carregando seus dados">
@@ -140,29 +208,48 @@ html,body{min-height:100%;background:#000!important;color-scheme:dark}body,.main
   </main>
 </div>
 <div class="shade" id="shade" onclick="drawer(false)"></div>
-<div class="layout"><aside class="sidebar" id="sidebar">
-<div class="brand">CAVERNA<small>ESTUDOS · EVOLUÇÃO</small></div>
-<aside class="welcomePanel" id="welcomePanel" aria-label="Painel pessoal">
- <div class="welcomeGreeting">
-  <div class="welcomeNameLine"><h2><span id="welcomePart">Boa tarde</span>, <span id="welcomeName">Rafael</span>!</h2><button class="welcomeEdit" type="button" onclick="editNameFromApp()" aria-label="Editar nome" title="Editar nome">✎</button></div>
-  <div class="welcomeClock"><strong id="liveClock">--:--</strong><span id="liveDate">Carregando data...</span></div>
- </div>
-
-</aside>
-<div class="navlabel">PRINCIPAL</div>
-<button class="navitem active" data-page="home" onclick="route('home',this)"><span class="ico">⌂</span>Início</button>
-<div class="navlabel">ÁREAS DO APP</div>
-<div class="group" id="g-study"><button class="navitem" onclick="toggleGroup('g-study')"> <span class="ico">▤</span> Estudos <span style="margin-left:auto">⌄</span></button><div class="subitems">
-<button class="subitem" data-page="study-d" onclick="route('study-d',this)"><span class="tool-ico" data-icon="d">▦</span>Dashboard</button>
-<button class="subitem" data-page="study-p" onclick="route('study-p',this)"><span class="tool-ico">▧</span>Edital</button>
-
-<button class="subitem" data-page="study-s" onclick="route('study-s',this)">
-<span class="tool-ico">▤</span>Banco de Questões</button>
-<button class="subitem" data-page="study-f" onclick="route('study-f',this)"><span class="tool-ico" data-icon="f">▥</span>Desempenho</button></div></div>
-
-<div class="group" id="g-const"><button class="navitem" onclick="toggleGroup('g-const')"><span class="ico">◷</span> Constância pessoal <span style="margin-left:auto">⌄</span></button><div class="subitems"><button class="subitem" data-page="constancy" onclick="route('constancy',this)"><span class="tool-ico">⌂</span>Visão geral</button><button class="subitem" data-page="constancy-field" onclick="route('constancy-field',this)"><span class="tool-ico">✦</span>Campo</button><button class="subitem" data-page="constancy-profile" onclick="route('constancy-profile',this)"><span class="tool-ico">♙</span>Perfil</button></div></div>
-
-<div class="navlabel">SUA CONTA</div><button class="navitem" data-page="settings" onclick="route('settings',this)"><span class="ico">⚙</span> Configurações</button>
+<div class="layout" id="appLayout"><aside class="sidebar cav-side" id="sidebar" aria-label="Menu principal">
+  <div class="cav-brand">
+    <img src="/meu-app-estudos/assets/caverna-cover.svg" alt="" class="cav-emblem">
+    <div class="cav-brand-copy"><strong>CAVERNA</strong><small>ESTUDOS · EVOLUÇÃO</small></div>
+  </div>
+  <aside class="welcomePanel cav-welcome" id="welcomePanel" aria-label="Painel pessoal">
+    <div class="welcomeGreeting">
+      <div class="welcomeNameLine"><h2><span id="welcomePart">Boa tarde</span>, <span id="welcomeName">Raphael</span>!</h2><button class="welcomeEdit" type="button" onclick="editNameFromApp()" aria-label="Editar nome" title="Editar nome">✎</button></div>
+      <div class="welcomeClock"><strong id="liveClock">--:--</strong><span id="liveDate">Carregando data...</span></div>
+    </div>
+  </aside>
+  <div class="cav-scroll">
+    <div class="cav-section">
+      <div class="cav-section-label">PRINCIPAL</div>
+      <button class="cav-navitem active" data-page="home" onclick="route('home',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/></svg></span><span class="cav-navtext">Início</span></button>
+    </div>
+    <div class="cav-section">
+      <div class="cav-section-label">ÁREAS DO APP</div>
+      <div class="group cav-group" id="g-study">
+        <button class="cav-navitem cav-group-head" onclick="toggleGroup('g-study')" aria-expanded="false"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5V21M8 7h8M8 11h8"/></svg></span><span class="cav-navtext">Estudos</span><span class="cav-chevron">⌄</span></button>
+        <div class="subitems cav-subitems">
+          <button class="subitem cav-subitem" data-page="study-d" onclick="route('study-d',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span>Dashboard</span></button>
+          <button class="subitem cav-subitem" data-page="study-p" onclick="route('study-p',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8l1.5 1.5L12 7M14 9h2M8 15l1.5 1.5L12 14M14 16h2"/></svg></span><span>Edital</span></button>
+          <button class="subitem cav-subitem" data-page="study-s" onclick="route('study-s',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M8 4h10a2 2 0 0 1 2 2v12M5 7h11a2 2 0 0 1 2 2v11H5zM8 11h7M8 15h5"/></svg></span><span>Banco de Questões</span></button>
+          <button class="subitem cav-subitem" data-page="study-f" onclick="route('study-f',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 17v-5M10 17V5M15 17v-8M20 17V3"/></svg></span><span>Desempenho</span></button>
+        </div>
+      </div>
+      <div class="group cav-group" id="g-const">
+        <button class="cav-navitem cav-group-head" onclick="toggleGroup('g-const')" aria-expanded="false"><span class="cav-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="cav-navtext">Constância pessoal</span><span class="cav-chevron">⌄</span></button>
+        <div class="subitems cav-subitems">
+          <button class="subitem cav-subitem" data-page="constancy" onclick="route('constancy',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg></span><span>Visão geral</span></button>
+          <button class="subitem cav-subitem" data-page="constancy-field" onclick="route('constancy-field',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span>Campo</span></button>
+          <button class="subitem cav-subitem" data-page="constancy-profile" onclick="route('constancy-profile',this)"><span class="cav-ico"><circle cx="12" cy="8" r="3.5"/><path d="M5 21c.7-4 3-6 7-6s6.3 2 7 6"/></svg></span><span>Perfil</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="cav-section cav-account">
+      <div class="cav-section-label">SUA CONTA</div>
+      <button class="cav-navitem" data-page="settings" onclick="route('settings',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="cav-navtext">Configurações</span></button>
+    </div>
+  </div>
+  <div class="cav-footer"><button class="cav-collapse" id="collapseSidebar" type="button" onclick="toggleSidebarCollapse()"><span class="cav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m5-10 2 2-2 2"/></svg></span><span class="cav-navtext">Recolher menu</span></button></div>
 </aside><main class="main"><header class="topbar"><div class="lefttop"><button class="hamb" onclick="drawer(true)" aria-label="Abrir menu">☰</button><div class="crumb" id="crumb"><b>Início / Painel geral</b></div></div><div class="top-actions"></div></header><div class="content"><section class="dashboardHome visible" id="dashboardHome" aria-label="Início · Painel geral"><iframe class="dashboardFrameMain" id="dashboardFrameMain" title="Painel geral" src="dashboard-inicio.html?v=20261129fix2"></iframe></section>
 <iframe class="appframe" id="appframe" title="Área do aplicativo" src="about:blank" style="display:none"></iframe><iframe class="appframe" id="studyframe" title="Área de Estudos" src="about:blank" style="display:none"></iframe><iframe class="appframe" id="editalframe" title="Edital" src="about:blank" style="display:none"></iframe></div></main></div>
 <script>
@@ -177,7 +264,9 @@ function updateWelcome(){
 }
 function editNameFromApp(){for(const id of ['studyframe','appframe']){try{const fn=document.getElementById(id).contentWindow.__editDisplayName;if(typeof fn==='function'){fn();return}}catch(e){}}route('settings')}
 function drawer(open){document.getElementById('sidebar').classList.toggle('show',open);document.getElementById('shade').classList.toggle('show',open)}
-function toggleGroup(id){const g=document.getElementById(id);g.classList.toggle('expanded');g.querySelector('.navitem').classList.toggle('open',g.classList.contains('expanded'))}
+function toggleGroup(id){const g=document.getElementById(id);g.classList.toggle('expanded');const h=g.querySelector('.cav-group-head');if(h)h.setAttribute('aria-expanded',String(g.classList.contains('expanded')))}
+function toggleSidebarCollapse(){const s=document.getElementById('sidebar'),l=document.getElementById('appLayout'),c=s.classList.toggle('cav-collapsed');l.classList.toggle('cav-collapsed',c);try{localStorage.setItem('caverna-sidebar-collapsed',c?'1':'0')}catch(e){}}
+document.getElementById('sidebar').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--gx',(e.clientX-r.left)+'px');e.currentTarget.style.setProperty('--gy',(e.clientY-r.top)+'px')});try{if(localStorage.getItem('caverna-sidebar-collapsed')==='1'&&innerWidth>800){document.getElementById('sidebar').classList.add('cav-collapsed');document.getElementById('appLayout').classList.add('cav-collapsed')}}catch(e){}
 let active='home';
 let pendingAreaTab=null;
 let pendingStudyPage=null;function activateAreaTab(id,attempt=0){const f=document.getElementById('appframe');try{const w=f.contentWindow,d=f.contentDocument;if(!d||d.readyState==='loading'){if(attempt<12)setTimeout(()=>activateAreaTab(id,attempt+1),100);return}if(id.startsWith('constancy')){const v=id==='constancy'?'i':id==='constancy-field'?'c':'j';if(typeof w.go==='function'){w.go(v);return}const b=d.querySelector('[data-page="'+v+'"],[data-t="'+v+'"]');if(b){b.click();return}}if(id.startsWith('community')){const t=id==='community'?'rank':'amigos';const b=d.querySelector('[data-t="'+t+'"]');if(b){b.click();return}}if(attempt<12)setTimeout(()=>activateAreaTab(id,attempt+1),100)}catch(e){if(attempt<12)setTimeout(()=>activateAreaTab(id,attempt+1),100)}}
