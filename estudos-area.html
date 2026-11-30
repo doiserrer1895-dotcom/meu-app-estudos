@@ -135,7 +135,7 @@ details.card summary{cursor:pointer;font-weight:700;font-size:16px}
 #cloud-auth .message.ok{color:var(--gr)}
 #cloud-auth button:disabled{opacity:.55;cursor:wait}
 
-/* Seletor visual de disciplinas no desempenho */
+
 .disc-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .disc-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;border:1px solid var(--bd);border-radius:13px;padding:10px 12px;background:var(--in);color:var(--tx);font:600 13px inherit;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
 .disc-chip:active{transform:scale(.97)}
@@ -391,7 +391,7 @@ button{touch-action:manipulation}
 }
 </style>
 </head><body class="embedded"><div id="app"></div><div id="nav"><div></div></div>
-<!-- SCRIPT PRINCIPAL: controla a tela inicial, disciplinas, cronograma, registros, desempenho e salvamento local temporário. A sincronização da conta com a nuvem fica no bloco de autenticação mais abaixo. -->
+<!-- SCRIPT PRINCIPAL: controla a tela inicial, disciplinas, cronograma, registros e salvamento local temporário. -->
 <script>
 const K='estudos-v1',$=s=>document.querySelector(s);
 const COL=['#4cc7ff','#4ade80','#fbbf24','#f87171','#a78bfa','#fb923c','#2dd4bf','#f472b6','#94a3b8'];
@@ -505,7 +505,7 @@ function byS(es){const m={};es.forEach(e=>m[e.subj]=(m[e.subj]||0)+net(e));retur
 function breakdown(es){const m={};es.forEach(e=>{const k=e.top||'Geral';m[k]=(m[k]||0)+net(e)});const L=Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),t=L.reduce((s,x)=>s+x[1],0);
  return L.map(([k,h])=>{const p=t?Math.round(h/t*100):0;return`<div class="row"><div class="g"><b>${esc(k)}</b><small>${f1(h)}h · ${p}% da matéria</small><div class="bar"><i style="width:${p}%"></i></div></div></div>`}).join('')||'<div class="empty">Sem horas registradas</div>'}
 
-/* Integra as tentativas do banco EEAR ao histórico de desempenho do aplicativo. */
+
 (function(){
  const acceptedSources=new Set(['banco','prova','simulado','fonetica']);
  const unwantedProofIds=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);
