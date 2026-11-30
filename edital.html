@@ -1095,16 +1095,31 @@ document.addEventListener('input',ev=>{if(ev.target.id==='bmQ'&&BM){BM.q=ev.targ
 /* Banco de questões: lê direto do banco do app (localStorage "bancoQuestoes") */
 function bancoSig(){try{return localStorage.getItem('bancoQuestoes')||''}catch(e){return''}}
 let sigBanco=bancoSig();
-function puxarBanco(){sigBanco=bancoSig();if(typeof editalIncidenceChannel!=='undefined'&&editalIncidenceChannel)editalIncidenceChannel.postMessage({type:'edital-incidence-request'});renderAll();const ext=bancoExterno();if(!liveBankReceived&&!ext)toast('Solicitando dados diretamente ao Banco de Questões…')}
+function puxarBanco(){sigBanco=bancoSig();requestEditalIncidence();renderAll();const ext=bancoExterno();if(!liveBankReceived&&!ext)toast('Solicitando dados diretamente ao Banco de Questões…')}
 function checaBanco(){const g=bancoSig();if(g!==sigBanco){sigBanco=g;renderAll()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checaBanco()});addEventListener('focus',checaBanco);
 /* API para o app principal */
 window.EditalTab={setQuestoes(l){S.questoes=Array.isArray(l)?l:[];save();renderAll()},getEstado:()=>JSON.parse(JSON.stringify(S))};
 addEventListener('storage',e=>{if(e.key==='bancoQuestoes')renderAll()});
 const editalIncidenceChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('eear-edital-incidence-v1'):null;
+function receiveEditalIncidence(msg){
+ if(!msg||msg.type!=='edital-incidence-data'||!Array.isArray(msg.questions))return;
+ liveBankQuestions=msg.questions;liveBankReceived=true;renderAll();
+}
 if(editalIncidenceChannel){
- editalIncidenceChannel.onmessage=event=>{const msg=event.data;if(!msg||msg.type!=='edital-incidence-data'||!Array.isArray(msg.questions))return;liveBankQuestions=msg.questions;liveBankReceived=true;renderAll()};
+ editalIncidenceChannel.onmessage=event=>receiveEditalIncidence(event.data);
  editalIncidenceChannel.postMessage({type:'edital-incidence-request'});
+}
+try{
+ const cachedIncidence=JSON.parse(localStorage.getItem('eear-edital-incidence-data')||'null');
+ if(cachedIncidence)receiveEditalIncidence(cachedIncidence);
+}catch(e){}
+addEventListener('storage',event=>{
+ if(event.key==='eear-edital-incidence-data'&&event.newValue){try{receiveEditalIncidence(JSON.parse(event.newValue))}catch(e){}}
+});
+function requestEditalIncidence(){
+ try{if(editalIncidenceChannel)editalIncidenceChannel.postMessage({type:'edital-incidence-request'})}catch(e){}
+ try{localStorage.setItem('eear-edital-incidence-request',String(Date.now()))}catch(e){}
 }
 
 calcInc();
