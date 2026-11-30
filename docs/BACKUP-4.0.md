@@ -7,12 +7,15 @@
 - Este backup é um snapshot Git do repositório inteiro nesse commit. Ele não altera a branch de produção `main`.
 
 ## O que está preservado
-O snapshot inclui todos os arquivos e diretórios versionados naquele commit, não apenas as duas páginas alteradas. Entre eles:
+O snapshot inclui os arquivos e diretórios versionados da versão atual sincronizada, não apenas as páginas alteradas. Entre eles:
 - páginas HTML e módulos do aplicativo;
 - `index.html`, `service-worker.js` e `manifest.webmanifest`;
 - `banco-de-questoes.html` e a fonte completa `4.0/banco-de-questoes (2).html` (aprox. 36,8 MB);
 - recursos visuais e imagens em `assets/` e `icons/`;
 - arquivos e pacotes do Banco de Questões que já estavam versionados;
+- Dashboard atualizado e integração do progresso com o Edital/LDI;
+- aba Desempenho mantida no menu com a mensagem “Em Breve”; código, gráficos, estilos, iframe e cache antigos exclusivos dessa aba removidos;
+- gráficos de acompanhamento usados pela ferramenta Foco e integração de dados necessária ao Dashboard preservados.
 - scripts SQL em `database/`;
 - documentação, ferramentas auxiliares e configurações versionadas do repositório.
 
@@ -22,6 +25,11 @@ https://github.com/doiserrer1895-dotcom/meu-app-estudos/archive/refs/heads/backu
 
 Ou abra a branch:
 https://github.com/doiserrer1895-dotcom/meu-app-estudos/tree/backup/4.0
+
+## Alterações desta atualização
+- O Banco de Questões foi mantido intacto; o arquivo `banco-de-questoes.html` foi conferido e permanece igual entre `main` e `backup/4.0`.
+- A página antiga `eu-vs-plataforma.html`, que era carregada pela antiga aba Desempenho, foi removida do repositório e do pré-carregamento offline.
+- O cache do service worker foi atualizado para impedir que a versão antiga da página seja reutilizada após a atualização.
 
 ## Como restaurar o site
 1. Baixe e extraia o ZIP da branch `backup/4.0`.
