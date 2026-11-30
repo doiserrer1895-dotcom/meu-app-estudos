@@ -250,6 +250,21 @@ $('#imb').onclick=()=>{const o=$('#ipn').classList.toggle('open');$('#imb').setA
 $('#ipn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;if(k==='clr'){D.img={};save();rImg();$('#ipn').classList.remove('open');return}$('#ff').dataset.k=k;$('#ff').click();$('#ipn').classList.remove('open')};
 $('#ff').onchange=e=>{const f=e.target.files[0],k=e.target.dataset.k;e.target.value='';if(!f)return;shrink(f,2000,'image/jpeg',u=>{D.img[k]=u;save();rImg()})};
 const hero=$('#hero');hero.onpointermove=e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--hx',e.clientX-r.left+'px');hero.style.setProperty('--hy',e.clientY-r.top+'px')};
+/* Inclinação 3D dos cards acompanha a posição do mouse. */
+document.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const card=e.target.closest('.fx');if(!card)return;
+  const r=card.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+  card.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');
+  card.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg');
+  card.style.setProperty('--mx',(x*100)+'%');
+  card.style.setProperty('--my',(y*100)+'%');
+});
+document.addEventListener('pointerout',e=>{
+  const card=e.target.closest&&e.target.closest('.fx');
+  if(!card||card.contains(e.relatedTarget))return;
+  card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg');
+});
 
 
 
