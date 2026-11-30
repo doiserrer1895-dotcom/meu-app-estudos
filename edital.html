@@ -675,7 +675,14 @@ function matchTopic(discNome,topico){const e=edital();if(!e)return null;const nq
 let INC=null;
 function calcInc(){
   const {lista,tipo}=fonteQuestoes();
-  const qs=lista.filter(q=>norm(q.banca)===norm(S.banca));
+  const bancaFiltro=norm(String(S.banca||'').replace(/^em estudos\\s+/i,''));
+  const qs=lista.filter(q=>{
+    const banca=norm(q&&q.banca),prova=norm(q&&q.prova);
+    return banca===norm(S.banca)||banca===bancaFiltro||
+      (bancaFiltro&&banca.includes(bancaFiltro))||
+      (bancaFiltro&&prova.startsWith(bancaFiltro+' '))||
+      (bancaFiltro&&prova===bancaFiltro);
+  });
   const pk=q=>q.prova||`${q.banca} ${q.ano}`;
   const provMap=new Map();qs.forEach(q=>{if(!provMap.has(pk(q)))provMap.set(pk(q),+q.ano||0)});
   const provas=[...provMap.entries()].sort((a,b)=>b[1]-a[1]||String(b[0]).localeCompare(a[0])).map(p=>p[0]);
