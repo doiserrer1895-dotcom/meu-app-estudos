@@ -114,9 +114,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .wk .c.ok .tk i{background:linear-gradient(180deg,color-mix(in srgb,var(--grn) 70%,#fff),var(--grn));opacity:1}.wk .c.t .tk i{opacity:1;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 70%,var(--bg)),var(--ink))}.wk .c.t.ok .tk i{background:linear-gradient(180deg,color-mix(in srgb,var(--grn) 70%,#fff),var(--grn))}.wk .c:hover .tk i{opacity:1;filter:brightness(1.12)}
 .wk .c span{font-size:10.5px;font-weight:600;color:var(--mut)}.wk .c.t span,.wk .c.t em{color:var(--ink)}.wk .c.t span{background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:99px;margin-top:-1px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-@media(pointer:coarse){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.fx{transform:none!important}}
-/* Dashboard leve: conteúdo estático, sem efeitos que repintam a tela */
-*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(pointer:coarse){*,*::before,*::after{scroll-behavior:auto!important}}
+/* Mantém as animações de interação; desativa somente as entradas por scroll. */
 .rvl{opacity:1!important;translate:0 0!important}
 #flow{display:none!important}
 </style>
@@ -185,6 +184,22 @@ const fd=m=>{m=Math.round(m);if(m<=0)return'0h';if(m<60)return m+' min';const h=
 const agg=a=>a.reduce((s,t)=>({m:s.m+t.m,ok:s.ok+t.ok,er:s.er+t.er}),{m:0,ok:0,er:0}),P=x=>{const n=x.ok+x.er;return n?x.ok/n*100:null};
 const cA=p=>p==null?'n':p<50?'r':p<70?'y':'g',cB=p=>p==null?'n':p<60?'r':p<80?'y':'g',pt=p=>p==null?'—':Math.round(p)+'%',esc=s=>s.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const all=()=>SUBS.flatMap(([k])=>D.subs[k].map(t=>({...t,k})));
+/* Progresso do edital: a LDI é a fonte única de disciplinas, tópicos e conclusão. */
+const LDI_KEY='edital-tab-v3';
+function ldiProgress(){
+  const state=LS.get(LDI_KEY,null);
+  const banca=state&&state.banca?String(state.banca):'';
+  const edital=state&&state.editais&&banca?state.editais[banca]:null;
+  const disciplinas=edital&&Array.isArray(edital.disciplinas)?edital.disciplinas:[];
+  const rows=disciplinas.map(d=>{
+    const topicos=Array.isArray(d.topicos)?d.topicos:[];
+    const concluidos=topicos.filter(t=>!!t.done).length;
+    return{nome:String(d.nome||'Sem disciplina'),total:topicos.length,concluidos,pct:topicos.length?concluidos/topicos.length*100:0};
+  });
+  const total=rows.reduce((n,d)=>n+d.total,0);
+  const concluidos=rows.reduce((n,d)=>n+d.concluidos,0);
+  return{banca,disciplinas:rows,total,concluidos,pct:total?concluidos/total*100:0};
+}
 const days=d=>Math.round((new Date(d+'T00:00')-new Date(iso(hoje)+'T00:00'))/864e5),when=n=>n<0?`atrasada há ${-n} ${n===-1?'dia':'dias'}`:n===0?'hoje':n===1?'amanhã':`em ${n} dias`;
 const mins=()=>agg(all()).m;
 
@@ -192,7 +207,7 @@ const dayMin=k=>+(D.log[k]||0),WL=['D','S','T','Q','Q','S','S'];
 const wkDays=()=>{const d=hoje.getDay(),mon=addD(hoje,-((d+6)%7));return[...Array(7)].map((_,i)=>addD(mon,i))};
 const wbars=(arr,ref,lbl,fmt,cf)=>{const mx=Math.max(ref,...arr.map(a=>a.v),1),H=96;return arr.map((a,i)=>{const h=a.v>0?Math.max(8,a.v/mx*H):0,ok=ref>0&&a.v>=ref;return`<div class="c${a.t?' t':''}${ok?' ok':''}" title="${lbl[i]}: ${fmt(a.v)}"><em>${a.v>0?cf(a.v):''}</em><div class="tw"><div class="tk"><i style="height:${h}px;--i:${i}"></i></div>${ref>0?`<u style="bottom:${ref/mx*H}px"></u>`:''}</div><span>${lbl[i]}</span></div>`}).join('')};
 const bars=(arr,ref,lbl,fmt)=>{const mx=Math.max(ref,...arr.map(a=>a.v),1);return arr.map((a,i)=>`<div class="c${a.t?' t':''}" title="${lbl[i]}: ${fmt(a.v)}"><i style="height:${Math.max(4,a.v/mx*52)}px;--i:${i}"></i><span>${lbl[i]}</span></div>`).join('')};
-function rTop(){const t=agg(all()),p=P(t),n=t.ok+t.er,A=all(),N=A.length,dn=A.filter(x=>x.done).length,pp=N?Math.floor(dn/N*100):0,tot=mins();
+function rTop(){const t=agg(all()),p=P(t),n=t.ok+t.er,L=ldiProgress(),N=L.total,dn=L.concluidos,pp=Math.floor(L.pct),tot=mins();
   tw($('#kT'),tot,fd);const l7=[...Array(7)].map((_,i)=>addD(hoje,i-6)),v7=l7.map(d=>dayMin(iso(d))),sm=v7.reduce((a,b)=>a+b,0);
   $('#kTp').innerHTML=sm?`Nos últimos 7 dias você estudou <b>${fd(sm)}</b>, em média <b>${fd(sm/7)}</b> por dia.`:'Ainda sem estudo registrado nos últimos 7 dias.';
   const key=v7.join();if($('#wb7')._k!==key){$('#wb7')._k=key;$('#wb7').innerHTML=bars(l7.map((d,i)=>({v:v7[i],t:i===6})),0,l7.map(d=>WL[d.getDay()]),fd)}
@@ -201,8 +216,8 @@ function rTop(){const t=agg(all()),p=P(t),n=t.ok+t.er,A=all(),N=A.length,dn=A.fi
   $('#kDs').textContent=p==null?'Sem dados':p<50?'Atenção':p<70?'Regular':'Ótimo';
   $('#kDq').innerHTML=`<div class="o"><b>${t.ok}</b><small>Certas</small></div><div class="e"><b>${t.er}</b><small>Erradas</small></div><div><b>${n}</b><small>Total</small></div>`;
   $('#kPc').className='card k fx wide '+(N?cA(pp):'n');tw($('#kP'),pp,v=>Math.round(v)+'%');$('#kPb').style.width=pp+'%';
-  $('#kPp').innerHTML=N?`<b>${dn} de ${N}</b> ${N>1?'tópicos concluídos':'tópico concluído'}. Cada tópico vale <b>${(100/N).toFixed(N<10?0:1).replace('.0','')}%</b> do edital e ${N-dn?`faltam <b>${N-dn}</b>.`:'tudo foi concluído.'}`:'Adicione tópicos ao banco de questões nas disciplinas abaixo.';
-  $('#prs').innerHTML=SUBS.map(([k,nm])=>{const T=D.subs[k],d=T.filter(x=>x.done).length,q=T.length?d/T.length*100:0;return`<div class="pr ${T.length?cA(q):'n'}"><span>${nm}</span><div class="pb"><i style="width:${q}%"></i></div><em>${d}/${T.length}</em></div>`}).join('')}
+  $('#kPp').innerHTML=N?`<b>${dn} de ${N}</b> ${N>1?'tópicos concluídos':'tópico concluído'}${L.banca?` · ${esc(L.banca)}`:''}. ${N-dn?`Faltam <b>${N-dn}</b>.`:'Todo o edital foi concluído.'}`:L.banca?'Nenhum tópico cadastrado na LDI para esta banca.':'Selecione uma banca e adicione disciplinas e tópicos na LDI.';
+  $('#prs').innerHTML=L.disciplinas.map(d=>`<div class="pr ${d.total?cA(d.pct):'n'}"><span title="${esc(d.nome)}">${esc(d.nome)}</span><div class="pb"><i style="width:${d.pct}%"></i></div><em>${d.concluidos}/${d.total}</em></div>`).join('')}
 function rWk(){const W=wkDays(),H=W.map(d=>dayMin(iso(d))),Q=W.map(d=>D.qlog[iso(d)]||0),sh=H.reduce((a,b)=>a+b,0),sq=Q.reduce((a,b)=>a+b,0),gh=D.goal.h*60,gq=D.goal.q,ti=(hoje.getDay()+6)%7;
   const f=(id,v,g,arr,fmt,suf='',cf=fmt)=>{const p=g?v/g*100:0;$('#s'+id).textContent=fmt(v)+' de '+fmt(g);$('#s'+id+'2').textContent=v>=g&&g?'Meta da semana batida':'Faltam '+fmt(Math.max(0,g-v))+suf+' para a meta';tw($('#p'+id),p,x=>Math.round(x)+'%');$('#b'+id).style.width=Math.min(100,p)+'%';
     const k=arr.join()+g;if($('#wd'+id)._k!==k){$('#wd'+id)._k=k;$('#wd'+id).innerHTML=wbars(arr.map((x,i)=>({v:x,t:i===ti})),g/7,['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],fmt,cf)}};
@@ -234,6 +249,21 @@ $('#imb').onclick=()=>{const o=$('#ipn').classList.toggle('open');$('#imb').setA
 $('#ipn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;if(k==='clr'){D.img={};save();rImg();$('#ipn').classList.remove('open');return}$('#ff').dataset.k=k;$('#ff').click();$('#ipn').classList.remove('open')};
 $('#ff').onchange=e=>{const f=e.target.files[0],k=e.target.dataset.k;e.target.value='';if(!f)return;shrink(f,2000,'image/jpeg',u=>{D.img[k]=u;save();rImg()})};
 const hero=$('#hero');hero.onpointermove=e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--hx',e.clientX-r.left+'px');hero.style.setProperty('--hy',e.clientY-r.top+'px')};
+/* Inclinação 3D dos cards acompanha a posição do mouse. */
+document.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const card=e.target.closest('.fx');if(!card)return;
+  const r=card.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+  card.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');
+  card.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg');
+  card.style.setProperty('--mx',(x*100)+'%');
+  card.style.setProperty('--my',(y*100)+'%');
+});
+document.addEventListener('pointerout',e=>{
+  const card=e.target.closest&&e.target.closest('.fx');
+  if(!card||card.contains(e.relatedTarget))return;
+  card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg');
+});
 
 
 
@@ -248,6 +278,10 @@ $('#rS').innerHTML=SUBS.map(([k,n])=>`<option value="${k}">${n}</option>`).join(
 $('#rB').onclick=()=>{const t=$('#rT').value.trim();if(!t)return $('#rT').focus();const n=+$('#rN').value;D.revs.push({id:Date.now(),k:$('#rS').value,t,n,due:iso(addD(hoje,n))});$('#rT').value='';save();rRv()};
 $('#rv').onclick=e=>{const f=e.target.closest('[data-f]'),x=e.target.closest('[data-x]'),b=f||x;if(!b)return;const id=b.dataset.f||b.dataset.x,row=$('#ri'+id);row.classList.add('out');setTimeout(()=>{if(f){const r=D.revs.find(v=>v.id==id);r.due=iso(addD(hoje,r.n))}else D.revs=D.revs.filter(v=>v.id!=id);save();rRv()},320)};
 
+/* Atualiza o progresso quando a LDI é alterada em outra página/aba. */
+addEventListener('storage',e=>{if(e.key===LDI_KEY)rTop()});
+addEventListener('focus',()=>rTop());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rTop()});
 rImg();rAll();rCd();rRv();
 </script>
 </body>
