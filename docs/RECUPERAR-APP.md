@@ -2,6 +2,9 @@
 
 ## Pacotes de segurança
 
+- [Baixar backup 4.0 — snapshot completo do repositório](https://github.com/doiserrer1895-dotcom/meu-app-estudos/archive/refs/heads/backup/4.0.zip)
+- [Abrir branch backup/4.0](https://github.com/doiserrer1895-dotcom/meu-app-estudos/tree/backup/4.0)
+- [Guia detalhado do backup 4.0](BACKUP-4.0.md)
 - [Baixar backup 3.0 — código completo + Banco de Questões](https://github.com/doiserrer1895-dotcom/meu-app-estudos/archive/refs/heads/backup-versao-3.0-banco-instantaneo-2026-11-15.zip)
 - [Baixar versão 2.0 — reserva](https://github.com/doiserrer1895-dotcom/meu-app-estudos/archive/refs/heads/backup-versao-2.0-2026-11-11.zip)
 
