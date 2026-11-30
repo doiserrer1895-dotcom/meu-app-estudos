@@ -427,7 +427,7 @@
   </div>
 </aside>
 
-<main aria-hidden="true"></main>
+<main style="display:none" aria-hidden="true"><p id="atual"></p></main>
 
 <script>
 (() => {
@@ -493,7 +493,9 @@
     clearTimeout(chegada.t); chegada.t = setTimeout(() => pill.classList.remove('chegou'), 1000);
   }
 
-  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',constancy:'constancy','constancy-field':'constancy-field','constancy-profile':'constancy-profile',settings:'settings'};\n\n  /* ── Navegação ── */
+  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',constancy:'constancy','constancy-field':'constancy-field','constancy-profile':'constancy-profile',settings:'settings'};
+
+  /* ── Navegação ── */
   function render(trocou) {
     side.classList.toggle('collapsed', state.collapsed);
     const rec = $('#recolher');
@@ -557,7 +559,16 @@
   });
   addEventListener('resize', () => seguir(120));
 
-  window.addEventListener('message', e => {\n    if (e.origin !== location.origin || !e.data) return;\n    if (e.data.type === 'caverna-sidebar-set-active' && ROUTES[e.data.page]) {\n      const key = e.data.page;\n      const reverse = Object.keys(ROUTES).find(k => ROUTES[k] === key);\n      if (reverse) { state.active = reverse; const item = $(`.item[data-key=\"${reverse}\"]`); const group = item && item.closest('.grupo'); if (group) { const id = group.dataset.grupo; if (!state.open.includes(id)) state.open.push(id); } save(); render(); }\n    }\n  });\n\n  /* Brilho suave que segue o mouse (só luz, nada se move) */
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'caverna-sidebar-set-active' && ROUTES[e.data.page]) {
+      const key = e.data.page;
+      const reverse = Object.keys(ROUTES).find(k => ROUTES[k] === key);
+      if (reverse) { state.active = reverse; const item = $(`.item[data-key=\"${reverse}\"]`); const group = item && item.closest('.grupo'); if (group) { const id = group.dataset.grupo; if (!state.open.includes(id)) state.open.push(id); } save(); render(); }
+    }
+  });
+
+  /* Brilho suave que segue o mouse (só luz, nada se move) */
   side.addEventListener('pointermove', e => {
     const r = side.getBoundingClientRect();
     side.style.setProperty('--gx', (e.clientX - r.left) + 'px');
