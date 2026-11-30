@@ -675,7 +675,7 @@ function matchTopic(discNome,topico){const e=edital();if(!e)return null;const nq
 let INC=null;
 function calcInc(){
   const {lista,tipo}=fonteQuestoes();
-  const bancaFiltro=norm(String(S.banca||'').replace(/^em estudos\\s+/i,''));
+  const bancaFiltro=norm(String(S.banca||'').replace(/^em estudos\s+/i,''));
   const qs=lista.filter(q=>{
     const banca=norm(q&&q.banca),prova=norm(q&&q.prova);
     return banca===norm(S.banca)||banca===bancaFiltro||
