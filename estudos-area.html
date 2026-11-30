@@ -135,7 +135,7 @@ details.card summary{cursor:pointer;font-weight:700;font-size:16px}
 #cloud-auth .message.ok{color:var(--gr)}
 #cloud-auth button:disabled{opacity:.55;cursor:wait}
 
-/* Seletor visual de disciplinas no desempenho */
+
 .disc-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .disc-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;border:1px solid var(--bd);border-radius:13px;padding:10px 12px;background:var(--in);color:var(--tx);font:600 13px inherit;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
 .disc-chip:active{transform:scale(.97)}
@@ -391,7 +391,7 @@ button{touch-action:manipulation}
 }
 </style>
 </head><body class="embedded"><div id="app"></div><div id="nav"><div></div></div>
-<!-- SCRIPT PRINCIPAL: controla a tela inicial, disciplinas, cronograma, registros, desempenho e salvamento local temporário. A sincronização da conta com a nuvem fica no bloco de autenticação mais abaixo. -->
+<!-- SCRIPT PRINCIPAL: controla a tela inicial, disciplinas, cronograma, registros e salvamento local temporário. -->
 <script>
 const K='estudos-v1',$=s=>document.querySelector(s);
 const COL=['#4cc7ff','#4ade80','#fbbf24','#f87171','#a78bfa','#fb923c','#2dd4bf','#f472b6','#94a3b8'];
@@ -421,10 +421,7 @@ function ensureSubjectColors(){
 }
 function subjectColor(n){return S.subjectColors&&S.subjectColors[n]||COL[0]}
 
-function notifyPerformanceDashboard(){
- try{window.parent.postMessage({type:'study-performance-updated'},location.origin)}catch(e){}
-}
-S.seeded=1;const save=()=>{let cloudQueued=false;if(window.__cloudSave)cloudQueued=window.__cloudSave(S)===true;if(!cloudQueued){try{const key=window.__activeUserId?K+':'+window.__activeUserId:K;localStorage.setItem(key,JSON.stringify(S))}catch(e){}};notifyPerformanceDashboard();if(typeof syncEuVsPlatformFrame==='function')syncEuVsPlatformFrame()};
+S.seeded=1;const save=()=>{let cloudQueued=false;if(window.__cloudSave)cloudQueued=window.__cloudSave(S)===true;if(!cloudQueued){try{const key=window.__activeUserId?K+':'+window.__activeUserId:K;localStorage.setItem(key,JSON.stringify(S))}catch(e){}}};
 let view=new URLSearchParams(location.search).get('page')||'d',mode='m',ref=new Date(),open={},inStudies=new URLSearchParams(location.search).get('embedded')==='1';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -446,53 +443,12 @@ function period(){const y=ref.getFullYear(),m=ref.getMonth();
 function shift(k){if(mode==='w')ref.setDate(ref.getDate()+7*k);else if(mode==='m'){ref.setDate(1);ref.setMonth(ref.getMonth()+k)}else{ref.setDate(1);ref.setFullYear(ref.getFullYear()+k)}render()}
 function setMode(m){mode=m;ref=new Date();render()}
 
-async function syncEuVsPlatformFrame(){
- const frame=document.querySelector('iframe[title="Eu vs Plataforma"],iframe[title="Eu versus semana"]');if(!frame)return;
- // O histórico atual do app é a fonte oficial. Não mesclar totais/sessões antigos da nuvem,
- // pois isso faria um estudo apagado reaparecer no gráfico.
- const entries=[].concat(Array.isArray(S.entries)?S.entries:[],Array.isArray(S.sim)?S.sim:[]).filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(String(e.date||"")));
- const dailyMap={},sessionMap={};
- entries.forEach(e=>{
-  const minutes=Math.max(0,Number(e.h||0)-Number(e.p||0)/60)*60;
-  if(!Number.isFinite(minutes)||minutes<=0)return;
-  const date=String(e.date);
-  dailyMap[date]=(dailyMap[date]||0)+minutes;
-  if(!e.startedAt)return;
-  const key=String(e.sessionId||("entry:"+String(e.id||date+":"+e.startedAt)));
-  const x=sessionMap[key]||(sessionMap[key]={date,startedAt:String(e.startedAt),subj:String(e.subj||""),top:String(e.top||""),minutes:0});
-  x.minutes+=minutes;
- });
- const daily=Object.keys(dailyMap).sort().map(date=>({date,minutes:Math.round(dailyMap[date])}));
- const sessions=Object.keys(sessionMap).map(k=>sessionMap[k]).filter(x=>x.minutes>0);
- const T=S.timer||{},activeFocus=T.sessionStartedAt?{date:iso(new Date(T.sessionStartedAt)),startedAt:String(T.sessionStartedAt),subj:String(T.subj||""),top:String(T.top||""),status:T.run?"Em andamento":"Em pausa",minutes:Math.max(0,Math.floor((Number(T.acc||0)+(T.run?Date.now()-Number(T.st||Date.now()):0))/60000))}:null;
- const payload={type:"eu-vs-plataforma-period",mode:mode==="w"?"w":mode==="y"?"y":"m",ref:ref.toISOString(),daily,sessions,activeFocus};
- try{if(frame.contentWindow)frame.contentWindow.postMessage(payload,location.origin)}catch(e){}
-}
-// O iframe confirma que instalou o receptor; assim nenhum envio se perde durante o carregamento.
-window.addEventListener("message",function(event){
- if(event.origin!==location.origin||!event.data||event.data.type!=="eu-vs-plataforma-ready")return;
- syncEuVsPlatformFrame();
-});
-window.addEventListener("message",function(event){
- if(event.origin!==location.origin||!event.data||event.data.type!=="eu-vs-plataforma-height")return;
- const frame=document.querySelector('iframe[title="Eu vs Plataforma"]');
- if(!frame)return;
- const height=Math.max(1050,Math.min(2400,Math.ceil(Number(event.data.height)||0)+16));
- frame.style.height=height+"px";
-});
-window.addEventListener("message",function(event){
- if(event.origin!==location.origin||!event.data||event.data.type!=="eu-vs-plataforma-height")return;
- const frame=document.querySelector('iframe[title="Eu vs Plataforma"]');
- if(!frame)return;
- const height=Math.max(1050,Math.min(2400,Math.ceil(Number(event.data.height)||0)+16));
- frame.style.height=height+"px";
-});
 function parkCloudControls(){const box=$('#cloud-user');['cloud-email','cloud-status','cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-retry','cloud-logout','cloud-import-file'].forEach(id=>{const el=document.getElementById(id);if(el&&el.parentElement!==box)box.appendChild(el)})}
 function settingsPanel(){
  let cs='Aguardando sincronização da Constância.',cc='var(--gr)';
  try{cs=localStorage.getItem('constancia-cloud-status')||cs}catch(e){}
  if(/pendente|indisponível|sem conexão|execute/i.test(cs))cc='var(--gold)';
- return '<div class="top">Configurações</div><p class="settings-intro">Gerencie sua conta e as cópias dos seus dados. Essas opções ficam aqui para liberar espaço na tela do celular.</p><section class="settings-card"><h2>Aparência · Tema Evolução</h2><p class="settings-intro" style="margin:0">Escolha o visual do aplicativo. A preferência fica salva neste dispositivo.</p><div class="theme-choice"><button type="button" class="'+(getAppTheme()==="light"?"active":"")+'" onclick="setAppTheme(\'light\')">☀ Tema claro</button><button type="button" class="'+(getAppTheme()==="dark"?"active":"")+'" onclick="setAppTheme(\'dark\')">☾ Tema escuro</button></div></section><section class="settings-card"><h2>Conta e sincronização</h2><div class="settings-account"><span id="settings-email-slot"></span><span id="settings-status-slot"></span></div><div id="settings-actions"></div></section><section class="settings-card"><h2>Constância Pessoal</h2><div class="settings-account"><span style="color:'+cc+';font-weight:700">● '+esc(cs)+'</span></div><p class="settings-intro" style="margin:0">Status da sincronização dos seus dados de Constância.</p></section>';
+ return '<div class="top">Configurações</div><p class="settings-intro">Gerencie sua conta e as cópias dos seus dados. Essas opções ficam aqui para liberar espaço na tela do celular.</p><section class="settings-card"><h2>Aparência · Tema Evolução</h2><p class="settings-intro" style="margin:0">Escolha o visual do aplicativo. A preferência fica salva neste dispositivo.</p><div class="theme-choice"><button type="button" class="'+(getAppTheme()==="light"?"active":"")+'" onclick="setAppTheme(\'light\')">☀ Tema claro</button><button type="button" class="'+(getAppTheme()==="dark"?"active":"")+'" onclick="setAppTheme(\'dark\')">☾ Tema escuro</button></div></section><section class="settings-card"><h2>Conta e sincronização</h2><div class="settings-account"><span id="settings-email-slot"></span><span id="settings-status-slot"></span></div><div id="settings-actions"></div></section><section class="settings-card"><h2>Rotina</h2><div class="settings-account"><span style="color:'+cc+';font-weight:700">● '+esc(cs)+'</span></div><p class="settings-intro" style="margin:0">Status da sincronização dos seus dados de Rotina.</p></section>';
 }
 function getAppTheme(){try{return localStorage.getItem('app-theme-evolucao')||'dark'}catch(e){return 'dark'}}
 function setAppTheme(theme){const value=theme==='light'?'light':'dark';try{localStorage.setItem('app-theme-evolucao',value)}catch(e){}document.documentElement.setAttribute('data-theme',value);try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'app-theme-change',theme:value},location.origin)}catch(e){}if(view==='settings')render()}
@@ -549,7 +505,7 @@ function byS(es){const m={};es.forEach(e=>m[e.subj]=(m[e.subj]||0)+net(e));retur
 function breakdown(es){const m={};es.forEach(e=>{const k=e.top||'Geral';m[k]=(m[k]||0)+net(e)});const L=Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),t=L.reduce((s,x)=>s+x[1],0);
  return L.map(([k,h])=>{const p=t?Math.round(h/t*100):0;return`<div class="row"><div class="g"><b>${esc(k)}</b><small>${f1(h)}h · ${p}% da matéria</small><div class="bar"><i style="width:${p}%"></i></div></div></div>`}).join('')||'<div class="empty">Sem horas registradas</div>'}
 
-/* Integra as tentativas do banco EEAR ao histórico de desempenho do aplicativo. */
+
 (function(){
  const acceptedSources=new Set(['banco','prova','simulado','fonetica']);
  const unwantedProofIds=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);
@@ -607,7 +563,7 @@ function breakdown(es){const m={};es.forEach(e=>{const k=e.top||'Geral';m[k]=(m[
   };
   S.entries.push(entry);
   save();
-  if(view==='f')render();
+  
  });
 })();
 
@@ -816,60 +772,7 @@ function constCalendar(){const y=cm.getFullYear(),m=cm.getMonth(),n=new Date(y,m
 function vG(){return '<div id="study-dashboard-shell" style="display:block;width:100%;min-height:calc(100dvh - 28px);background:#050505"></div>'}
 function delE(id){S.entries=S.entries.filter(x=>x.id!==id);save();render()}
 
-/* ---------- DESEMPENHO ---------- */
-let dt='q',ex={},cm=new Date(),cs=null,qs=[];
-const nf=n=>Number(n||0).toLocaleString('pt-BR');
-function pHead(){const P=period();return`<div class="top"><button onclick="shift(-1)">‹</button>${P.title}<button onclick="shift(1)">›</button></div><div class="seg">${[['w','Semana'],['m','Mês'],['y','Ano']].map(x=>`<button class="${mode===x[0]?'on':''}" onclick="setMode('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
-function hbars(B,P){const W=340,H=170,L=30,Bt=24,T=10,mx=Math.max(1,...B.map(b=>b.h)),cw=(W-L)/P.n,bw=Math.min(22,cw*.6),ch=H-Bt-T;let s=grid(W,H,L,T,Bt,mx,f1);
- B.forEach((b,i)=>{const cx=L+cw*i+cw/2,h=ch*b.h/mx,m=Math.round(b.h*60),label=Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'),ly=Math.max(T+10,H-Bt-h-7);s+=`<rect x="${cx-bw/2}" y="${H-Bt-h}" width="${bw}" height="${h}" rx="4" fill="var(--ac)"/><text x="${cx}" y="${ly}" text-anchor="middle" fill="var(--tx)" font-size="9" font-weight="700">${label}</text><text x="${cx}" y="${H-7}" text-anchor="middle" fill="var(--mu)" font-size="10">${P.names[i]}</text>`});return`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
-function vF(){const P=period(),es=S.entries.filter(e=>{const d=parse(e.date);return d>=P.a&&d<=P.b}),T=agg(es),hes=[...S.entries,...S.sim].filter(e=>{const d=parse(e.date);return d>=P.a&&d<=P.b}),HT=dt==='h'?agg(hes):T,data=dt==='h'?hes:es;
- const B=Array.from({length:P.n},()=>({h:0,q:0,a:0}));data.forEach(e=>{const i=P.idx(parse(e.date)),b=B[i];if(!b)return;b.h+=net(e);b.q+=Number(e.q)||0;b.a+=Number(e.a)||0});
- const body=dt==='q'?fQ(es,T,B,P):dt==='h'?fH(hes,HT,B,P):dt==='c'?fC():fG(es);
- return`<div class="top" style="margin-bottom:8px">Desempenho</div><div class="seg">${[['g','Disciplinas'],['q','Acertos/Erros']].map(x=>`<button class="${dt===x[0]?'on':''}" onclick="dt='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`+pHead()+body}
-function fQ(es,T,B,P){
- const subs=[...new Set([...S.edital.map(m=>m.name),...S.entries.map(e=>e.subj)])].filter(Boolean);
- qs=Array.isArray(qs)?qs.filter(n=>subs.includes(n)):[];
- const all=!qs.length, selected=all?subs:qs;
- const f=all?es:es.filter(e=>selected.includes(e.subj)),TF=agg(f),BF=Array.from({length:P.n},()=>({h:0,q:0,a:0}));
- f.forEach(e=>{const b=BF[P.idx(parse(e.date))];if(b){b.h+=net(e);b.q+=e.q;b.a+=e.a}});
- const er=TF.q-TF.a,pa=TF.q?Math.round(TF.a/TF.q*100):0,m={};
- f.forEach(e=>{if(!e.q)return;const o=m[e.subj]||(m[e.subj]={q:0,a:0,t:{}});o.q+=e.q;o.a+=e.a;const k=e.top||'Geral',z=o.t[k]||(o.t[k]={q:0,a:0});z.q+=e.q;z.a+=e.a});
- const L=Object.entries(m).sort((a,b)=>b[1].q-a[1].q);
- const colorOf=n=>subjectColor(n);
- const chips=`<div class="card"><div class="disc-filter-head"><span>TOQUE NAS MATÉRIAS PARA FILTRAR</span><button onclick="qs=[];render()">Mostrar todas</button></div><div class="disc-filter"><button class="disc-chip all ${all?'on':''}" style="border-color:${all?'var(--ac)':'var(--bd)'};color:${all?'var(--tx)':'var(--mu)'}" onclick="qs=[];render()"><span class="mark" style="background:var(--mu)"></span>Todas</button>${subs.map(n=>{const c=colorOf(n),on=qs.includes(n);return `<button class="disc-chip ${on?'on':''}" aria-pressed="${on}" style="border-color:${on?c:'var(--bd)'};background:${on?c+'25':'var(--in)'};color:${on?c:'var(--tx)'}" onclick="qs.includes('${esc(n).replace(/'/g,"\\'")}')?qs=qs.filter(x=>x!=='${esc(n).replace(/'/g,"\\'")}'):qs=[...qs,'${esc(n).replace(/'/g,"\\'")}'];render()"><span class="mark" style="background:${c}"></span>${esc(n)}</button>`}).join('')}</div><div class="sub" style="margin:0;text-align:left">${all?'Visualizando todas as disciplinas':qs.length+' disciplina(s) selecionada(s)'}</div></div>`;
- const label=all?'todas as matérias':selected.map(esc).join(' + ');
- const big=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="bn">${nf(TF.q)}</div><div class="bl">questões selecionadas</div></div><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></svg></div></div><div class="bf">${label} · ${P.title}${all?'':' · de '+nf(T.q)+' no total'}</div></div>`;
- const tiles=`<div class="tiles"><div class="tile"><small>Acertos</small><b style="color:var(--gr)">${nf(TF.a)}</b><small>${TF.q?pa:0}% das questões</small></div><div class="tile"><small>Erros</small><b style="color:var(--rd)">${nf(er)}</b><small>${TF.q?100-pa:0}% das questões</small></div></div>`;
- const chart=`<div class="card"><h2>${mode==='w'?'Estudo semanal':mode==='m'?'Estudo mensal':'Estudo anual'}</h2><div class="sub" style="text-align:left;margin:0 0 8px">${label} · barras: questões (esquerda) · linha: desempenho (direita)</div><div class="${mode==='m'?'monthly-study-chart':'weekly-study-chart'}">${combo(BF,P)}</div><div class="leg"><span><i class="dot" style="background:var(--gr)"></i>Questões: ${nf(TF.q)}</span><span><i class="dot" style="background:#a78bfa"></i>Desempenho: ${pa}%</span></div></div>`;
- const tabs=L.map(([n,o])=>`<div class="card"><h2><i class="dot" style="background:${colorOf(n)}"></i>${esc(n)}<small style="float:right;color:var(--mu);font-weight:600;font-size:14px">${nf(o.q)} questões</small></h2><div class="tq th"><span>Conteúdo</span><span>Quest.</span><span>% matéria</span><span>Acerto</span></div>`+
- Object.entries(o.t).sort((a,b)=>b[1].q-a[1].q).map(([k,z])=>`<div class="tq"><span>${esc(k==='Geral'?'Sem conteúdo específico':k)}</span><span>${nf(z.q)}</span><span>${Math.round(z.q/o.q*100)}%</span><span>${Math.round(z.a/z.q*100)}%</span></div>`).join('')+
- `<div class="tq tt"><span>Total</span><span>${nf(o.q)}</span><span>100%</span><span>${Math.round(o.a/o.q*100)}%</span></div></div>`).join('')||'<div class="card"><div class="empty">Nenhuma questão no período para as disciplinas selecionadas</div></div>';
- return chips+big+tiles+chart+tabs}
-function fH(es,T,B,P){const t=today(),w0=mon(t),w1=new Date(w0);w1.setDate(w0.getDate()+6);const wk=sumP(w0,w1).h;
- const periodo=B.reduce((total,dia)=>total+dia.h,0);
- return`<div class="tiles"><div class="tile"><small>Horas líquidas</small><b style="color:var(--gr)">${f1(periodo)}h</b><small>no período · igual ao último ponto acumulado</small></div><div class="tile"><small>Horas na semana</small><b>${f1(wk)}h</b><small>total semanal real</small></div></div>
- <div class="card"><h2>Horas por período</h2>${hbars(B,P)}</div><div class="card"><h2>Horas líquidas acumuladas</h2>${line(B,P)}</div>`}function cmv(k){cm.setDate(1);cm.setMonth(cm.getMonth()+k);cs=null;render()}
-function fC(){const y=cm.getFullYear(),m=cm.getMonth(),n=new Date(y,m+1,0).getDate(),off=new Date(y,m,1).getDay(),tk=iso(today()),daily={},bySubject={};
- S.entries.forEach(e=>{if(!e.date.startsWith(y+'-'+pad(m+1)))return;const h=net(e);if(h<=0&&!e.q)return;(daily[e.date]||(daily[e.date]=[])).push(e);bySubject[e.subj]=(bySubject[e.subj]||0)+h});
- S.sim.forEach(e=>{if(e.date.startsWith(y+'-'+pad(m+1)))(daily[e.date]||(daily[e.date]=[])).push({...e,subj:e.subj||'Simulado'})});
- const simHours=S.sim.filter(e=>e.date.startsWith(y+'-'+pad(m+1))).reduce((a,e)=>a+net(e),0),total=Object.values(bySubject).reduce((a,b)=>a+b,0)+simHours,days=Object.keys(daily).length,elapsed=y===today().getFullYear()&&m===today().getMonth()?today().getDate():y+'-'+pad(m+1)<iso(today())?n:0,noStudy=Math.max(0,elapsed-days),avg=days?total/days:0;
- let cells='';for(let i=0;i<off;i++)cells+='<div class="mday emptyday"></div>';
- for(let i=1;i<=n;i++){const k=y+'-'+pad(m+1)+'-'+pad(i),L=daily[k]||[],hrs=L.reduce((a,e)=>a+net(e),0);cells+=`<div class="mday ${k===tk?'today':''} ${cs===k?'selected':''}" onclick="cs='${k}';render()" style="cursor:pointer"><div class="num">${i}</div>${L.slice(0,3).map(e=>`<span class="study" style="border-left:3px solid ${subjectColor(e.subj)}">${esc(e.subj)} · ${f1(net(e))}h</span>`).join('')}${L.length>3?`<span class="study">+${L.length-3} registros</span>`:''}</div>`}
- const L=cs?daily[cs]||[]:[];
- return`<div class="monthstats"><div class="tile"><small>Total de horas</small><b>${f1(total)}h</b></div><div class="tile"><small>Dias com estudo</small><b>${days}</b></div><div class="tile"><small>Dias sem estudo</small><b>${noStudy}</b></div><div class="tile"><small>Média diária</small><b>${f1(avg)}h</b></div></div>
- <div class="card"><div class="top" style="margin:0 0 10px;font-size:17px"><button onclick="cmv(-1)">‹</button>${MES[m]} ${y}<button onclick="cmv(1)">›</button></div><div class="monthhead">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<span>${x}</span>`).join('')}</div><div class="monthcal">${cells}</div><div class="leg">Selecione um dia para consultar os estudos registrados</div></div>
- <div class="card"><h2>Disciplinas</h2>${Object.entries(bySubject).sort((a,b)=>b[1]-a[1]).map(([name,h])=>`<div class="row"><div class="g"><b><i class="dot" style="background:${subjectColor(name)}"></i>${esc(name)}</b></div><b>${f1(h)}h</b></div>`).join('')||'<div class="empty">Nenhuma hora registrada neste período geral</div>'}</div>
- ${cs?`<div class="card"><h2>${br(cs)}</h2>${L.map(e=>`<div class="row"><div class="g"><b><i class="dot" style="background:${subjectColor(e.subj)}"></i>${esc(e.subj||'Simulado')}${e.top?' · '+esc(e.top):''}</b><small>${f1(net(e))}h líquidas · ${e.a||0}/${e.q||0} acertos</small></div></div>`).join('')||'<div class="empty">Nenhum estudo registrado nesta data</div>'}</div>`:''}`}
-function fG(es){const m={};es.forEach(e=>{const n=String(e.subj||'').trim();if(!n)return;const o=m[n]||(m[n]={q:0,a:0,h:0});o.q+=Number(e.q)||0;o.a+=Number(e.a)||0;o.h+=net(e)});
- const L=Object.entries(m).filter(x=>x[1].q>0||x[1].h>0).sort((a,b)=>b[1].q-a[1].q||b[1].h-a[1].h);if(!L.length)return'<div class="card"><h2>Disciplinas: desempenho × questões</h2><div class="empty">Nenhum registro de estudo por disciplina neste período</div></div><iframe title="Eu vs Plataforma" src="/meu-app-estudos/eu-vs-plataforma.html?embed=eu-vs-plataforma&chart=20261118t" loading="eager" style="display:block;width:100%;height:1050px;border:0;border-radius:18px;background:transparent;margin:0 0 12px" referrerpolicy="same-origin" onload="syncEuVsPlatformFrame()"></iframe>';
- const W=340,H=310,Lm=34,Rm=10,Tm=10,Bm=34,ym=Math.max(100,Math.ceil(Math.max(...L.map(x=>x[1].q))/10)*10),X=p=>Lm+(W-Lm-Rm)*p/100,Y=q=>Tm+(H-Tm-Bm)*(1-q/ym);
- let s='';[0,25,50,75,100].forEach(p=>s+=`<line x1="${X(p)}" x2="${X(p)}" y1="${Tm}" y2="${H-Bm}" stroke="var(--bd)" stroke-dasharray="3 4"/><text x="${X(p)}" y="${H-Bm+14}" text-anchor="middle" fill="var(--mu)" font-size="10">${p}%</text>`);
- [0,.25,.5,.75,1].forEach(k=>{const q=ym*k;s+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--bd)" stroke-dasharray="3 4"/><text x="${Lm-5}" y="${Y(q)+3}" text-anchor="end" fill="var(--mu)" font-size="10">${Math.round(q)}</text>`});
- s+=`<line x1="${X(50)}" x2="${X(50)}" y1="${Tm}" y2="${H-Bm}" stroke="var(--tx)" stroke-width="1.5"/><line x1="${Lm}" x2="${W-Rm}" y1="${Y(50)}" y2="${Y(50)}" stroke="var(--tx)" stroke-width="1.5"/>`;
- [[.25,Tm+14,'Q2 · muitas questões,','desempenho baixo'],[.75,Tm+14,'Q3 · muitas questões,','desempenho promissor'],[.25,H-Bm-20,'Q1 · poucas questões,','desempenho baixo'],[.75,H-Bm-20,'Q4 · poucas questões,','desempenho bom']].forEach(z=>s+=`<text text-anchor="middle" fill="var(--mu)" opacity=".7" font-size="8.5"><tspan x="${X(z[0]*100)}" y="${z[1]}">${z[2]}</tspan><tspan x="${X(z[0]*100)}" dy="11">${z[3]}</tspan></text>`);
- L.forEach(([n,o],i)=>{const r=Math.max(11,Math.min(28,9+Math.sqrt(o.h)*5)),pct=o.q?o.a/o.q*100:0,cx=Math.min(W-Rm-r,Math.max(Lm+r,X(pct))),cy=Math.min(H-Bm-r,Math.max(Tm+r,Y(o.q)));s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${subjectColor(n)}" fill-opacity=".85" stroke="var(--bg)" stroke-width="2"/><text x="${cx}" y="${cy+4}" text-anchor="middle" fill="#04121a" font-size="12" font-weight="700">${String.fromCharCode(65+i)}</text>`});
- return`<div class="card"><h2>Disciplinas: desempenho × questões</h2><div class="sub" style="text-align:left;margin:0 0 8px">Eixo X: % de acertos · eixo Y: questões resolvidas · tamanho da bolha: horas estudadas. Disciplinas sem questões aparecem na base do gráfico.</div><div class="discipline-performance-chart"><svg viewBox="0 0 ${W} ${H}">${s}</svg></div></div>
- <div class="card"><h2>Legenda</h2>${L.map(([n,o],i)=>`<div class="row"><span class="lt" style="background:${subjectColor(n)}">${String.fromCharCode(65+i)}</span><div class="g"><b>${esc(n)}</b><small>${o.q} questões · ${f1(o.h)}h${o.q?'':' · sem questões'}</small></div><b>${o.q?Math.round(o.a/o.q*100)+'%':'—'}</b></div>`).join('')}</div><iframe title="Eu vs Plataforma" src="/meu-app-estudos/eu-vs-plataforma.html?embed=eu-vs-plataforma&chart=20261118t" loading="eager" style="display:block;width:100%;height:1050px;border:0;border-radius:18px;background:transparent;margin:0 0 12px" referrerpolicy="same-origin" onload="syncEuVsPlatformFrame()"></iframe>`}
+function vF(){return '<section class="card" style="min-height:calc(100dvh - 100px);display:grid;place-items:center;text-align:center;padding:32px"><div><div style="font-size:18px;font-weight:800;margin-bottom:8px">Em breve</div><p class="sub" style="margin:0">Esta área ainda está em desenvolvimento.</p></div></section>'}
 
 function homeGreeting(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function homeClock(){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
@@ -879,7 +782,7 @@ function enterConstancia(){window.location.href='constancia.html'}
 function enterCommunity(){window.location.href='comunidade.html'}
 function enterCentralSettings(){inStudies=true;view='settings';render();scrollTo(0,0)}
 function backHome(){inStudies=false;render();scrollTo(0,0)}
-function homeScreen(){return `<section class="home-head"><div><div class="home-eyebrow">PAINEL GERAL</div><div class="home-greeting-line"><h1 class="home-greeting">${homeGreeting()}, ${esc(window.__displayName||"Estudante")}!</h1><button class="home-name-edit" type="button" aria-label="Editar nome" title="Editar nome">✎</button></div><div class="home-welcome">Seu progresso, suas ferramentas e sua rotina em um só lugar.</div></div><div class="home-clock"><small>HORÁRIO</small><strong id="home-time">${homeClock()}</strong></div></section><div class="home-prompt">Acesso rápido às suas áreas</div><article class="home-area constancy" aria-label="Constância Pessoal"><div class="home-art"><span class="home-symbol">◷</span></div><div class="home-info"><h2>Constância Pessoal</h2><p>Missões, hábitos, evolução e acompanhamento da sua constância.</p><button class="home-access" onclick="enterConstancia()">Acessar área <span>→</span></button></div></article><article class="home-area study"><div class="home-art"><span class="home-symbol">✦</span></div><div class="home-info"><h2>Estudos</h2><p>Questões, disciplinas, desempenho e organização em um só lugar.</p><button class="home-access" onclick="enterStudies()">Acessar área <span>→</span></button></div></article><article class="home-area community" aria-label="Comunidade"><div class="home-art"><span class="home-symbol">♧</span></div><div class="home-info"><h2>Comunidade</h2><p>Um espaço para conectar estudantes e compartilhar experiências.</p><button class="home-access" onclick="enterCommunity()">Acessar área <span>→</span></button></div></article><article class="home-area config"><div class="home-art"><span class="home-symbol">⚙</span></div><div class="home-info"><h2>Configurações</h2><p>Conta, sincronização e gerenciamento das cópias dos seus dados.</p><button class="home-access" onclick="enterCentralSettings()">Acessar área <span>→</span></button></div></article><div class="home-footer">Seu espaço, suas áreas, sua rotina.</div>`}
+function homeScreen(){return `<section class="home-head"><div><div class="home-eyebrow">PAINEL GERAL</div><div class="home-greeting-line"><h1 class="home-greeting">${homeGreeting()}, ${esc(window.__displayName||"Estudante")}!</h1><button class="home-name-edit" type="button" aria-label="Editar nome" title="Editar nome">✎</button></div><div class="home-welcome">Seu progresso, suas ferramentas e sua rotina em um só lugar.</div></div><div class="home-clock"><small>HORÁRIO</small><strong id="home-time">${homeClock()}</strong></div></section><div class="home-prompt">Acesso rápido às suas áreas</div><article class="home-area constancy" aria-label="Rotina"><div class="home-art"><span class="home-symbol">◷</span></div><div class="home-info"><h2>Rotina</h2><p>Missões, hábitos, evolução e acompanhamento da sua constância.</p><button class="home-access" onclick="enterConstancia()">Acessar área <span>→</span></button></div></article><article class="home-area study"><div class="home-art"><span class="home-symbol">✦</span></div><div class="home-info"><h2>Estudos</h2><p>Questões, disciplinas e organização em um só lugar.</p><button class="home-access" onclick="enterStudies()">Acessar área <span>→</span></button></div></article><article class="home-area community" aria-label="Comunidade"><div class="home-art"><span class="home-symbol">♧</span></div><div class="home-info"><h2>Comunidade</h2><p>Um espaço para conectar estudantes e compartilhar experiências.</p><button class="home-access" onclick="enterCommunity()">Acessar área <span>→</span></button></div></article><article class="home-area config"><div class="home-art"><span class="home-symbol">⚙</span></div><div class="home-info"><h2>Configurações</h2><p>Conta, sincronização e gerenciamento das cópias dos seus dados.</p><button class="home-access" onclick="enterCentralSettings()">Acessar área <span>→</span></button></div></article><div class="home-footer">Seu espaço, suas áreas, sua rotina.</div>`}
 function ensureQuestionBankFrame(){let frame=document.getElementById('question-bank-frame')||document.getElementById('question-bank-taxonomy-frame');if(frame)return frame;frame=document.createElement('iframe');frame.id='question-bank-taxonomy-frame';frame.className='question-bank-frame';frame.title='Banco de Questões';frame.src='banco-de-questoes.html?v=20261130perf1';frame.onload=function(){centerQuestionBankFrame(this)};return frame}
 function parkQuestionBankFrame(){const frame=document.getElementById('question-bank-frame')||document.getElementById('question-bank-taxonomy-frame');if(!frame)return;frame.id='question-bank-taxonomy-frame';frame.className='question-bank-frame';frame.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100dvh;min-height:0;opacity:0;pointer-events:none;visibility:visible;z-index:-1;border:0';if(frame.parentElement!==document.body)document.body.appendChild(frame)}
 function mountQuestionBankFrame(){const frame=ensureQuestionBankFrame(),shell=document.getElementById('question-bank-shell');if(!shell)return;frame.id='question-bank-frame';frame.className='question-bank-frame';frame.style.cssText='';if(frame.parentElement!==shell)shell.appendChild(frame)}
@@ -887,8 +790,8 @@ function mountQuestionBankFrame(){const frame=ensureQuestionBankFrame(),shell=do
 function ensureStudyDashboardFrame(){let frame=document.getElementById('study-dashboard-frame');if(frame)return frame;frame=document.createElement('iframe');frame.id='study-dashboard-frame';frame.title='Dashboard';frame.src='dashboard.html?v=20261130perf1';frame.loading='eager';frame.style.cssText='display:block;width:100%;height:calc(100dvh - 28px);min-height:720px;border:0;background:#050505;border-radius:0';return frame}
 function parkStudyDashboardFrame(){const frame=document.getElementById('study-dashboard-frame');if(!frame)return;frame.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100dvh;min-height:0;opacity:0;pointer-events:none;visibility:hidden;z-index:-1;border:0';if(frame.parentElement!==document.body)document.body.appendChild(frame)}
 function mountStudyDashboardFrame(){const frame=ensureStudyDashboardFrame(),shell=document.getElementById('study-dashboard-shell');if(!shell)return;frame.style.cssText='display:block;width:100%;height:calc(100dvh - 28px);min-height:720px;border:0;background:#050505;border-radius:0';if(frame.parentElement!==shell)shell.appendChild(frame)}
-function render(){document.body.classList.remove('question-bank-fullscreen');document.body.classList.toggle('question-bank-view',inStudies&&view==='s');document.documentElement.classList.toggle('question-bank-host',inStudies&&view==='s');document.documentElement.classList.toggle('study-scroll',inStudies&&['p','c','f'].includes(view));document.documentElement.classList.toggle('study-dashboard-host',inStudies&&view==='d');if(view!=='s')parkQuestionBankFrame();if(view!=='d')parkStudyDashboardFrame();if(view!=='settings')parkCloudControls();if(!inStudies){$('#app').classList.add('home-shell');$('#app').innerHTML=homeScreen();const nameEdit=$('#app .home-name-edit');if(nameEdit)nameEdit.addEventListener('click',()=>{if(typeof window.__editDisplayName==='function')window.__editDisplayName();else alert('A função de edição do nome não foi carregada. Atualize a página.');});$('#nav').style.display='none';return;}$('#app').classList.remove('home-shell');$('#nav').style.setProperty('display','none','important');if(view==='settings'){parkCloudControls();$('#app').classList.add('settings-shell');$('#nav').style.display='none';$('#app').innerHTML=settingsPanel();const acts=$('#settings-actions');['cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-retry','cloud-logout','cloud-import-file'].forEach(id=>{const el=document.getElementById(id);if(el)acts.appendChild(el)});$('#settings-email-slot').appendChild($('#cloud-email'));$('#settings-status-slot').appendChild($('#cloud-status'));return;}$('#app').classList.remove('settings-shell');$('#nav').style.setProperty('display','none','important');if(ensureSubjectColors())save();if(!S.edital.find(x=>x.name===S.timer.subj))S.timer.subj=S.edital[0]?S.edital[0].name:'';
- const keepEmbeddedFrame=(view==='s'&&document.getElementById('question-bank-frame')?.parentElement?.id==='question-bank-shell')||(view==='d'&&document.getElementById('study-dashboard-frame')?.parentElement?.id==='study-dashboard-shell');if(!keepEmbeddedFrame)$('#app').innerHTML={d:vG,p:vP,s:vQ,c:vC,f:vF}[view]();if(view==='s')mountQuestionBankFrame();else if(view==='d')mountStudyDashboardFrame();if(view==='f')syncEuVsPlatformFrame();const top=$('#app .top');if(top){top.style.display='flex';top.style.alignItems='center';top.style.justifyContent='space-between';top.innerHTML=esc(({d:'Dashboard',p:'Edital',s:'Questões',c:'Foco',f:'Desempenho'})[view]||'Estudos');}
+function render(){document.body.classList.remove('question-bank-fullscreen');document.body.classList.toggle('question-bank-view',inStudies&&view==='s');document.documentElement.classList.toggle('question-bank-host',inStudies&&view==='s');document.documentElement.classList.toggle('study-scroll',inStudies&&['p','c'].includes(view));document.documentElement.classList.toggle('study-dashboard-host',inStudies&&view==='d');if(view!=='s')parkQuestionBankFrame();if(view!=='d')parkStudyDashboardFrame();if(view!=='settings')parkCloudControls();if(!inStudies){$('#app').classList.add('home-shell');$('#app').innerHTML=homeScreen();const nameEdit=$('#app .home-name-edit');if(nameEdit)nameEdit.addEventListener('click',()=>{if(typeof window.__editDisplayName==='function')window.__editDisplayName();else alert('A função de edição do nome não foi carregada. Atualize a página.');});$('#nav').style.display='none';return;}$('#app').classList.remove('home-shell');$('#nav').style.setProperty('display','none','important');if(view==='settings'){parkCloudControls();$('#app').classList.add('settings-shell');$('#nav').style.display='none';$('#app').innerHTML=settingsPanel();const acts=$('#settings-actions');['cloud-backup','cloud-save-snapshot','cloud-cloud-backup','cloud-restore','cloud-import-button','cloud-retry','cloud-logout','cloud-import-file'].forEach(id=>{const el=document.getElementById(id);if(el)acts.appendChild(el)});$('#settings-email-slot').appendChild($('#cloud-email'));$('#settings-status-slot').appendChild($('#cloud-status'));return;}$('#app').classList.remove('settings-shell');$('#nav').style.setProperty('display','none','important');if(ensureSubjectColors())save();if(!S.edital.find(x=>x.name===S.timer.subj))S.timer.subj=S.edital[0]?S.edital[0].name:'';
+ const keepEmbeddedFrame=(view==='s'&&document.getElementById('question-bank-frame')?.parentElement?.id==='question-bank-shell')||(view==='d'&&document.getElementById('study-dashboard-frame')?.parentElement?.id==='study-dashboard-shell');if(!keepEmbeddedFrame)$('#app').innerHTML={d:vG,p:vP,s:vQ,c:vC,f:vF}[view]();if(view==='s')mountQuestionBankFrame();else if(view==='d')mountStudyDashboardFrame();const top=$('#app .top');if(top){top.style.display='flex';top.style.alignItems='center';top.style.justifyContent='space-between';top.innerHTML=esc(({d:'Dashboard',p:'Edital',s:'Questões',c:'Foco',f:'Em breve'})[view]||'Estudos');}
  $('#nav').innerHTML='';$('#nav').style.setProperty('display','none','important');
  if(view==='c')fillTop('ts','tt2',S.timer.top);if(view==='d'){fillTop('s','tp');fillTop('rsub','rtop')}if(sheet)fillTop('ss','st')}
 render();
@@ -920,11 +823,6 @@ const switchBtn=document.getElementById('auth-switch');
 const intro=document.getElementById('auth-intro');
 const pass=document.getElementById('auth-password');
 let creating=false,client=null,activeUid=null,saveTimer=null,ready=false,syncRealtimeChannel=null,lastSleepCloudWriteAt=null;
-/* Disponibiliza ao Painel geral uma leitura somente-leitura do mesmo estado carregado nesta aba. */
-window.__getPerformanceStudyData=function(){
- if(!ready||!S||!Array.isArray(S.entries))return null;
- return {entries:S.entries,sim:Array.isArray(S.sim)?S.sim:[]};
-};
 function message(t,kind){msg.textContent=t||'';msg.className='message'+(kind?' '+kind:'')}
 function showApp(email){
  layer.remove();
@@ -1043,7 +941,6 @@ async function activate(user){
   if(bankFrame&&bankFrame.contentWindow)bankFrame.contentWindow.postMessage({type:'app-question-bank-restore',data:window.__questionBankCloudCache||null},location.origin);
   // A tela de sono está em outro iframe; avisa o painel quando a sessão estiver pronta.
   try{const dashboard=window.parent.document.getElementById('dashboardFrameMain');if(dashboard&&dashboard.contentWindow)dashboard.contentWindow.postMessage({type:'app-cloud-ready'},location.origin)}catch(e){}
-  notifyPerformanceDashboard();
   if(queuedState){setCloudStatus('Recuperando alterações...');clearTimeout(saveTimer);saveTimer=setTimeout(flushCloudSave,50)}
   else setCloudStatus('Sincronizado');
   if(typeof render==='function')render();

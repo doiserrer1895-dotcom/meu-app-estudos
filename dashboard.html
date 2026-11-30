@@ -119,6 +119,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .rvl{opacity:1!important;translate:0 0!important}
 #flow{display:none!important}
+/* Desempenho foi retirado desta área; dados de estudo/horas continuam preservados. */
+#kDc,.sec:has(#subs){display:none!important}
 </style>
 </head>
 <body>
@@ -178,7 +180,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],pad
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 const hoje=new Date();$('#hoje').textContent=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const SUBS=[['port','Português'],['mat','Matemática'],['fis','Física'],['ing','Inglês']],NM=Object.fromEntries(SUBS),CL={r:'red',y:'yel',g:'grn',n:'mut'};
-const D=Object.assign({nome:'',crest:'',img:{},dI:'',vI:'',dP:'',sel:null,goal:{h:20,q:100},log:{},qlog:{},subs:{port:[],mat:[],fis:[],ing:[]},revs:[]},LS.get('dash:v',{}));D.img=D.img||{};D.log=D.log||{};D.qlog=D.qlog||{};D.goal=Object.assign({h:20,q:100},D.goal);
+const D=Object.assign({nome:'',crest:'',img:{},dI:'',vI:'',dP:'',sel:null,goal:{h:20,q:100},log:{},qlog:{},subs:{port:[],mat:[],fis:[],ing:[]},revs:[]},LS.get('dash:v',{}));D.img=D.img||{};D.log=D.log||{};D.qlog=D.qlog||{};D.goal=Object.assign({h:20,q:100},D.goal);D.subs={port:[],mat:[],fis:[],ing:[]};LS.set('dash:v',D);
 const save=()=>{LS.set('dash:v',D)};
 const tw=(el,v,f)=>{el._v=v;el.textContent=f(v)};
 const fd=m=>{m=Math.round(m);if(m<=0)return'0h';if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return r?h+'h '+pad(r)+'min':h+'h'},fdc=m=>{m=Math.round(m);if(m<=0)return'0';if(m<60)return m+'m';const h=Math.floor(m/60),r=m%60;return r?h+'h'+pad(r):h+'h'};
