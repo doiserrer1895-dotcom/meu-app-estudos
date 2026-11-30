@@ -222,12 +222,12 @@ html,body{min-height:100%;background:#000!important;color-scheme:dark}body,.main
   <div class="cav-scroll">
     <div class="cav-section">
       <div class="cav-section-label">PRINCIPAL</div>
-      <button class="cav-navitem active" data-page="home" onclick="route('home',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/></svg></span><span class="cav-navtext">Início</span></button>
+      <button class="navitem cav-navitem active" data-page="home" onclick="route('home',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/></svg></span><span class="cav-navtext">Início</span></button>
     </div>
     <div class="cav-section">
       <div class="cav-section-label">ÁREAS DO APP</div>
       <div class="group cav-group" id="g-study">
-        <button class="cav-navitem cav-group-head" onclick="toggleGroup('g-study')" aria-expanded="false"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5V21M8 7h8M8 11h8"/></svg></span><span class="cav-navtext">Estudos</span><span class="cav-chevron">⌄</span></button>
+        <button class="navitem cav-navitem cav-group-head" onclick="toggleGroup('g-study')" aria-expanded="false"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5V21M8 7h8M8 11h8"/></svg></span><span class="cav-navtext">Estudos</span><span class="cav-chevron">⌄</span></button>
         <div class="subitems cav-subitems">
           <button class="subitem cav-subitem" data-page="study-d" onclick="route('study-d',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span>Dashboard</span></button>
           <button class="subitem cav-subitem" data-page="study-p" onclick="route('study-p',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8l1.5 1.5L12 7M14 9h2M8 15l1.5 1.5L12 14M14 16h2"/></svg></span><span>Edital</span></button>
@@ -246,7 +246,7 @@ html,body{min-height:100%;background:#000!important;color-scheme:dark}body,.main
     </div>
     <div class="cav-section cav-account">
       <div class="cav-section-label">SUA CONTA</div>
-      <button class="cav-navitem" data-page="settings" onclick="route('settings',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="cav-navtext">Configurações</span></button>
+      <button class="navitem cav-navitem" data-page="settings" onclick="route('settings',this)"><span class="cav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="cav-navtext">Configurações</span></button>
     </div>
   </div>
   <div class="cav-footer"><button class="cav-collapse" id="collapseSidebar" type="button" onclick="toggleSidebarCollapse()"><span class="cav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m5-10 2 2-2 2"/></svg></span><span class="cav-navtext">Recolher menu</span></button></div>
