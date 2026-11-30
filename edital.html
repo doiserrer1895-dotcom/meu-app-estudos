@@ -1095,7 +1095,7 @@ document.addEventListener('input',ev=>{if(ev.target.id==='bmQ'&&BM){BM.q=ev.targ
 /* Banco de questões: lê direto do banco do app (localStorage "bancoQuestoes") */
 function bancoSig(){try{return localStorage.getItem('bancoQuestoes')||''}catch(e){return''}}
 let sigBanco=bancoSig();
-function puxarBanco(){sigBanco=bancoSig();renderAll();const ext=bancoExterno();toast(ext?`Banco de questões: ${ext.length} questões lidas`:'Banco de questões vazio ou não encontrado')}
+function puxarBanco(){sigBanco=bancoSig();if(typeof editalIncidenceChannel!=='undefined'&&editalIncidenceChannel)editalIncidenceChannel.postMessage({type:'edital-incidence-request'});renderAll();const ext=bancoExterno();if(!liveBankReceived&&!ext)toast('Solicitando dados diretamente ao Banco de Questões…')}
 function checaBanco(){const g=bancoSig();if(g!==sigBanco){sigBanco=g;renderAll()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checaBanco()});addEventListener('focus',checaBanco);
 /* API para o app principal */
