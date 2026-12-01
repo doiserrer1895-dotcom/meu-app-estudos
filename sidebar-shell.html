@@ -178,10 +178,6 @@
   .item:hover, .grupo-cab:hover { color: #fff; }
   .item:hover .i, .grupo-cab:hover > .i { color: #fff; }
   .item:active, .grupo-cab:active { transform: scale(.97); }
-  .item.coming-soon { opacity: .58; cursor: default; }
-  .item.coming-soon:hover { color: var(--texto); }
-  .item.coming-soon:hover .i { color: var(--cinza); }
-  .item.coming-soon:active { transform: none; }
 
   .grupo.tem-ativo > .grupo-cab { color: #fff; }
   .grupo.tem-ativo > .grupo-cab > .i:first-child { color: #fff; }
@@ -400,17 +396,7 @@
           </div></div>
         </div>
 
-        <div class="grupo" data-grupo="constancia">
-          <button class="grupo-cab" aria-expanded="false" data-tip="Rotina">
-            <svg class="i" data-ic="habitos" viewBox="0 0 24 24"></svg><span class="rotulo">Rotina</span><svg class="i chev" data-ic="chev" viewBox="0 0 24 24"></svg>
-          </button>
-          <div class="sub"><div class="sub-in">
-            <button class="item coming-soon" data-key="constancy" data-nome="Em breve" title="Em breve" aria-disabled="true" disabled><svg class="i" data-ic="visao" viewBox="0 0 24 24"></svg><span class="rotulo">Em breve</span></button>
-            <button class="item coming-soon" data-key="constancy-field" data-nome="Em breve" title="Em breve" aria-disabled="true" disabled><svg class="i" data-ic="campo" viewBox="0 0 24 24"></svg><span class="rotulo">Em breve</span></button>
-            <button class="item coming-soon" data-key="constancy-profile" data-nome="Em breve" title="Em breve" aria-disabled="true" disabled><svg class="i" data-ic="perfil" viewBox="0 0 24 24"></svg><span class="rotulo">Em breve</span></button>
-          </div></div>
-        </div>
-
+        
       </nav>
     </div>
 
@@ -444,10 +430,6 @@
     dashboard: '<rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/>',
     edital: '<path class="ck ck1" d="m3 7 2 2 4-4"/><path class="ck ck2" d="m3 17 2 2 4-4"/><path class="ln ln1" d="M13 6h8"/><path class="ln ln2" d="M13 12h8"/><path class="ln ln3" d="M13 18h8"/>',
     banco: '<path class="bk" d="M8 3.5h9.5A2.5 2.5 0 0 1 20 6v10.5"/><rect x="4" y="6.5" width="13.5" height="14" rx="2.5"/><path d="M8.7 11.9a2.1 2.1 0 1 1 3 1.9c-.6.3-.9.8-.9 1.5"/><path class="qd" d="M10.8 17.7h.01"/>',
-    habitos: '<g class="lp"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v4.5H16"/></g><path class="ck" d="m8.5 12.3 2.4 2.4 4.6-4.9"/>',
-    visao: '<path d="M21 12A9 9 0 1 1 12 3"/><path class="fa" d="M12 3a9 9 0 0 1 9 9h-9Z"/>',
-    campo: '<circle cx="12" cy="12" r="9"/><path class="ag" d="m15.6 8.4-2 5.2-5.2 2 2-5.2Z"/>',
-    perfil: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle class="hd" cx="9" cy="10.5" r="2"/><path d="M5.8 16.2c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4"/><path class="tx tx1" d="M14.5 10h3.5"/><path class="tx tx2" d="M14.5 14h3.5"/>',
     config: '<path d="M4 7h9"/><path d="M17 7h3"/><circle class="k1" cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle class="k2" cx="9" cy="17" r="2"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
     painel: '<rect x="3" y="4.5" width="18" height="15" rx="2.8"/><path class="pn-l" d="M9.5 4.5v15"/><path class="pn-c" d="m16 10-2 2 2 2"/>'
@@ -462,6 +444,8 @@
     name: 'Raphael'
   };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  state.open = state.open.filter(id => id !== 'constancia');
+  if (!document.querySelector(`.item[data-key="${state.active}"]`)) state.active = 'home';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
   /* ── Pílula deslizante ── */
@@ -493,7 +477,7 @@
     clearTimeout(chegada.t); chegada.t = setTimeout(() => pill.classList.remove('chegou'), 1000);
   }
 
-  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',constancy:'constancy','constancy-field':'constancy-field','constancy-profile':'constancy-profile',settings:'settings'};
+  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',settings:'settings'};
 
   /* ── Navegação ── */
   function render(trocou) {

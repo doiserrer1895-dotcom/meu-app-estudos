@@ -7,8 +7,8 @@ As páginas HTML principais permanecem na raiz para preservar os endereços usad
 - `index.html`: entrada e navegação central.
 - `dashboard-inicio.html`: painel inicial.
 - `dashboard.html`: painel de estudos.
-- `estudos-area.html`: Estudos e Foco; inclui os módulos Nutrição, Constância e Comunidade.
-- `constancia.html` e `comunidade.html`: módulos acessados pela navegação.
+- `estudos-area.html`: área de Estudos e Foco.
+- `comunidade.html`: módulo de Comunidade acessado pela navegação.
 - `edital.html`: edital e incidência.
 - `banco-de-questoes.html`: carregador do Banco de Questões.
 - `eu-vs-plataforma.html`: comparativo de desempenho.
