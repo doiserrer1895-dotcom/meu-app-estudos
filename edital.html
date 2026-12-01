@@ -689,8 +689,8 @@ function calcInc(){
   const set=new Set(provas);const q10=qs.filter(q=>set.has(pk(q)));
   const disc={},top={};
   q10.forEach(q=>{const dn=q.disciplina||'Sem disciplina';disc[dn]=(disc[dn]||0)+1;
-    const m=matchTopic(dn,q.topico);const label=m?m.nome:(q.topico||'Sem tópico');const key=dn+'||'+label;
-    if(!top[key])top[key]={disc:dn,nome:label,n:0,provas:{},topicId:m?m.id:null};top[key].n++;top[key].provas[pk(q)]=(top[key].provas[pk(q)]||0)+1});
+    const label=String(q.materia||q.m||q.matéria||'').trim()||'Sem matéria';const key=dn+'||'+label;
+    if(!top[key])top[key]={disc:dn,nome:label,n:0,provas:{},topicId:null};top[key].n++;top[key].provas[pk(q)]=(top[key].provas[pk(q)]||0)+1});
   const total=q10.length||1;
   const discArr=Object.entries(disc).map(([nome,n])=>({nome,n,pct:n/total})).sort((a,b)=>b.n-a.n);
   const topArr=Object.values(top).map(t=>({...t,pct:t.n/total,pctDisc:t.n/(disc[t.disc]||1),nprov:Object.keys(t.provas).length})).sort((a,b)=>b.n-a.n);
@@ -792,7 +792,7 @@ function renderInc(){
   body.innerHTML=`${strip}
     <div class="inc-grid">
     <div class="card hero" style="--c:${cor(t0.disc)}"><div><span class="ctag">${esc(t0.disc)}</span><div class="label">O que mais caiu${sel?' em '+esc(sel):''} · últimas ${NP} provas</div><div class="big">${esc(t0.nome)}</div><p>${t0.n} questões · apareceu em ${t0.nprov} de ${NP} provas</p></div><div class="pct num"><span id="heroPct" data-cu="${pk(t0)}">${pctf(pk(t0))}</span><small>%</small><span class="u">${sel?'das questões de '+esc(sel):'de todas as questões'}</span></div></div>
-    <div class="card"><h3>Tópicos que mais caem${sel?' · '+esc(sel):''} <span class="label">${sel?`% de ${dsel?dsel.n:0} questões`:'% do total'}</span></h3>
+    <div class="card"><h3>Matérias que mais caem${sel?' · '+esc(sel):''} <span class="label">${sel?`% de ${dsel?dsel.n:0} questões`:'% do total'}</span></h3>
       <div class="rk-grid ${rest.length?'':'solo'}">${podium}${list}</div>
     </div>
     <div class="card matrix-wrap"><h3>Mapa por prova</h3>
