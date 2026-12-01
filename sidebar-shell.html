@@ -178,6 +178,10 @@
   .item:hover, .grupo-cab:hover { color: #fff; }
   .item:hover .i, .grupo-cab:hover > .i { color: #fff; }
   .item:active, .grupo-cab:active { transform: scale(.97); }
+  .item.coming-soon { opacity: .58; cursor: default; }
+  .item.coming-soon:hover { color: var(--texto); }
+  .item.coming-soon:hover .i { color: var(--cinza); }
+  .item.coming-soon:active { transform: none; }
 
   .grupo.tem-ativo > .grupo-cab { color: #fff; }
   .grupo.tem-ativo > .grupo-cab > .i:first-child { color: #fff; }
@@ -401,9 +405,9 @@
             <svg class="i" data-ic="habitos" viewBox="0 0 24 24"></svg><span class="rotulo">Rotina</span><svg class="i chev" data-ic="chev" viewBox="0 0 24 24"></svg>
           </button>
           <div class="sub"><div class="sub-in">
-            <button class="item" data-key="constancy" data-nome="Informações"><svg class="i" data-ic="visao" viewBox="0 0 24 24"></svg><span class="rotulo">Informações</span></button>
-            <button class="item" data-key="constancy-field" data-nome="Missões"><svg class="i" data-ic="campo" viewBox="0 0 24 24"></svg><span class="rotulo">Missões</span></button>
-            <button class="item" data-key="constancy-profile" data-nome="Soldado"><svg class="i" data-ic="perfil" viewBox="0 0 24 24"></svg><span class="rotulo">Soldado</span></button>
+            <button class="item coming-soon" data-key="constancy" data-nome="Em breve" title="Em breve" aria-disabled="true" disabled><svg class="i" data-ic="visao" viewBox="0 0 24 24"></svg><span class="rotulo">Em breve</span></button>
+            <button class="item coming-soon" data-key="constancy-field" data-nome="Em breve" title="Em breve" aria-disabled="true" disabled><svg class="i" data-ic="campo" viewBox="0 0 24 24"></svg><span class="rotulo">Em breve</span></button>
+            <button class="item coming-soon" data-key="constancy-profile" data-nome="Em breve" title="Em breve" aria-disabled="true" disabled><svg class="i" data-ic="perfil" viewBox="0 0 24 24"></svg><span class="rotulo">Em breve</span></button>
           </div></div>
         </div>
 
