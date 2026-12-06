@@ -322,14 +322,15 @@ body{background:transparent}
 #perf-shade{position:fixed;inset:0;z-index:1;background:rgba(0,0,0,0);pointer-events:none}
 .wrap{position:relative;z-index:2}
 .tip{z-index:9}
-.perf-controls{position:fixed;top:14px;right:14px;z-index:50;width:260px;padding:14px;border-radius:20px;background:rgba(10,10,14,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 38px rgba(0,0,0,.28)}
-.perf-controls button{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#f4f3ef;color:#0a0a0a;font:inherit;font-weight:700;font-size:13px;line-height:1.2;cursor:pointer}
-.perf-controls label{display:flex;justify-content:space-between;gap:12px;margin:14px 0 6px;font-weight:700;font-size:13px}
-.perf-controls input[type=range]{width:100%;accent-color:#fff;cursor:pointer}
-.perf-controls small{display:block;margin-top:8px;color:rgba(255,255,255,.72);font-size:11.5px;line-height:1.35}
+.perf-controls{position:fixed;top:14px;right:14px;z-index:50;width:min(340px,calc(100vw - 28px));padding:18px;border-radius:22px;background:rgba(10,10,14,.82);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 42px rgba(0,0,0,.34)}
+.perf-controls button{width:100%;min-height:52px;padding:14px 18px;border-radius:15px;border:1px solid rgba(255,255,255,.3);background:#f4f3ef;color:#0a0a0a;font:inherit;font-weight:800;font-size:15px;line-height:1.25;letter-spacing:.01em;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+.perf-controls button:hover{background:#fff;transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.perf-controls button:active{transform:translateY(0)}
+.perf-controls label{display:flex;justify-content:space-between;gap:12px;margin:16px 0 8px;font-weight:750;font-size:14px}
+.perf-controls input[type=range]{width:100%;height:22px;accent-color:#fff;cursor:pointer}
+.perf-controls small{display:block;margin-top:10px;color:rgba(255,255,255,.78);font-size:12px;line-height:1.45}
 .card,.stat,.ins,.pnl,.kp,.legend button,.tip,.ct{background:var(--perf-card-bg,#0b0b0b)!important;border-color:var(--perf-card-bd,#2a2a2a)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-@media(max-width:640px){.perf-controls{top:10px;right:10px;width:min(250px,calc(100vw - 20px));padding:12px}.wrap{padding-top:174px}}
-@media(prefers-reduced-motion:reduce){.perf-controls *{transition:none!important}}
+@media(max-width:640px){.perf-controls{top:10px;right:10px;width:min(320px,calc(100vw - 20px));padding:15px}.wrap{padding-top:190px}}
 
 </style>
 </head>
@@ -659,13 +660,16 @@ load();bubbles();hours();initCfg();tload();initT();window.Desempenho={get:()=>S.
 <script>
 (function(){
   const KEY='caverna-desempenho-fundo-v1';
+  const DB_NAME='caverna-desempenho-fundo-db-v1';
+  const STORE='assets';
+  const DB_KEY='background';
   const root=document.documentElement.style;
   const bg=document.getElementById('perf-bg');
   const shade=document.getElementById('perf-shade');
   const range=document.getElementById('perf-dim');
   const value=document.getElementById('perf-dim-value');
   const file=document.getElementById('perf-file');
-  let tint={r:138,g:160,b:255};
+  let tint={r:138,g:160,b:255},activeUrl=null;
   function apply(){
     const t=Number(range.value)/90;
     shade.style.background='rgba(0,0,0,'+(t*.9).toFixed(3)+')';
@@ -698,52 +702,112 @@ load();bubbles();hours();initCfg();tload();initT();window.Desempenho={get:()=>S.
     im.onerror=apply;
     im.src=url;
   }
-  function setImage(data,save){
-    bg.style.backgroundImage='url("'+data+'")';
-    palette(data);
-    if(save){
-      try{localStorage.setItem(KEY,JSON.stringify({image:data,dim:range.value}))}
-      catch(e){/* A foto grande continua ativa nesta sessão mesmo se não couber no armazenamento. */}
-    }
+  function showUrl(url){
+    if(activeUrl){URL.revokeObjectURL(activeUrl);activeUrl=null;}
+    bg.style.backgroundImage='url("'+url+'")';
+    palette(url);
   }
-  function loadFile(f){
-    if(!f||!/^image\//.test(f.type))return;
-    const reader=new FileReader();
-    reader.onload=function(){
-      const im=new Image();
-      im.onload=function(){
-        const scale=Math.min(1,1920/Math.max(im.width,im.height));
-        const c=document.createElement('canvas');
-        c.width=Math.max(1,Math.round(im.width*scale));
-        c.height=Math.max(1,Math.round(im.height*scale));
-        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-        setImage(c.toDataURL('image/jpeg',.82),true);
+  function showBlob(blob){
+    if(activeUrl)URL.revokeObjectURL(activeUrl);
+    activeUrl=URL.createObjectURL(blob);
+    bg.style.backgroundImage='url("'+activeUrl+'")';
+    palette(activeUrl);
+  }
+  function openDb(){
+    return new Promise((resolve,reject)=>{
+      if(!('indexedDB' in window)){reject(new Error('Armazenamento local não disponível'));return;}
+      const req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE);};
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error||new Error('Falha ao abrir armazenamento'));
+    });
+  }
+  async function saveBlob(blob){
+    const db=await openDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).put(blob,DB_KEY);
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error||new Error('Falha ao salvar imagem'));
+      tx.onabort=()=>reject(tx.error||new Error('Salvamento cancelado'));
+    });
+    db.close();
+  }
+  async function readBlob(){
+    const db=await openDb();
+    const result=await new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readonly');
+      const req=tx.objectStore(STORE).get(DB_KEY);
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>reject(req.error||new Error('Falha ao recuperar imagem'));
+    });
+    db.close();
+    return result;
+  }
+  function saveDim(){
+    try{localStorage.setItem(KEY,JSON.stringify({dim:range.value}))}catch(e){}
+  }
+  function fallbackSave(fileBlob){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const im=new Image();
+        im.onload=()=>{
+          try{
+            const scale=Math.min(1,3840/Math.max(im.width,im.height));
+            const c=document.createElement('canvas');
+            c.width=Math.max(1,Math.round(im.width*scale));
+            c.height=Math.max(1,Math.round(im.height*scale));
+            c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+            const data=c.toDataURL('image/jpeg',.94);
+            localStorage.setItem(KEY,JSON.stringify({image:data,dim:range.value}));
+            showUrl(data);resolve();
+          }catch(err){reject(err)}
+        };
+        im.onerror=()=>reject(new Error('Não foi possível ler a imagem'));
+        im.src=reader.result;
       };
-      im.src=reader.result;
-    };
-    reader.readAsDataURL(f);
+      reader.onerror=()=>reject(reader.error||new Error('Falha ao ler a imagem'));
+      reader.readAsDataURL(fileBlob);
+    });
+  }
+  async function loadFile(f){
+    if(!f||!/^image\\//.test(f.type))return;
+    showBlob(f);
+    saveDim();
+    try{await saveBlob(f);saveDim()}
+    catch(e){try{await fallbackSave(f)}catch(err){/* A imagem continua visível nesta sessão. */}}
   }
   document.getElementById('perf-pick').addEventListener('click',()=>file.click());
   file.addEventListener('change',()=>{loadFile(file.files[0]);file.value=''});
-  range.addEventListener('input',()=>{
-    apply();
-    try{const old=JSON.parse(localStorage.getItem(KEY)||'{}');old.dim=range.value;localStorage.setItem(KEY,JSON.stringify(old))}catch(e){}
-  });
+  range.addEventListener('input',()=>{apply();saveDim()});
   window.addEventListener('dragover',e=>e.preventDefault());
   window.addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files&&e.dataTransfer.files[0])});
   window.addEventListener('paste',e=>{
     const items=Array.from((e.clipboardData&&e.clipboardData.items)||[]);
-    const item=items.find(x=>/^image\//.test(x.type));
+    const item=items.find(x=>/^image\\//.test(x.type));
     if(item)loadFile(item.getAsFile());
   });
-  try{
-    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(saved){
-      if(saved.dim!==undefined)range.value=Math.max(0,Math.min(90,Number(saved.dim)||0));
-      if(saved.image)setImage(saved.image,false);
+  async function restore(){
+    let saved=null;
+    try{
+      saved=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(saved&&saved.dim!==undefined)range.value=Math.max(0,Math.min(90,Number(saved.dim)||0));
+    }catch(e){}
+    try{
+      const blob=await readBlob();
+      if(blob){showBlob(blob);apply();return;}
+    }catch(e){}
+    if(saved&&saved.image){
+      showUrl(saved.image);
+      try{
+        const blob=await fetch(saved.image).then(r=>r.blob());
+        await saveBlob(blob);saveDim();
+      }catch(e){}
     }
-  }catch(e){}
-  apply();
+    apply();
+  }
+  restore();
 })();
 </script>
 
