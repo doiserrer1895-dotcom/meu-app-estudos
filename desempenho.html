@@ -315,9 +315,29 @@ html::-webkit-scrollbar{display:block;width:10px;height:10px}
 html::-webkit-scrollbar-track{background:#171717}
 html::-webkit-scrollbar-thumb{background:#777;border:2px solid #171717;border-radius:8px}
 body{width:100%;max-width:100%;margin:0;overflow-x:hidden;overflow-y:visible}
+
+/* Teste isolado de fundo — somente nesta página de Desempenho. */
+body{background:transparent}
+#perf-bg{position:fixed;inset:0;z-index:0;background:#07070a center/cover no-repeat;pointer-events:none}
+#perf-shade{position:fixed;inset:0;z-index:1;background:rgba(0,0,0,0);pointer-events:none}
+.wrap{position:relative;z-index:2}
+.tip{z-index:9}
+.perf-controls{position:fixed;top:14px;right:14px;z-index:50;width:260px;padding:14px;border-radius:20px;background:rgba(10,10,14,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 38px rgba(0,0,0,.28)}
+.perf-controls button{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#f4f3ef;color:#0a0a0a;font:700 13px/1.2 inherit;cursor:pointer}
+.perf-controls label{display:flex;justify-content:space-between;gap:12px;margin:14px 0 6px;font-weight:700;font-size:13px}
+.perf-controls input[type=range]{width:100%;accent-color:#fff;cursor:pointer}
+.perf-controls small{display:block;margin-top:8px;color:rgba(255,255,255,.72);font-size:11.5px;line-height:1.35}
+.card,.stat,.ins,.pnl,.kp,.legend button,.tip,.ct{background:var(--perf-card-bg,#0b0b0b)!important;border-color:var(--perf-card-bd,#2a2a2a)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+@media(max-width:640px){.perf-controls{top:10px;right:10px;width:min(250px,calc(100vw - 20px));padding:12px}.wrap{padding-top:174px}}
+@media(prefers-reduced-motion:reduce){.perf-controls *{transition:none!important}}
+
 </style>
 </head>
 <body>
+
+<div id="perf-bg" aria-hidden="true"></div>
+<div id="perf-shade" aria-hidden="true"></div>
+
 <div class="wrap">
 <h1>Desempenho</h1>
 <p class="sub">Suas disciplinas por acertos e questões, e o ritmo dos seus estudos ao longo da semana.</p>
@@ -370,6 +390,15 @@ body{width:100%;max-width:100%;margin:0;overflow-x:hidden;overflow-y:visible}
 </section>
 </div>
 <div class="tip" id="tip"></div>
+
+<section class="perf-controls" aria-label="Configurações do fundo do Desempenho">
+  <button id="perf-pick" type="button">Escolher foto de fundo</button>
+  <label for="perf-dim">Escurecer <span id="perf-dim-value">0%</span></label>
+  <input type="range" id="perf-dim" min="0" max="90" value="0">
+  <small>Claro = cards transparentes. Escuro = cards mais fortes e com a cor predominante da foto.</small>
+  <input type="file" id="perf-file" accept="image/*" hidden>
+</section>
+
 
 <script>
 const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg",KEY="desemp_v5",DAY=864e5,WD=["DOM","SEG","TER","QUA","QUI","SEX","SÁB"];
@@ -626,5 +655,97 @@ document.addEventListener("visibilitychange",tTick);setInterval(tTick,250);
 tTick()}
 load();bubbles();hours();initCfg();tload();initT();window.Desempenho={get:()=>S.subj.map(x=>({...x})),set(a){S.subj=a.slice(0,12).map(norm);save();renderCfg();bubbles()}};
 </script>
+
+<script>
+(function(){
+  const KEY='caverna-desempenho-fundo-v1';
+  const root=document.documentElement.style;
+  const bg=document.getElementById('perf-bg');
+  const shade=document.getElementById('perf-shade');
+  const range=document.getElementById('perf-dim');
+  const value=document.getElementById('perf-dim-value');
+  const file=document.getElementById('perf-file');
+  let tint={r:138,g:160,b:255};
+  function apply(){
+    const t=Number(range.value)/90;
+    shade.style.background='rgba(0,0,0,'+(t*.9).toFixed(3)+')';
+    value.textContent=Math.round(t*100)+'%';
+    const alpha=.12+.70*t, mix=.10+.55*t, base={r:12,g:12,b:16};
+    const r=Math.round(base.r+(tint.r*.55-base.r)*mix);
+    const g=Math.round(base.g+(tint.g*.55-base.g)*mix);
+    const b=Math.round(base.b+(tint.b*.55-base.b)*mix);
+    root.setProperty('--perf-card-bg','rgba('+r+','+g+','+b+','+alpha.toFixed(3)+')');
+    root.setProperty('--perf-card-bd','rgba('+Math.min(255,tint.r+60)+','+Math.min(255,tint.g+60)+','+Math.min(255,tint.b+60)+','+(.18+.25*t).toFixed(3)+')');
+    const accent=[tint.r*1.4,tint.g*1.4,tint.b*1.4].map(x=>Math.min(255,Math.round(x)));
+    root.setProperty('--cur','rgb('+accent.join(',')+')');
+  }
+  function palette(url){
+    const im=new Image();
+    im.onload=function(){
+      try{
+        const c=document.createElement('canvas');c.width=c.height=40;
+        const x=c.getContext('2d');x.drawImage(im,0,0,40,40);
+        const d=x.getImageData(0,0,40,40).data;let R=0,G=0,B=0,W=0;
+        for(let i=0;i<d.length;i+=4){
+          const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);
+          const sat=(mx-mn)/255,w=.15+sat*sat*3;
+          R+=d[i]*w;G+=d[i+1]*w;B+=d[i+2]*w;W+=w;
+        }
+        tint={r:Math.round(R/W),g:Math.round(G/W),b:Math.round(B/W)};
+        apply();
+      }catch(e){apply()}
+    };
+    im.onerror=apply;
+    im.src=url;
+  }
+  function setImage(data,save){
+    bg.style.backgroundImage='url("'+data+'")';
+    palette(data);
+    if(save){
+      try{localStorage.setItem(KEY,JSON.stringify({image:data,dim:range.value}))}
+      catch(e){/* A foto grande continua ativa nesta sessão mesmo se não couber no armazenamento. */}
+    }
+  }
+  function loadFile(f){
+    if(!f||!/^image\//.test(f.type))return;
+    const reader=new FileReader();
+    reader.onload=function(){
+      const im=new Image();
+      im.onload=function(){
+        const scale=Math.min(1,1920/Math.max(im.width,im.height));
+        const c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.width*scale));
+        c.height=Math.max(1,Math.round(im.height*scale));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        setImage(c.toDataURL('image/jpeg',.82),true);
+      };
+      im.src=reader.result;
+    };
+    reader.readAsDataURL(f);
+  }
+  document.getElementById('perf-pick').addEventListener('click',()=>file.click());
+  file.addEventListener('change',()=>{loadFile(file.files[0]);file.value=''});
+  range.addEventListener('input',()=>{
+    apply();
+    try{const old=JSON.parse(localStorage.getItem(KEY)||'{}');old.dim=range.value;localStorage.setItem(KEY,JSON.stringify(old))}catch(e){}
+  });
+  window.addEventListener('dragover',e=>e.preventDefault());
+  window.addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files&&e.dataTransfer.files[0])});
+  window.addEventListener('paste',e=>{
+    const items=Array.from((e.clipboardData&&e.clipboardData.items)||[]);
+    const item=items.find(x=>/^image\//.test(x.type));
+    if(item)loadFile(item.getAsFile());
+  });
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(saved){
+      if(saved.dim!==undefined)range.value=Math.max(0,Math.min(90,Number(saved.dim)||0));
+      if(saved.image)setImage(saved.image,false);
+    }
+  }catch(e){}
+  apply();
+})();
+</script>
+
 </body>
 </html>
