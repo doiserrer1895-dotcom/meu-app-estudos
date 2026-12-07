@@ -10,7 +10,7 @@ create table if not exists public.app_user_data (
   primary key (user_id, data_key)
 );
 alter table public.app_user_data enable row level security;
-revoke all on table public.app_user_data from anon, public;
+revoke all on table public.app_user_data from authenticated, anon, public;
 grant select, insert, update, delete on table public.app_user_data to authenticated;
 drop policy if exists app_user_data_select_own on public.app_user_data;
 create policy app_user_data_select_own on public.app_user_data
@@ -39,7 +39,7 @@ create table if not exists public.caderno_notes (
 create index if not exists caderno_notes_user_updated_idx
   on public.caderno_notes (user_id, updated_at desc);
 alter table public.caderno_notes enable row level security;
-revoke all on table public.caderno_notes from anon, public;
+revoke all on table public.caderno_notes from authenticated, anon, public;
 grant select, insert, update, delete on table public.caderno_notes to authenticated;
 drop policy if exists caderno_notes_select_own on public.caderno_notes;
 create policy caderno_notes_select_own on public.caderno_notes
