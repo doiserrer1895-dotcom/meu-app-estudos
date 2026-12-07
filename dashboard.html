@@ -196,6 +196,7 @@ async function initDashboardCloud(){
    replaceDashState(detail.data);LS.set('dash:v',D);LS.set(dashMetaKey,{updatedAt:detail.updatedAt||new Date().toISOString(),pending:false});rImg();rAll();rCd();rRv();
   });
   window.addEventListener('online',()=>{if(dashMeta().pending)flushDashCloud()});
+  try{window.parent.parent.addEventListener('caverna:cloud-auth-changed',()=>initDashboardCloud())}catch(e){}
  }catch(e){console.warn('Dashboard: nuvem indisponível; mantendo cache local.',e)}
 }
 const tw=(el,v,f)=>{const a=el._v??0,t0=performance.now();el._v=v;const st=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=f(a+(v-a)*(1-Math.pow(1-k,3)));k<1&&requestAnimationFrame(st)};requestAnimationFrame(st)};
