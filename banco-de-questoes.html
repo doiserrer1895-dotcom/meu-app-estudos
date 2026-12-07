@@ -34,7 +34,7 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
 (function(){
  'use strict';
  const bank=document.getElementById('bank');
- const BANK_HTML_CACHE_KEY='banco-processado-v4-20261129-edital-bridge';
+ const BANK_HTML_CACHE_KEY='banco-processado-v5-20261207-lote12';
  function readProcessedBank(){return new Promise(resolve=>{try{const req=indexedDB.open('eear-bank-html-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('html'))req.result.createObjectStore('html')};req.onsuccess=()=>{try{const tx=req.result.transaction('html','readonly'),get=tx.objectStore('html').get(BANK_HTML_CACHE_KEY);get.onsuccess=()=>resolve(typeof get.result==='string'?get.result:null);get.onerror=()=>resolve(null)}catch(e){resolve(null)}};req.onerror=()=>resolve(null)}catch(e){resolve(null)}})}
  const removedProofIds=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);
  function filterEmbeddedArray(source,marker,field){
@@ -90,19 +90,19 @@ html=html.replaceAll('.qi{display:block;max-width:100%;height:auto;','.qi{displa
    // Renderiza em lotes, mantendo o filtro e as respostas, para evitar longas tarefas na thread principal.
    const listStart='function renderList(){';
    if(!html.includes(listStart))throw new Error('Não encontrei a renderização da lista de questões.');
-   html=html.replace(listStart,'let listLimit=36,lastListKey="";\n'+listStart);
+   html=html.replace(listStart,'let listLimit=12,lastListKey="";\n'+listStart);
    const listFilter=' const r=filtered();';
    if(html.split(listFilter).length!==2)throw new Error('Não encontrei o filtro da lista de questões de forma única.');
-   html=html.replace(listFilter,listFilter+'\n const listKey=r.map(q=>q.id).join("|");\n if(listKey!==lastListKey){lastListKey=listKey;listLimit=36;}\n const shown=r.slice(0,listLimit);');
+   html=html.replace(listFilter,listFilter+'\n const listKey=r.map(q=>q.id).join("|");\n if(listKey!==lastListKey){lastListKey=listKey;listLimit=12;}\n const shown=r.slice(0,listLimit);');
    const listMap='$("list").innerHTML=r.map((q,n)=>{';
    if(html.split(listMap).length!==2)throw new Error('Não encontrei a montagem dos cartões de questões.');
    html=html.replace(listMap,'$("list").innerHTML=shown.map((q,n)=>{');
    const listEnd=' }).join("");\n animIn=false;\n}\nfunction stats(){';
-   const listEndNew=' }).join("")+(r.length>shown.length?\'<button type="button" data-more style="display:block;width:100%;margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer">Carregar mais \'+Math.min(36,r.length-shown.length)+\' questões (\'+shown.length+\' de \'+r.length+\')</button>\':"");\n animIn=false;\n}\nfunction stats(){';
+   const listEndNew=' }).join("")+(r.length>shown.length?\'<button type="button" data-more style="display:block;width:100%;margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer">Carregar mais \'+Math.min(12,r.length-shown.length)+\' questões (\'+shown.length+\' de \'+r.length+\')</button>\':"");\n animIn=false;\n}\nfunction stats(){';
    if(html.split(listEnd).length!==2)throw new Error('Não encontrei o final da renderização da lista.');
    html=html.replace(listEnd,listEndNew);
    const clickStart='$("list").addEventListener("click",e=>{\n const b=e.target.closest(".opt");if(!b)return;';
-   const clickEnd='$("list").addEventListener("click",e=>{\n const more=e.target.closest("[data-more]");if(more){listLimit+=36;renderList();return;}\n const b=e.target.closest(".opt");if(!b)return;';
+   const clickEnd='$("list").addEventListener("click",e=>{\n const more=e.target.closest("[data-more]");if(more){listLimit+=12;renderList();return;}\n const b=e.target.closest(".opt");if(!b)return;';
    if(html.split(clickStart).length!==2)throw new Error('Não encontrei o evento de clique das questões.');
    html=html.replace(clickStart,clickEnd);
 
