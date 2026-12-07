@@ -23,10 +23,11 @@
   const parse = (value, fallback) => {
     try { return value == null ? fallback : JSON.parse(value); } catch (_) { return fallback; }
   };
-  const cacheRead = () => parse(localStorage.getItem(PREFS_KEY), null);
+  const cacheKey = () => PREFS_KEY + (user && user.id ? ':' + user.id : ':guest');
+  const cacheRead = () => parse(localStorage.getItem(cacheKey()), null);
   const cacheWrite = data => {
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({
+      localStorage.setItem(cacheKey(), JSON.stringify({
         data,
         updatedAt: new Date().toISOString(),
         pending: true
@@ -209,7 +210,7 @@
     if (!user || !ready) return false;
     const stamp = new Date().toISOString();
     const row = {
-      id: note.id,
+      id: note.id || ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2)),
       user_id: user.id,
       title: String(note.title || '').slice(0, 200),
       content: String(note.content || ''),
@@ -220,7 +221,7 @@
     };
     const { error } = await client.from('caderno_notes').upsert(row, { onConflict: 'id' });
     if (error) throw error;
-    return true;
+    return row.id;
   }
 
   async function deleteCadernoNote(id) {
@@ -279,7 +280,7 @@
     if (!asset) return false;
     const { error } = await client.storage.from(FONT_BUCKET).remove([asset.path]);
     if (error) throw error;
-    await savePreferences({ fonts: fonts.filter(item => item.id !== id) });
+    await savePreferences({ fonts: fonts.filter(item => item.id !== id), fontFamily: preferences.fontFamily === asset.family ? '' : preferences.fontFamily });
     await applyFontAssets();
     return true;
   }
@@ -316,6 +317,7 @@
       if (event === 'SIGNED_OUT') {
         user = null;
         ready = false;
+        preferences = {};
         if (channel) { try { client.removeChannel(channel); } catch (_) {} channel = null; }
         dispatch('caverna:cloud-auth-changed', { user: null });
       } else if (session && session.user && (!user || user.id !== session.user.id)) {
