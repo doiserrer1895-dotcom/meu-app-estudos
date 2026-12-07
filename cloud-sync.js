@@ -263,6 +263,52 @@
     return sub;
   }
 
+  function ownedPath(path) {
+    if (!user || typeof path !== 'string' || !path.startsWith(user.id + '/')) {
+      throw new Error('Caminho de arquivo inválido para esta conta.');
+    }
+    return path;
+  }
+
+  async function uploadPrivateAsset(bucket, path, file, contentType) {
+    if (!user || !ready) throw new Error('Entre na sua conta para enviar arquivos à nuvem.');
+    if (!['app-fonts', 'app-user-files'].includes(bucket)) throw new Error('Armazenamento não permitido.');
+    ownedPath(path);
+    const { error } = await client.storage.from(bucket).upload(path, file, {
+      upsert: true,
+      contentType: contentType || file.type || 'application/octet-stream'
+    });
+    if (error) throw error;
+    return path;
+  }
+
+  async function downloadPrivateAsset(bucket, path) {
+    if (!user || !ready) throw new Error('Entre na sua conta para baixar arquivos da nuvem.');
+    if (!['app-fonts', 'app-user-files'].includes(bucket)) throw new Error('Armazenamento não permitido.');
+    ownedPath(path);
+    const { data, error } = await client.storage.from(bucket).download(path);
+    if (error) throw error;
+    return data;
+  }
+
+  async function removePrivateAsset(bucket, path) {
+    if (!user || !ready) throw new Error('Entre na sua conta para remover arquivos da nuvem.');
+    if (!['app-fonts', 'app-user-files'].includes(bucket)) throw new Error('Armazenamento não permitido.');
+    ownedPath(path);
+    const { error } = await client.storage.from(bucket).remove([path]);
+    if (error) throw error;
+    return true;
+  }
+
+  function subscribeCadernoItems(callback) {
+    if (!user || !ready || typeof callback !== 'function') return null;
+    return client.channel('caderno-items-' + user.id + '-' + Date.now())
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'caderno_items', filter: 'user_id=eq.' + user.id
+      }, payload => callback(payload))
+      .subscribe();
+  }
+
   async function uploadFont(file, family) {
     if (!user || !ready) throw new Error('Entre na sua conta para enviar fontes à nuvem.');
     if (!file) throw new Error('Selecione um arquivo de fonte.');
@@ -390,6 +436,10 @@
     subscribeCadernoNotes,
     uploadFont,
     removeFont,
+    uploadPrivateAsset,
+    downloadPrivateAsset,
+    removePrivateAsset,
+    subscribeCadernoItems,
     refreshFonts: applyFontAssets
   };
   document.querySelectorAll('iframe').forEach(frame => frame.addEventListener('load', applyFontAssets));
