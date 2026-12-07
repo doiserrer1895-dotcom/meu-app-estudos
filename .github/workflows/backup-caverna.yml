@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - backup-4.0-copia-integral-2026-12-07
   workflow_dispatch:
 
 permissions:
