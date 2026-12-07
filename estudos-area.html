@@ -1040,9 +1040,15 @@ document.getElementById('cloud-logout').addEventListener('click',async()=>{
  const {error}=await client.auth.signOut();
  if(error)alert('Não foi possível sair: '+friendlyError(error));
 });
+function currentQuestionBankBackup(){
+ const candidates=[queuedQuestionBank,window.__pendingQuestionBankCloudData,window.__questionBankCloudCache,S&&S.questionBank];
+ const bank=candidates.find(value=>value&&typeof value==='object'&&Array.isArray(value.Q)&&value.Q.length);
+ if(!bank)return null;
+ try{return JSON.parse(JSON.stringify(bank))}catch(e){console.warn('Não foi possível incluir o Banco de Questões no backup:',e);return null}
+}
 function downloadBackup(){
  if(!ready||!activeUid)return;
- const backup={app:'Meu App Estudos',version:1,exportedAt:new Date().toISOString(),userId:activeUid,data:S};
+ const backup={app:'Meu App Estudos',version:2,exportedAt:new Date().toISOString(),userId:activeUid,data:S,questionBank:currentQuestionBankBackup()};
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='meu-app-estudos-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -1054,7 +1060,7 @@ document.getElementById('cloud-save-snapshot').addEventListener('click',async()=
  const b=document.getElementById('cloud-save-snapshot');if(!ready||!activeUid)return;
  b.disabled=true;setCloudStatus('Salvando cópia na nuvem...');
  try{
-  const {error}=await client.from('estudos_backups').insert({user_id:activeUid,backup_date:new Date().toISOString().slice(0,10),backup_type:'manual',dados:S,atualizado_em:new Date().toISOString()});
+  const {error}=await client.from('estudos_backups').insert({user_id:activeUid,backup_date:new Date().toISOString().slice(0,10),backup_type:'manual',dados:Object.assign({},S,{questionBank:currentQuestionBankBackup()}),atualizado_em:new Date().toISOString()});
   if(error)throw error;
   setCloudStatus('Cópia salva na nuvem');
  }catch(e){alert('Não foi possível salvar a cópia: '+friendlyError(e));setCloudStatus('Falha ao salvar cópia',true)}
@@ -1090,6 +1096,8 @@ document.getElementById('cloud-restore').addEventListener('click',async()=>{
   if(preError)throw preError;
   downloadBackup();
   S=normalizeState(row.dados);
+  const bankBackup=row.dados&&row.dados.questionBank;
+  if(bankBackup&&Array.isArray(bankBackup.Q)&&bankBackup.Q.length)window.__saveQuestionBankCloud(bankBackup);
   localStorage.setItem(K+':'+activeUid,JSON.stringify(S));
   if(typeof render==='function')render();
   window.__cloudSave(S);
@@ -1111,6 +1119,8 @@ importInput.addEventListener('change',()=>{
    const {error:preError}=await client.from('estudos_backups').insert({user_id:activeUid,backup_date:new Date().toISOString().slice(0,10),backup_type:'manual',dados:S,atualizado_em:new Date().toISOString()});
    if(preError)throw preError;
    S=normalizeState(backup.data);
+   const bankBackup=backup.questionBank||(backup.data&&backup.data.questionBank);
+   if(bankBackup&&Array.isArray(bankBackup.Q)&&bankBackup.Q.length)window.__saveQuestionBankCloud(bankBackup);
    localStorage.setItem(K+':'+activeUid,JSON.stringify(S));
    if(typeof render==='function')render();
    window.__cloudSave(S);
