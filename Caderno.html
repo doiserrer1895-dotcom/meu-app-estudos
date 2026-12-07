@@ -1230,9 +1230,11 @@ async function syncCadernoFonts(){
     items.push({id:font.id,name:font.name,g:font.g,path,format,updatedAt:Number(font.updatedAt)||Date.now()});
     changed=true;
   }
-  for(const remoteDel of deleted){
+  for(const remoteDel of deleted.slice()){
     const localFont=localMap.get(remoteDel.id);
-    if(localFont&&Number(remoteDel.updatedAt)>=Number(localFont.updatedAt||0)){
+    if(localFont&&Number(localFont.updatedAt||0)>Number(remoteDel.updatedAt||0)){
+      const di=deleted.findIndex(x=>x.id===remoteDel.id);if(di>=0)deleted.splice(di,1);changed=true;
+    }else if(localFont){
       await ufDel(remoteDel.id);localMap.delete(remoteDel.id);
     }
   }
