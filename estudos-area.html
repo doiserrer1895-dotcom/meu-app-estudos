@@ -819,11 +819,9 @@ function scheduleQuestionBankWarmup(){
   try{ensureQuestionBankFrame();if(view!=='s')parkQuestionBankFrame();}
   catch(error){window.__questionBankWarmupStarted=false;console.warn('Pré-carregamento do Banco de Questões adiado:',error);}
  };
- const idle=()=>{
-  if('requestIdleCallback' in window)window.requestIdleCallback(start,{timeout:2200});
-  else window.setTimeout(start,900);
- };
- window.setTimeout(idle,650);
+ // Inicia logo após a primeira renderização da área Estudos, sem esperar a janela ociosa.
+ // Assim o iframe e o cache do banco já avançam enquanto o usuário navega pelas outras abas.
+ window.setTimeout(start,0);
 }
 scheduleQuestionBankWarmup();
 
