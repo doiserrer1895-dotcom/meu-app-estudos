@@ -25,6 +25,7 @@
   };
   const cacheKey = () => PREFS_KEY + (user && user.id ? ':' + user.id : ':guest');
   const cacheRead = () => parse(localStorage.getItem(cacheKey()), null);
+  const guestCacheRead = () => parse(localStorage.getItem(PREFS_KEY + ':guest'), null);
   const cacheWrite = data => {
     try {
       localStorage.setItem(cacheKey(), JSON.stringify({
@@ -124,7 +125,7 @@
       .maybeSingle();
     if (error) throw error;
 
-    const cached = cacheRead();
+    const cached = cacheRead() || guestCacheRead();
     const localData = cached && cached.data && typeof cached.data === 'object' ? cached.data : {};
     const localTime = cached && Date.parse(cached.updatedAt || '') || 0;
     const cloudTime = data && Date.parse(data.updated_at || '') || 0;
@@ -132,11 +133,13 @@
     if (cached && cached.pending && localTime > cloudTime) {
       preferences = localData;
       await savePreferences(preferences);
+      try { localStorage.removeItem(PREFS_KEY + ':guest'); } catch (_) {}
     } else if (data && data.data && typeof data.data === 'object') {
       applyPreferences(data.data, true);
     } else if (Object.keys(localData).length) {
       preferences = localData;
       await savePreferences(preferences);
+      try { localStorage.removeItem(PREFS_KEY + ':guest'); } catch (_) {}
     } else {
       preferences = {
         theme: localStorage.getItem('app-theme-evolucao') === 'light' ? 'light' : 'dark',
@@ -330,6 +333,12 @@
     dispatch('caverna:cloud-ready', { user, ready });
     return { user, ready };
   }
+
+  window.addEventListener('online', () => {
+    if (!user || !ready) return;
+    const cached = cacheRead();
+    if (cached && cached.pending && cached.data) savePreferences(cached.data).catch(error => console.warn('[CavernaCloud] Nova tentativa de sincronização falhou:', error));
+  });
 
   initPromise = init().catch(error => {
     console.warn('[CavernaCloud] Inicialização da nuvem falhou:', error);
