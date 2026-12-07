@@ -20,9 +20,9 @@ O projeto MeuAppEstudos está no plano Free, que não oferece os backups diário
 3. No terminal, defina a connection string localmente e gere os três arquivos:
 
 ```bash
-supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
-supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
-supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
+supabase db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only
+supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql
+supabase db dump --remote="$SUPABASE_DB_URL" -f data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
 ```
 
 4. Guarde `roles.sql`, `schema.sql` e `data.sql` junto do ZIP 4.0, em local privado. O dump lógico inclui os dados e a estrutura do banco, inclusive contas de Auth; trate os arquivos como confidenciais.
@@ -30,7 +30,7 @@ supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
 
 O projeto atual não possui buckets nem objetos no Supabase Storage. A Edge Function ativa foi preservada no repositório, mas seus segredos e configurações privadas precisam ser recadastrados na restauração.
 
-> O CLI v3 mudou o comportamento padrão: confira `supabase db dump --help` e use explicitamente `--db-url` para apontar ao banco remoto. Não execute comandos de alteração de banco durante o backup.
+> O CLI v3 passou a usar o ambiente local como padrão. O parâmetro `--remote="$SUPABASE_DB_URL"` aponta explicitamente para o banco hospedado. Confira `supabase db dump --help` na versão instalada. Não execute comandos de alteração de banco durante o backup.
 
 ## Se o site sair do ar
 
