@@ -535,7 +535,7 @@
     seguir();
   }
 
-  $('.item').forEach(i => i.addEventListener('click', () => {
+  $$('.item').forEach(i => i.addEventListener('click', () => {
     if (i.disabled || i.dataset.key === 'caderno') return;
     const mudou = state.active !== i.dataset.key;
     state.active = i.dataset.key; save(); render(mudou);
