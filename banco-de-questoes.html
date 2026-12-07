@@ -558,6 +558,11 @@ window.addEventListener("message",function(event){
    replaceExact("if(W.ai&&!W.key)return toast(\"Cole a chave da API ou desmarque a IA\");",'','validação da chave');
    replaceExact("try{if(W.key){localStorage.setItem(\"bq-key\",W.key);localStorage.setItem(\"bq-model\",W.model)}}catch(e){}",'','armazenamento local da chave');
    html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+new URL('.',location.href).href+'">');
+
+   const exportMarker='window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom};';
+   const exportExpose='window.__CAVERNA_LOCAL_BANK__=()=>X;window.__CAVERNA_BUILD_BANK_EXPORT__=async function(){const stored=await idb("readonly").catch(()=>null);if(stored&&Array.isArray(stored.Q)){X=Object.assign({Q:[],IMG:{},PROVAS:[],TREE:[]},X,stored);merge({Q:stored.Q,IMG:stored.IMG||{},PROVAS:stored.PROVAS||[],TREE:stored.TREE||[]},false)}const unique=items=>[...new Map(items.map(item=>[String(item&&item.id||JSON.stringify(item)),item])).values()];const questions=unique(Q),proofs=unique(PROVAS),images=Object.assign({},IMG,X&&X.IMG||{}),rows=[],seen=new Set();const addRow=row=>{const key=JSON.stringify(row);if(!seen.has(key)){seen.add(key);rows.push(row)}};Object.entries(TREE||{}).forEach(([subject,matters])=>Object.entries(matters||{}).forEach(([matter,topics])=>{if(!topics||typeof topics!=="object"||Array.isArray(topics))return;Object.entries(topics).forEach(([topic,contents])=>{if(Array.isArray(contents)){if(contents.length)contents.forEach(content=>addRow([subject,matter,topic,content]));else addRow([subject,matter,topic,""])}else addRow([subject,matter,topic,contents==null?"":String(contents)])})}));(Array.isArray(X&&X.TREE)?X.TREE:[]).forEach(row=>{if(Array.isArray(row))addRow(row)});return {format:"CAVERNA_QUESTION_BANK_BACKUP",version:1,exportedAt:new Date().toISOString(),Q:questions,IMG:images,PROVAS:proofs,TREE:rows}};window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom};';
+   if(!html.includes(exportMarker))throw new Error('Não encontrei o ponto seguro para expor a exportação do banco.');
+   html=html.replace(exportMarker,exportExpose);
    bank.addEventListener('load',installBridge,{once:true});
    writeProcessedBank(html).catch(error=>console.warn('Cache local do banco não disponível:',error));
    bank.srcdoc=html;
@@ -654,27 +659,9 @@ window.addEventListener("message",function(event){
      window.parent.postMessage({type:"eear-question-bank-prova-deleted",id,removed:removed.length},location.origin);publishProofs();
     }
     async function buildFullQuestionBankExport(){
-     const stored=await idb("readonly").catch(()=>null);
-     if(stored&&Array.isArray(stored.Q)){
-      X=Object.assign({Q:[],IMG:{},PROVAS:[],TREE:[]},X,stored);
-      merge({Q:stored.Q,IMG:stored.IMG||{},PROVAS:stored.PROVAS||[],TREE:stored.TREE||[]},false);
-     }
-     const unique=(items,key)=>[...new Map(items.map(item=>[String(item&&item[key]||JSON.stringify(item)),item])).values()];
-     const questions=unique(questionArrays().flat(),"id");
-     const proofs=unique(proofArrays().flat(),"id");
-     const images=Object.assign({},typeof IMG!=="undefined"&&IMG&&typeof IMG==="object"?IMG:{},X&&X.IMG&&typeof X.IMG==="object"?X.IMG:{});
-     const rows=[],seen=new Set();
-     const addRow=row=>{const key=JSON.stringify(row);if(!seen.has(key)){seen.add(key);rows.push(row)}};
-     const hierarchy=typeof TREE!=="undefined"&&TREE&&typeof TREE==="object"?TREE:{};
-     Object.entries(hierarchy).forEach(([subject,matters])=>Object.entries(matters||{}).forEach(([matter,topics])=>{
-      if(!topics||typeof topics!=="object"||Array.isArray(topics))return;
-      Object.entries(topics).forEach(([topic,contents])=>{
-       if(Array.isArray(contents)){if(contents.length)contents.forEach(content=>addRow([subject,matter,topic,content]));else addRow([subject,matter,topic,""]);}
-       else addRow([subject,matter,topic,contents==null?"":String(contents)]);
-      });
-     }));
-     (Array.isArray(X&&X.TREE)?X.TREE:[]).forEach(row=>{if(Array.isArray(row))addRow(row)});
-     return {format:"CAVERNA_QUESTION_BANK_BACKUP",version:1,exportedAt:new Date().toISOString(),Q:questions,IMG:images,PROVAS:proofs,TREE:rows};
+     const builder=window.__CAVERNA_BUILD_BANK_EXPORT__;
+     if(typeof builder!=="function")throw new Error("O módulo interno do Banco de Questões ainda não liberou a exportação.");
+     return await builder();
     }
     window.addEventListener("message",function(event){
      if(event.source!==window.parent||event.origin!==location.origin)return;
@@ -724,7 +711,7 @@ window.addEventListener("message",function(event){
     const bankPublishTimer=setInterval(function(){
      try{
       if(!bankPublished&&typeof Q!=='undefined'&&Array.isArray(Q)&&Q.length){
-       window.__EEAR_BANK_EXPORT__=X;
+       window.__EEAR_BANK_EXPORT__=typeof window.__CAVERNA_LOCAL_BANK__==="function"?window.__CAVERNA_LOCAL_BANK__():null;
        window.parent.postMessage({type:'eear-question-bank-data',data:X,revision:Date.now(),initial:true},location.origin);
        // A lista de provas só fica disponível quando X/Q termina de carregar.
        // Publica nesse instante para liberar a criação das lixeiras nos cartões.
