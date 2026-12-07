@@ -34,9 +34,9 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
 (function(){
  'use strict';
  const bank=document.getElementById('bank');
- const BANK_HTML_CACHE_KEY='banco-processado-v5-20261207-leve';
+ const BANK_HTML_CACHE_KEY='banco-processado-v6-20261207-backup';
  // Remove do aparelho a cópia antiga de ~36 MB (imagens embutidas), que deixava o banco lento.
- (function(){try{const req=indexedDB.open('eear-bank-html-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('html'))req.result.createObjectStore('html')};req.onsuccess=()=>{try{const tx=req.result.transaction('html','readwrite');tx.objectStore('html').delete('banco-processado-v4-20261129-edital-bridge')}catch(e){}}}catch(e){}})();
+ (function(){try{const req=indexedDB.open('eear-bank-html-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('html'))req.result.createObjectStore('html')};req.onsuccess=()=>{try{const tx=req.result.transaction('html','readwrite');tx.objectStore('html').delete('banco-processado-v4-20261129-edital-bridge');tx.objectStore('html').delete('banco-processado-v5-20261207-leve')}catch(e){}}}catch(e){}})();
  function readProcessedBank(){return new Promise(resolve=>{try{const req=indexedDB.open('eear-bank-html-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('html'))req.result.createObjectStore('html')};req.onsuccess=()=>{try{const tx=req.result.transaction('html','readonly'),get=tx.objectStore('html').get(BANK_HTML_CACHE_KEY);get.onsuccess=()=>resolve(typeof get.result==='string'?get.result:null);get.onerror=()=>resolve(null)}catch(e){resolve(null)}};req.onerror=()=>resolve(null)}catch(e){resolve(null)}})}
  const removedProofIds=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);
  function filterEmbeddedArray(source,marker,field){
@@ -79,7 +79,7 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
    let html;
    const cached=await readProcessedBank();
    if(cached){html=filterExcludedProofsInHtml(cached);if(html!==cached)await writeProcessedBank(html);bank.addEventListener('load',installBridge,{once:true});bank.srcdoc=html;return}
-   const source=new URL('4.0/banco-de-questoes-leve.html?v=20261207leve1',location.href);
+   const source=new URL('4.0/banco-de-questoes-leve.html?v=20261207leve2',location.href);
    const response=await fetch(source,{cache:'force-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    

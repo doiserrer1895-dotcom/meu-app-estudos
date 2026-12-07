@@ -223,7 +223,7 @@ button,.chip,.opt,.tb{touch-action:manipulation}
     <div class="stat"><strong id="sStreak">0</strong><span>sequência</span></div>
     <div class="stat"><strong id="sAns">0</strong><span>respondidas</span></div>
     <div class="stat"><strong id="sAcc">0%</strong><span>de acerto</span></div>
-    <button class="ico imp" id="imp" title="Importar prova em PDF">⇪ Importar PDF</button><button class="ico" id="theme" aria-label="Alternar tema">◐</button>
+    <button class="ico imp" id="imp" title="Importar prova em PDF">⇪ Importar PDF</button><button class="ico imp" id="bkx" title="Baixar um backup de todas as suas questões importadas">⇩ Backup</button><button class="ico imp" id="bkr" title="Restaurar questões de um arquivo de backup">⇧ Restaurar</button><button class="ico" id="theme" aria-label="Alternar tema">◐</button>
   </div>
 </header>
 <div class="prog"><i id="pg"></i></div>
@@ -693,7 +693,56 @@ function commit(){
 /* ---------- início ---------- */
 $("imp").onclick=open;
 idb("readonly").then(x=>{if(x&&x.Q){X=Object.assign(X,x);merge({Q:x.Q,IMG:x.IMG,PROVAS:x.PROVAS,TREE:x.TREE},false);render()}}).catch(()=>{});
-window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom};
+window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom,merge,save};
+/* Backup e restauração das questões importadas (guardadas só neste navegador). */
+{
+ const isData=v=>typeof v==="string"&&v.startsWith("data:");
+ function collect(){
+  const ids=new Set(),qs=[];
+  const add=q=>{if(q&&q.id&&!ids.has(q.id)){ids.add(q.id);qs.push(q)}};
+  (X.Q||[]).forEach(add);
+  Q.forEach(q=>{if(isData(IMG[q.id]))add(q)});
+  const img={};
+  qs.forEach(q=>{[q.id,q.x].forEach(k=>{if(k&&IMG[k]!=null)img[k]=IMG[k];else if(k&&X.IMG&&X.IMG[k]!=null)img[k]=X.IMG[k]})});
+  const pids=new Set(qs.map(q=>q.prova));
+  const provas=PROVAS.filter(p=>pids.has(p.id));
+  return {qs,img,provas,tree:X.TREE||[]};
+ }
+ function download(){
+  const c=collect();
+  if(!c.qs.length){toast("Não há questões importadas para salvar");return}
+  const parts=['{"format":"bq-backup-1","Q":['];
+  c.qs.forEach((q,i)=>parts.push((i?",":"")+JSON.stringify(q)));
+  parts.push('],"PROVAS":'+JSON.stringify(c.provas)+',"TREE":'+JSON.stringify(c.tree)+',"IMG":{');
+  Object.keys(c.img).forEach((k,i)=>parts.push((i?",":"")+JSON.stringify(k)+":"+JSON.stringify(c.img[k])));
+  parts.push("}}");
+  const a=document.createElement("a"),d=new Date(),z=n=>String(n).padStart(2,"0");
+  a.href=URL.createObjectURL(new Blob(parts,{type:"application/json"}));
+  a.download="backup-banco-questoes-"+d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast(c.qs.length+" questões salvas no arquivo de backup");
+ }
+ function restore(file){
+  const r=new FileReader();
+  r.onload=()=>{
+   try{
+    const x=JSON.parse(r.result);
+    if(!x||!Array.isArray(x.Q))throw new Error("arquivo inválido");
+    x.PROVAS=x.PROVAS||[];x.TREE=x.TREE||[];x.IMG=x.IMG||{};
+    const before=Q.length;
+    merge(x,true);save();render();
+    toast((Q.length-before)+" questões restauradas");
+   }catch(e){toast("Não consegui ler esse arquivo de backup")}
+  };
+  r.readAsText(file);
+ }
+ $("bkx").addEventListener("click",download);
+ const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";inp.hidden=true;
+ inp.addEventListener("change",()=>{if(inp.files[0])restore(inp.files[0]);inp.value=""});
+ document.body.appendChild(inp);
+ $("bkr").addEventListener("click",()=>inp.click());
+}
 })();
 </script>
 <script>
