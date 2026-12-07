@@ -343,29 +343,118 @@ const COLS=['#ffffff','#9ca3af','#ef4444','#3b82f6','#22c55e','#facc15'];
    aparelho, como sempre. Quando ligado, cada folha e disciplina é salva aqui
    e também na nuvem, e ao abrir o Caderno ele traz o que estiver mais novo.
    ===================================================================== */
-const SUPABASE_URL='';          /* ex.: 'https://abcdxyz.supabase.co' */
-const SUPABASE_KEY='';          /* chave "anon public" */
-const SUPABASE_USER='meu-caderno'; /* seu código: separa os seus dados dos de outras pessoas */
-const CLOUD={on:!!(SUPABASE_URL&&SUPABASE_KEY),tbl:{pages:'caderno_pages',discs:'caderno_discs'},q:{},
-  hd:()=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'}),
-  url:(s,qs)=>SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/'+CLOUD.tbl[s]+(qs||''),
+const CDEL='caderno-cloud-deleted-v1';
+function readCadernoTombs(){try{return JSON.parse(localStorage.getItem(CDEL)||'{}')}catch(e){return{}}}
+function writeCadernoTombs(v){try{localStorage.setItem(CDEL,JSON.stringify(v))}catch(e){}}
+function tombKey(kind,id){return kind+':'+String(id)}
+function addCadernoTomb(kind,id,updated){const t=readCadernoTombs();t[tombKey(kind,id)]=updated||Date.now();writeCadernoTombs(t)}
+function clearCadernoTomb(kind,id){const t=readCadernoTombs();delete t[tombKey(kind,id)];writeCadernoTombs(t)}
+const CLOUD={
+  on:false,api:null,user:null,sub:null,q:{},libraryTimer:null,
+  tbl:{pages:'pages',discs:'discs'},
   idOf:(s,v)=>s==='pages'?v.id:v.name,
-  async push(s,v){const r=await fetch(CLOUD.url(s,'?on_conflict=owner,id'),{method:'POST',headers:{...CLOUD.hd(),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({owner:SUPABASE_USER,id:CLOUD.idOf(s,v),data:v,updated:v.updated||Date.now()})});if(!r.ok)throw new Error('push '+r.status)},
-  async del(s,k){const r=await fetch(CLOUD.url(s,'?owner=eq.'+encodeURIComponent(SUPABASE_USER)+'&id=eq.'+encodeURIComponent(k)),{method:'DELETE',headers:CLOUD.hd()});if(!r.ok)throw new Error('del '+r.status)},
-  async pull(s){const r=await fetch(CLOUD.url(s,'?owner=eq.'+encodeURIComponent(SUPABASE_USER)+'&select=id,data,updated'),{headers:CLOUD.hd()});if(!r.ok)throw new Error('pull '+r.status);return r.json()},
-  /* grava na nuvem 1,5 s depois da última mudança (não manda a folha a cada traço) */
-  later(s,v){const k=s+':'+CLOUD.idOf(s,v);clearTimeout(CLOUD.q[k]);CLOUD.q[k]=setTimeout(()=>CLOUD.push(s,v).catch(()=>{}),1500)}};
-/* traz da nuvem o que está mais novo e manda para a nuvem o que só existe aqui */
-async function cloudSync(){if(!CLOUD.on)return false;let ch=false;
+  async refresh(){
+    try{
+      const api=window.parent&&window.parent.CavernaCloud;
+      if(!api)return false;
+      const state=await api.ready();
+      this.api=api;this.user=api.getUser();this.on=!!(state&&state.ready&&this.user);
+      return this.on;
+    }catch(e){this.on=false;return false}
+  },
+  async push(kind,value){
+    if(!this.on||!this.user||!this.api)throw new Error('Caderno sem sessão na nuvem');
+    const id=String(this.idOf(kind,value)),updated=Number(value.updated)||Date.now();
+    let payload=value,oldPath=null;
+    const json=JSON.stringify(value);
+    const {data:old,error:readError}=await this.api.client.from('caderno_items').select('data').eq('user_id',this.user.id).eq('kind',kind).eq('id',id).maybeSingle();
+    if(readError)throw readError;
+    if(json.length>450000){
+      const path=this.user.id+'/caderno/'+kind+'/'+encodeURIComponent(id)+'-'+updated+'.json';
+      await this.api.uploadPrivateAsset('app-user-files',path,new Blob([json],{type:'application/json'}),'application/json');
+      payload={_storagePath:path,_storageBucket:'app-user-files',updated};
+    }
+    if(old&&old.data&&old.data._storagePath)oldPath=old.data._storagePath;
+    const {error}=await this.api.client.from('caderno_items').upsert({
+      user_id:this.user.id,kind,id,data:payload,updated,deleted_at:null
+    },{onConflict:'user_id,kind,id'});
+    if(error)throw error;
+    if(oldPath&&oldPath!==payload._storagePath){try{await this.api.removePrivateAsset('app-user-files',oldPath)}catch(e){}}
+    return true;
+  },
+  async del(kind,id,updated){
+    if(!this.on||!this.user||!this.api)throw new Error('Caderno sem sessão na nuvem');
+    const stamp=updated||Date.now();
+    const {data:old}=await this.api.client.from('caderno_items').select('data').eq('user_id',this.user.id).eq('kind',kind).eq('id',String(id)).maybeSingle();
+    const {error}=await this.api.client.from('caderno_items').upsert({
+      user_id:this.user.id,kind,id:String(id),data:{deleted:true},updated:stamp,deleted_at:new Date(stamp).toISOString()
+    },{onConflict:'user_id,kind,id'});
+    if(error)throw error;
+    if(old&&old.data&&old.data._storagePath){try{await this.api.removePrivateAsset('app-user-files',old.data._storagePath)}catch(e){}}
+    return true;
+  },
+  async pull(kind){
+    if(!this.on||!this.user||!this.api)return[];
+    const {data,error}=await this.api.client.from('caderno_items').select('id,data,updated,deleted_at').eq('user_id',this.user.id).eq('kind',kind);
+    if(error)throw error;
+    const rows=data||[];
+    for(const row of rows){
+      if(row.deleted_at||!row.data||!row.data._storagePath)continue;
+      const blob=await this.api.downloadPrivateAsset(row.data._storageBucket||'app-user-files',row.data._storagePath);
+      row.data=JSON.parse(await blob.text());
+    }
+    return rows;
+  },
+  later(kind,value){
+    const k=kind+':'+this.idOf(kind,value);clearTimeout(this.q[k]);
+    this.q[k]=setTimeout(()=>this.push(kind,value).catch(e=>console.warn('Caderno: alteração mantida localmente; sincronização pendente.',e)),1200);
+  }
+};
+/* Mescla páginas e disciplinas por data de atualização; exclusões também são sincronizadas. */
+async function cloudSync(){
+  if(!CLOUD.on)return false;
+  let changed=false;
   const [rp,rd]=await Promise.all([CLOUD.pull('pages'),CLOUD.pull('discs')]);
-  for(const r of rd){if(!discs.some(d=>d.name===r.id)&&r.data){const d=r.data;if(!d.color)d.color=PAL[0];if(!d.mats)d.mats=[];discs.push(d);await _dbPut('discs',d);ch=true}}
-  for(const d of discs)if(!rd.some(r=>r.id===d.name))CLOUD.push('discs',d).catch(()=>{});
-  for(const r of rp){const l=pages.find(x=>x.id===r.id);if(P&&P.id===r.id)continue;
-    if(!l&&r.data){pages.push(r.data);await _dbPut('pages',r.data);ch=true}
-    else if(l&&r.data&&(r.updated||0)>(l.updated||0)){Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,r.data);await _dbPut('pages',l);ch=true}
-    else if(l&&(l.updated||0)>(r.updated||0))CLOUD.push('pages',l).catch(()=>{})}
-  for(const l of pages)if(!rp.some(r=>r.id===l.id))CLOUD.push('pages',l).catch(()=>{});
-  discs.sort((a,b)=>a.name.localeCompare(b.name,'pt'));return ch}
+  const tombs=readCadernoTombs();
+  async function merge(kind,local,remote,keyOf){
+    const map=new Map(remote.map(r=>[String(r.id),r]));
+    for(const [key,stamp] of Object.entries(tombs)){
+      if(!key.startsWith(kind+':'))continue;
+      const id=key.slice(kind.length+1),r=map.get(id);
+      if(r&&r.deleted_at){clearCadernoTomb(kind,id);continue}
+      if(r&&(Number(r.updated)||0)>Number(stamp)){clearCadernoTomb(kind,id);continue}
+      await CLOUD.del(kind,id,Number(stamp)||Date.now());
+      const ix=local.findIndex(x=>String(keyOf(x))===id);
+      if(ix>=0){local.splice(ix,1);await _dbDel(kind,keyOf({[kind==='pages'?'id':'name']:id}));changed=true}
+      clearCadernoTomb(kind,id);
+    }
+    for(const r of remote){
+      const id=String(r.id),ix=local.findIndex(x=>String(keyOf(x))===id),item=ix>=0?local[ix]:null;
+      if(r.deleted_at){
+        if(item&&(Number(r.updated)||0)>=(Number(item.updated)||0)&&!(kind==='pages'&&P&&String(P.id)===id)){
+          local.splice(ix,1);await _dbDel(kind,keyOf(item));changed=true;
+        }
+        continue;
+      }
+      if(!r.data)continue;
+      if(!item){local.push(r.data);await _dbPut(kind,r.data);changed=true}
+      else if((Number(r.updated)||0)>(Number(item.updated)||0)&&!(kind==='pages'&&P&&String(P.id)===id)){
+        Object.keys(item).forEach(k=>delete item[k]);Object.assign(item,r.data);await _dbPut(kind,item);changed=true;
+      }else if((Number(item.updated)||0)>(Number(r.updated)||0)){
+        CLOUD.push(kind,item).catch(e=>console.warn('Caderno: envio pendente.',e));
+      }
+    }
+    for(const item of local){
+      const id=String(keyOf(item)),r=map.get(id);
+      if(!r)CLOUD.push(kind,item).catch(e=>console.warn('Caderno: envio pendente.',e));
+      else if(r.deleted_at&&(Number(item.updated)||0)>(Number(r.updated)||0))CLOUD.push(kind,item).catch(e=>console.warn('Caderno: restauração pendente.',e));
+    }
+  }
+  await merge('discs',discs,rd,v=>v.name);
+  await merge('pages',pages,rp,v=>v.id);
+  discs.sort((a,b)=>a.name.localeCompare(b.name,'pt'));
+  return changed;
+}
 /* ---------- armazenamento ---------- */
 let dbp=null;const mem={pages:[],discs:[]};const KEY={pages:'id',discs:'name'};
 function getDB(){if(!dbp)dbp=new Promise(res=>{try{const r=indexedDB.open('caderno-v1',1);r.onupgradeneeded=()=>{r.result.createObjectStore('pages',{keyPath:'id'});r.result.createObjectStore('discs',{keyPath:'name'})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(false)}catch(e){res(false)}});return dbp}
