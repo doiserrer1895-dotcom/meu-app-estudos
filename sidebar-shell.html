@@ -456,9 +456,9 @@
 
   /* ── Estado ── */
   const state = {
-    collapsed: matchMedia('(max-width: 720px)').matches,
+    collapsed: false,
     open: ['estudos'],
-    active: 'banco',
+    active: 'home',
     name: 'Raphael'
   };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
