@@ -605,7 +605,7 @@ window.addEventListener("message",function(event){
        ano:q&&(q.ano||q.year)||proof.ano||proof.year||"",
        prova:q&&q.prova||"",
        disciplina:q&&(q.d||q.disciplina||q.subject)||"",
-       topico:q&&(q.t||q.m||q.topico||q.topic)||""
+       materia:q&&(q.m||q.materia||q.matéria)||""
       };
      });
      const payload={type:"edital-incidence-data",questions,updatedAt:Date.now()};
