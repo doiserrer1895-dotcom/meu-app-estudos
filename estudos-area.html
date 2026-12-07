@@ -808,23 +808,8 @@ function render(){document.body.classList.remove('question-bank-fullscreen');doc
  $('#nav').innerHTML='';$('#nav').style.setProperty('display','none','important');
  if(view==='c')fillTop('ts','tt2',S.timer.top);if(view==='d'){fillTop('s','tp');fillTop('rsub','rtop')}if(sheet)fillTop('ss','st')}
 render();
-// Banco de Questões: pré-carrega em segundo plano depois que a área Estudos estabiliza.
-// O iframe permanece montado e oculto; ao clicar em Questões, apenas é exibido.
-function scheduleQuestionBankWarmup(){
- if(window.__questionBankWarmupScheduled)return;
- window.__questionBankWarmupScheduled=true;
- const start=()=>{
-  if(window.__questionBankWarmupStarted||view==='s')return;
-  window.__questionBankWarmupStarted=true;
-  try{ensureQuestionBankFrame();if(view!=='s')parkQuestionBankFrame();}
-  catch(error){window.__questionBankWarmupStarted=false;console.warn('Pré-carregamento do Banco de Questões adiado:',error);}
- };
- // Inicia logo após a primeira renderização da área Estudos, sem esperar a janela ociosa.
- // Assim o iframe e o cache do banco já avançam enquanto o usuário navega pelas outras abas.
- window.setTimeout(start,0);
-}
-scheduleQuestionBankWarmup();
-
+// O Banco de Questões só é criado quando o usuário abre a aba Questões.
+// Não carregar nem processar o pacote de 36 MB durante a inicialização das outras áreas.
 setInterval(tick,1000);
 </script>
 <div id="cloud-user"><span id="cloud-email"></span><span id="cloud-status" role="status">Conectado</span><button id="cloud-login" type="button" hidden>Conectar conta</button><button id="cloud-backup" type="button">Baixar</button><button id="cloud-save-snapshot" type="button">Salvar cópia</button><button id="cloud-cloud-backup" type="button">Cópia nuvem</button><button id="cloud-restore" type="button">Restaurar</button><button id="cloud-import-button" type="button">Importar</button><button id="cloud-retry" type="button" hidden>Reenviar</button><button id="cloud-logout" type="button">Sair</button><input id="cloud-import-file" type="file" accept="application/json,.json" hidden></div>
