@@ -1,0 +1,46 @@
+name: Backup integral do CAVERNA
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar a versão completa do repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Montar ZIP integral e manifesto
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$RUNNER_TEMP/CAVERNA_Backup_4.0_2026-12-07.zip"
+          MANIFEST="$RUNNER_TEMP/MANIFEST_CAVERNA_4.0.txt"
+          SHA="$RUNNER_TEMP/SHA256SUMS.txt"
+          echo "CAVERNA Backup 4.0" > "$MANIFEST"
+          echo "Commit: $(git rev-parse HEAD)" >> "$MANIFEST"
+          echo "Branch: $(git branch --show-current)" >> "$MANIFEST"
+          echo "Arquivos incluídos:" >> "$MANIFEST"
+          find . -type f -not -path './.git/*' -print | sed 's#^./##' | sort >> "$MANIFEST"
+          zip -qr "$ZIP" . -x ".git/*"
+          sha256sum "$ZIP" > "$SHA"
+          ls -lh "$ZIP" "$MANIFEST" "$SHA"
+
+      - name: Disponibilizar pacote completo para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: CAVERNA_Backup_4.0_2026-12-07
+          path: |
+            ${{ runner.temp }}/CAVERNA_Backup_4.0_2026-12-07.zip
+            ${{ runner.temp }}/MANIFEST_CAVERNA_4.0.txt
+            ${{ runner.temp }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
