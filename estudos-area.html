@@ -470,7 +470,7 @@ async function initFontSettings(){
  }
  try{
   const state=await cloud.ready();
-  if(!state||!state.ready){status.textContent='Entre na sua conta para sincronizar fontes entre dispositivos.';draw();return;}
+  if(!state||!state.ready){status.textContent='Entre na sua conta para sincronizar fontes entre dispositivos.';draw();try{window.parent.addEventListener('caverna:cloud-auth-changed',()=>initFontSettings())}catch(e){}return;}
   draw();status.textContent='Fontes sincronizadas com a nuvem.';
  }catch(e){status.textContent='Não foi possível carregar as fontes: '+(e.message||e);return;}
  select.addEventListener('change',async()=>{upload.disabled=true;try{const ok=await cloud.savePreferences({fontFamily:select.value});if(!ok)throw new Error('Não foi possível confirmar o salvamento na nuvem.');status.textContent='Preferência de fonte sincronizada.';}catch(e){status.textContent='Erro ao salvar a preferência: '+(e.message||e)}finally{upload.disabled=false}});
