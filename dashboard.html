@@ -174,7 +174,7 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const hoje=new Date();$('#hoje').textContent=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const SUBS=[['port','Português'],['mat','Matemática'],['fis','Física'],['ing','Inglês']],NM=Object.fromEntries(SUBS),CL={r:'red',y:'yel',g:'grn',n:'mut'};
 const D=Object.assign({nome:'',crest:'',img:{},dI:'',vI:'',dP:'',sel:null,goal:{h:20,q:100},log:{},qlog:{},subs:{port:[],mat:[],fis:[],ing:[]},revs:[]},LS.get('dash:v',{}));D.img=D.img||{};D.log=D.log||{};D.qlog=D.qlog||{};D.goal=Object.assign({h:20,q:100},D.goal);
-let dashCloudTimer=null,dashCloud=null,dashCloudBusy=false;
+let dashCloudTimer=null,dashCloud=null,dashCloudBusy=false,dashCloudInit=false;
 const dashMetaKey='dash:v:cloud-meta';
 function dashMeta(){return LS.get(dashMetaKey,{updatedAt:'',pending:false})}
 function dashCloudApi(){try{return window.parent&&window.parent.parent&&window.parent.parent.CavernaCloud||window.parent&&window.parent.CavernaCloud||null}catch(e){return null}}
