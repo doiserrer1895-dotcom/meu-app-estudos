@@ -136,6 +136,7 @@
       try { localStorage.removeItem(PREFS_KEY + ':guest'); } catch (_) {}
     } else if (data && data.data && typeof data.data === 'object') {
       applyPreferences(data.data, true);
+      try { localStorage.removeItem(PREFS_KEY + ':guest'); } catch (_) {}
     } else if (Object.keys(localData).length) {
       preferences = localData;
       await savePreferences(preferences);
@@ -171,7 +172,7 @@
       return false;
     }
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ data: preferences, updatedAt: stamp, pending: false }));
+      localStorage.setItem(cacheKey(), JSON.stringify({ data: preferences, updatedAt: stamp, pending: false }));
     } catch (_) {}
     return true;
   }
