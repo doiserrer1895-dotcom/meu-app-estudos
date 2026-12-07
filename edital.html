@@ -675,7 +675,7 @@ async function initEditalCloud(){
    if(m.pending&&local>stamp)return;if(stamp&&stamp<=local)return;
    S=normalizeEditalState(detail.data);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(editalMetaKey,JSON.stringify({updatedAt:detail.updatedAt||new Date().toISOString(),pending:false}))}catch(e){}renderAll();
   });
- }catch(e){console.warn('Edital: nuvem indisponível; mantendo cache local.',e)}
+ }catch(e){editalCloudInit=false;console.warn('Edital: nuvem indisponível; mantendo cache local.',e)}
 }
 window.addEventListener('online',()=>{if(editalMeta().pending)initEditalCloud().then(flushEditalCloud)});
 try{window.parent.addEventListener('caverna:cloud-ready',()=>initEditalCloud());window.parent.addEventListener('caverna:cloud-auth-changed',()=>initEditalCloud())}catch(e){}
