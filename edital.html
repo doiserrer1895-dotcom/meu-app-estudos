@@ -653,7 +653,32 @@ const wkGet=off=>S.agendaW[wkKey(off)]||{};
 function wkMut(off){const k=wkKey(off);return S.agendaW[k]||(S.agendaW[k]={})}
 if(S.agenda&&typeof S.agenda==='object'&&Object.keys(S.agenda).length&&!Object.keys(S.agendaW).length)S.agendaW[wkKey(0)]=S.agenda;
 delete S.agenda;delete S.blk;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let editalCloud=null,editalCloudTimer=null,editalCloudInit=false,editalCloudSub=null;
+const editalMetaKey=KEY+':cloud-meta';
+function editalMeta(){try{return JSON.parse(localStorage.getItem(editalMetaKey)||'{}')}catch(e){return{}}}
+function editalCloudApi(){try{return window.parent&&window.parent.CavernaCloud||window.parent&&window.parent.parent&&window.parent.parent.CavernaCloud||null}catch(e){return null}}
+function queueEditalCloud(){const meta={updatedAt:new Date().toISOString(),pending:true};try{localStorage.setItem(editalMetaKey,JSON.stringify(meta))}catch(e){}clearTimeout(editalCloudTimer);editalCloudTimer=setTimeout(flushEditalCloud,650)}
+async function flushEditalCloud(){if(!editalCloud)return;const meta=editalMeta();if(!meta.pending)return;const snapshot=JSON.parse(JSON.stringify(S));try{const ok=await editalCloud.saveData('edital-state',snapshot);if(ok&&JSON.stringify(S)===JSON.stringify(snapshot)){try{localStorage.setItem(editalMetaKey,JSON.stringify({updatedAt:new Date().toISOString(),pending:false}))}catch(e){}}}catch(e){console.warn('Edital: falha ao sincronizar; dados mantidos neste dispositivo.',e)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueEditalCloud()}
+function normalizeEditalState(value){const base=defaultState();const next=Object.assign(base,value&&typeof value==='object'?value:{});next.cores=next.cores||{};next.horas=next.horas||defaultState().horas;next.agendaW=next.agendaW||{};next.open=next.open||[];next.editais=next.editais||{};next.questoes=Array.isArray(next.questoes)?next.questoes:[];return next}
+async function initEditalCloud(){
+ if(editalCloudInit)return;editalCloud=editalCloudApi();if(!editalCloud)return;
+ try{
+  const session=await editalCloud.ready();if(!session||!session.ready)return;
+  editalCloudInit=true;
+  const hadLocal=localStorage.getItem(KEY)!==null,meta=editalMeta(),remote=await editalCloud.loadData('edital-state');
+  const localStamp=Date.parse(meta.updatedAt||'')||0,remoteStamp=remote&&Date.parse(remote.updated_at||'')||0;
+  if(remote&&remote.data&&(!meta.pending||remoteStamp>=localStamp)){S=normalizeEditalState(remote.data);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(editalMetaKey,JSON.stringify({updatedAt:remote.updated_at||new Date().toISOString(),pending:false}))}catch(e){}renderAll();}
+  else if(hadLocal){try{localStorage.setItem(editalMetaKey,JSON.stringify({updatedAt:new Date().toISOString(),pending:true}))}catch(e){}await flushEditalCloud();}
+  editalCloudSub=editalCloud.subscribeData('edital-state',detail=>{
+   if(!detail||!detail.data)return;const m=editalMeta(),local=Date.parse(m.updatedAt||'')||0,stamp=Date.parse(detail.updatedAt||'')||0;
+   if(m.pending&&local>stamp)return;if(stamp&&stamp<=local)return;
+   S=normalizeEditalState(detail.data);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(editalMetaKey,JSON.stringify({updatedAt:detail.updatedAt||new Date().toISOString(),pending:false}))}catch(e){}renderAll();
+  });
+ }catch(e){console.warn('Edital: nuvem indisponível; mantendo cache local.',e)}
+}
+window.addEventListener('online',()=>{if(editalMeta().pending)initEditalCloud().then(flushEditalCloud)});
+window.addEventListener('caverna:cloud-ready',()=>initEditalCloud());
 let filtro='all',ordem='edital',busca='',incDisc='';
 
 function cor(nome){const k=norm(nome);if(S.cores[k])return S.cores[k];if(CORES_PADRAO[k])return CORES_PADRAO[k];let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PALETA[h%PALETA.length]}
@@ -1131,6 +1156,7 @@ function requestEditalIncidence(){
 
 calcInc();
 renderAll();
+initEditalCloud();
 </script>
 
 </body></html>
