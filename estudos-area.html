@@ -820,10 +820,10 @@ function scheduleQuestionBankWarmup(){
   catch(error){window.__questionBankWarmupStarted=false;console.warn('Pré-carregamento do Banco de Questões adiado:',error);}
  };
  const idle=()=>{
-  if('requestIdleCallback' in window)window.requestIdleCallback(start,{timeout:5000});
-  else window.setTimeout(start,1800);
+  if('requestIdleCallback' in window)window.requestIdleCallback(start,{timeout:2200});
+  else window.setTimeout(start,900);
  };
- window.setTimeout(idle,1800);
+ window.setTimeout(idle,650);
 }
 scheduleQuestionBankWarmup();
 
