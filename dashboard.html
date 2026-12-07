@@ -195,9 +195,8 @@ async function initDashboardCloud(){
    if(m.pending&&local>stamp)return;if(stamp&&stamp<=local)return;
    replaceDashState(detail.data);LS.set('dash:v',D);LS.set(dashMetaKey,{updatedAt:detail.updatedAt||new Date().toISOString(),pending:false});rImg();rAll();rCd();rRv();
   });
-  window.addEventListener('online',()=>{if(dashMeta().pending)flushDashCloud()});
-  try{window.parent.parent.addEventListener('caverna:cloud-auth-changed',()=>initDashboardCloud())}catch(e){}
- }catch(e){console.warn('Dashboard: nuvem indisponível; mantendo cache local.',e)}
+  window.addEventListener('online',()=>{if(dashMeta().pending){initDashboardCloud().then(flushDashCloud)}});
+ }catch(e){dashCloudInit=false;console.warn('Dashboard: nuvem indisponível; mantendo cache local.',e)}
 }
 const tw=(el,v,f)=>{const a=el._v??0,t0=performance.now();el._v=v;const st=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=f(a+(v-a)*(1-Math.pow(1-k,3)));k<1&&requestAnimationFrame(st)};requestAnimationFrame(st)};
 const fd=m=>{m=Math.round(m);if(m<=0)return'0h';if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return r?h+'h '+pad(r)+'min':h+'h'},fdc=m=>{m=Math.round(m);if(m<=0)return'0';if(m<60)return m+'m';const h=Math.floor(m/60),r=m%60;return r?h+'h'+pad(r):h+'h'};
@@ -284,6 +283,7 @@ $('#rv').onclick=e=>{const f=e.target.closest('[data-f]'),x=e.target.closest('[d
 addEventListener('storage',rTop);addEventListener('focus',rTop);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 rImg();rAll();rCd();rRv();$('.rvl').forEach(x=>io.observe(x));initDashboardCloud();
+try{window.parent.parent.addEventListener('caverna:cloud-auth-changed',()=>initDashboardCloud());window.parent.parent.addEventListener('caverna:cloud-ready',()=>initDashboardCloud())}catch(e){}
 </script>
 </body>
 </html>
