@@ -1177,14 +1177,82 @@ const UFDB=()=>new Promise(res=>{try{const r=indexedDB.open('caderno-ufonts',1);
 const ufAll=async()=>{const d=await UFDB();if(!d)return[];return new Promise(res=>{try{const q=d.transaction('k').objectStore('k').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})};
 const ufPut=async v=>{const d=await UFDB();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('k','readwrite');t.objectStore('k').put(v);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})};
 const ufDel=async id=>{const d=await UFDB();if(!d)return;return new Promise(res=>{try{const t=d.transaction('k','readwrite');t.objectStore('k').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})};
+const CFONTDEL='cad-ufont-deleted';
+function readCadernoFontTombs(){try{return JSON.parse(localStorage.getItem(CFONTDEL)||'{}')}catch(e){return{}}}
+function writeCadernoFontTombs(v){try{localStorage.setItem(CFONTDEL,JSON.stringify(v))}catch(e){}}
+function addCadernoFontTomb(id,stamp){const t=readCadernoFontTombs();t[id]=stamp||Date.now();writeCadernoFontTombs(t)}
+function clearCadernoFontTomb(id){const t=readCadernoFontTombs();delete t[id];writeCadernoFontTombs(t)}
+let cadernoFontSyncBusy=false,cadernoFontSub=null;
+async function syncCadernoFonts(){
+ if(cadernoFontSyncBusy)return false;cadernoFontSyncBusy=true;
+ try{
+  const api=window.parent&&window.parent.CavernaCloud;if(!api)return false;
+  const session=await api.ready();if(!session||!session.ready)return false;
+  const user=api.getUser();if(!user)return false;
+  const [local,row]=await Promise.all([ufAll(),api.loadData('caderno-fonts')]);
+  const cloud=row&&row.data&&Array.isArray(row.data.items)?row.data:{items:[],deleted:[]};
+  const items=cloud.items.slice(),deleted=cloud.deleted.slice(),tombs=readCadernoFontTombs();
+  const localMap=new Map(local.map(x=>[x.id,x]));
+  let changed=false;
+  for(const [id,stamp] of Object.entries(tombs)){
+    const remote=items.find(x=>x.id===id),remoteDel=deleted.find(x=>x.id===id);
+    if(remoteDel&&Number(remoteDel.updatedAt)>=Number(stamp)){clearCadernoFontTomb(id);continue}
+    if(remote&&Number(remote.updatedAt)>Number(stamp)){clearCadernoFontTomb(id);continue}
+    if(remote&&remote.path){try{await api.removePrivateAsset('app-fonts',remote.path)}catch(e){}}
+    const at=deleted.findIndex(x=>x.id===id);if(at>=0)deleted.splice(at,1);
+    deleted.push({id,updatedAt:Number(stamp)||Date.now()});
+    const ix=items.findIndex(x=>x.id===id);if(ix>=0)items.splice(ix,1);
+    localMap.delete(id);changed=true;clearCadernoFontTomb(id);
+  }
+  for(const remote of items.slice()){
+    const localFont=localMap.get(remote.id),remoteDel=deleted.find(x=>x.id===remote.id);
+    if(remoteDel&&Number(remoteDel.updatedAt)>Number(remote.updatedAt)){items.splice(items.findIndex(x=>x.id===remote.id),1);continue}
+    if(localFont&&Number(localFont.updatedAt||0)>Number(remote.updatedAt||0)){
+      const format=String(localFont.format||String(localFont.file||'').split('.').pop()||'ttf').toLowerCase();
+      const path=user.id+'/caderno-fonts/'+encodeURIComponent(localFont.id)+'.'+format;
+      const mime=({woff2:'font/woff2',woff:'font/woff',ttf:'font/ttf',otf:'font/otf'})[format]||'application/octet-stream';
+      await api.uploadPrivateAsset('app-fonts',path,new Blob([localFont.data],{type:mime}),mime);
+      Object.assign(remote,{name:localFont.name,g:localFont.g,path,format,updatedAt:localFont.updatedAt});
+      changed=true;
+    }else if(!localFont||Number(remote.updatedAt||0)>Number(localFont.updatedAt||0)){
+      const blob=await api.downloadPrivateAsset('app-fonts',remote.path);
+      const data=await blob.arrayBuffer();
+      await ufPut({id:remote.id,name:remote.name,g:remote.g,data,format:remote.format,updatedAt:remote.updatedAt});
+      localMap.set(remote.id,{id:remote.id,name:remote.name,g:remote.g,data,format:remote.format,updatedAt:remote.updatedAt});
+    }
+  }
+  for(const font of local){
+    if(items.some(x=>x.id===font.id)||deleted.some(x=>x.id===font.id))continue;
+    const format=String(font.format||String(font.file||'').split('.').pop()||'ttf').toLowerCase();
+    const path=user.id+'/caderno-fonts/'+encodeURIComponent(font.id)+'.'+format;
+    const mime=({woff2:'font/woff2',woff:'font/woff',ttf:'font/ttf',otf:'font/otf'})[format]||'application/octet-stream';
+    await api.uploadPrivateAsset('app-fonts',path,new Blob([font.data],{type:mime}),mime);
+    items.push({id:font.id,name:font.name,g:font.g,path,format,updatedAt:Number(font.updatedAt)||Date.now()});
+    changed=true;
+  }
+  for(const remoteDel of deleted){
+    const localFont=localMap.get(remoteDel.id);
+    if(localFont&&Number(remoteDel.updatedAt)>=Number(localFont.updatedAt||0)){
+      await ufDel(remoteDel.id);localMap.delete(remoteDel.id);
+    }
+  }
+  const payload={items,deleted:deleted.slice(-500)};
+  if(changed||!row)await api.saveData('caderno-fonts',payload);
+  if(!cadernoFontSub&&api.subscribeData)cadernoFontSub=api.subscribeData('caderno-fonts',()=>syncCadernoFonts().then(()=>ufRestoreLocal()));
+  return changed;
+ }catch(e){console.warn('Caderno: sincronização de fontes pendente.',e);return false}
+ finally{cadernoFontSyncBusy=false}
+}
 const UFEX={ti:'Título de exemplo',sb:'Subtítulo de exemplo',tp:'Tópico de exemplo',tx:'Texto de exemplo'};
 async function ufRegister(u){
   const fam='UF '+u.id;
   try{const ff=new FontFace(fam,u.data);await ff.load();document.fonts.add(ff)}catch(e){return false}
   const o={id:u.id,name:u.name,g:u.g,note:'Fonte importada por você',ex:UFEX[u.g]||UFEX.tx,sty:['for','cur','cap','low'],k:1,cat:u.g==='ti'?'Título':u.g==='sb'?'Subtítulo':u.g==='tp'?'Tópico':'Texto',ti:u.g==='ti',css:`'${fam}',cursive`,user:1};
   const i=FONTS.findIndex(f=>f.id===u.id);if(i<0)FONTS.push(o);else FONTS[i]=o;FMAP.set(u.id,o);return true}
-async function ufRestore(){
+async function ufRestoreLocal(){
   const list=await ufAll();for(const u of list)await ufRegister(u);
+  if(!list.length)return;
+  try{const g=k=>{const v=localStorage.getItem(k);return v&&FMAP.has(v)&&FMAP.get(v).user?v:null};
   if(!list.length)return;
   try{const g=k=>{const v=localStorage.getItem(k);return v&&FMAP.has(v)&&FMAP.get(v).user?v:null};
     const c=g('cad-font'),t=g('cad-tfont'),sb=g('cad-sfont'),tp=g('cad-pfont');
@@ -1201,7 +1269,7 @@ async function popImportFonts(){
   paint();
   m.querySelector('#ufx').onclick=()=>m.remove();
   m.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;const u=list[+b.dataset.rm];if(!u)return;
-    await ufDel(u.id);list.splice(+b.dataset.rm,1);const i=FONTS.findIndex(f=>f.id===u.id);if(i>=0)FONTS.splice(i,1);FMAP.delete(u.id);
+    await ufDel(u.id);addCadernoFontTomb(u.id,Date.now());await syncCadernoFonts();list.splice(+b.dataset.rm,1);const i=FONTS.findIndex(f=>f.id===u.id);if(i>=0)FONTS.splice(i,1);FMAP.delete(u.id);
     try{['cad-font','cad-tfont','cad-sfont','cad-pfont'].forEach(k=>{if(localStorage.getItem(k)===u.id)localStorage.removeItem(k)});if(curFont===u.id)curFont='inter';if(titFont===u.id)titFont='inter';if(subFont===u.id)subFont='inter';if(topFont===u.id)topFont='inter'}catch(er){}
     paint();try{render()}catch(er){}});
   m.querySelector('#ufp').onclick=()=>{
@@ -1214,13 +1282,15 @@ async function popImportFonts(){
       m2.querySelector('#ufc').onclick=()=>m2.remove();
       m2.querySelector('#ufo').onclick=async()=>{let ok=0,bad=[];
         for(let i=0;i<rows.length;i++){const name=(m2.querySelector(`[data-n="${i}"]`).value||rows[i].n).trim()||rows[i].n,g=m2.querySelector(`[data-g="${i}"]`).value,id=ufId(name);
-          const u={id,name,g,data:rows[i].data};
-          if(await ufRegister(u)){await ufPut(u);setSlotFont(g,id,'for');ok++}else bad.push(rows[i].file)}
+          const format=String(rows[i].file.split('.').pop()||'ttf').toLowerCase(),u={id,name,g,data:rows[i].data,file:rows[i].file,format,updatedAt:Date.now()};
+          if(await ufRegister(u)){await ufPut(u);await syncCadernoFonts();setSlotFont(g,id,'for');ok++}else bad.push(rows[i].file)}
         m2.remove();try{render()}catch(er){}
         if(ok)toast(ok+(ok>1?' fontes importadas':' fonte importada')+'. Já valem para o tipo que você escolheu.');
         if(bad.length)setTimeout(()=>toast('Não consegui ler como fonte: '+bad.join(', ')),ok?2500:0)}}
     inp.addEventListener('cancel',()=>inp.remove());inp.click()}}
+async function ufRestore(){await syncCadernoFonts();await ufRestoreLocal()}
 ufRestore().catch(()=>{});
+try{window.parent.addEventListener('caverna:cloud-auth-changed',async()=>{await syncCadernoFonts();await ufRestoreLocal()})}catch(e){}
 
 /* ---------- autocorreção: estado ---------- */
 let AUTO={txt:false,shp:false,delay:900,mode:'tx',scale:1,ts:72,ss:46,tpc:false,caps:false,slot:'tx',fslot:'ti',fxs:{},fxc:{},sty:{},pk:{}};
