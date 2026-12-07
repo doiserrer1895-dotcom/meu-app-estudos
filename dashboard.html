@@ -183,9 +183,9 @@ async function flushDashCloud(){if(dashCloudBusy||!dashCloud)return;const meta=d
 const save=()=>{LS.set('dash:v',D);queueDashCloud()};
 function replaceDashState(value){if(!value||typeof value!=='object')return;Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,value);D.img=D.img||{};D.log=D.log||{};D.qlog=D.qlog||{};D.subs=D.subs||{port:[],mat:[],fis:[],ing:[]};D.goal=Object.assign({h:20,q:100},D.goal);D.revs=D.revs||[]}
 async function initDashboardCloud(){
- dashCloud=dashCloudApi();if(!dashCloud)return;
+ dashCloud=dashCloudApi();if(!dashCloud||dashCloudInit)return;
  try{
-  const session=await dashCloud.ready();if(!session||!session.ready)return;
+  const session=await dashCloud.ready();if(!session||!session.ready)return;dashCloudInit=true;
   const hadLocal=localStorage.getItem('dash:v')!==null,meta=dashMeta(),remote=await dashCloud.loadData('study-dashboard');
   const localStamp=Date.parse(meta.updatedAt||'')||0,remoteStamp=remote&&Date.parse(remote.updated_at||'')||0;
   if(remote&&remote.data&&(!meta.pending||remoteStamp>=localStamp)){replaceDashState(remote.data);LS.set('dash:v',D);LS.set(dashMetaKey,{updatedAt:remote.updated_at||new Date().toISOString(),pending:false});}
