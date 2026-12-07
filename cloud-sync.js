@@ -67,6 +67,9 @@
         const family = String(preferences.fontFamily).replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 60);
         doc.documentElement.style.setProperty('--caverna-user-font', '"' + family + '", system-ui, sans-serif');
         if (doc.body) doc.body.style.fontFamily = 'var(--caverna-user-font)';
+      } else {
+        doc.documentElement.style.removeProperty('--caverna-user-font');
+        if (doc.body) doc.body.style.fontFamily = '';
       }
     };
     applyTo(document);
@@ -346,6 +349,8 @@
     deleteCadernoNote,
     subscribeCadernoNotes,
     uploadFont,
-    removeFont
+    removeFont,
+    refreshFonts: applyFontAssets
   };
+  document.querySelectorAll('iframe').forEach(frame => frame.addEventListener('load', applyFontAssets));
 })();
