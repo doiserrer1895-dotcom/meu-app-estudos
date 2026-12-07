@@ -389,8 +389,14 @@ const sod=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d
 const mix=(h,t,to)=>{const n=parseInt(h.slice(1),16),m=to?255:0;return"#"+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(m-v)*t).toString(16).padStart(2,"0")).join("")};
 function demo(){return{subj:[],ses:[],demo:false}}
 const norm=(x,i)=>({n:typeof x.n==="string"?x.n:(DEF[i]?DEF[i][0]:"Disciplina "+(i+1)),c:/^#[0-9a-f]{6}$/i.test(x.c||"")?x.c:(DEF[i]?DEF[i][1]:PAL[i%PAL.length]),d:Math.max(0,Math.floor(+x.d||0)),h:Math.max(0,Math.floor(+x.h||0))});
+let perfCloud=null,perfCloudInit=false,perfSaveTimer=null,timerSaveTimer=null;
+const perfMetaKey=KEY+':cloud-meta',timerMetaKey=TKEY+':cloud-meta';
+function perfMeta(key){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return{}}}
+function perfCloudApi(){try{return window.parent&&window.parent.parent&&window.parent.parent.CavernaCloud||window.parent&&window.parent.CavernaCloud||null}catch(e){return null}}
+function queuePerfCloud(key,metaKey,timer){try{localStorage.setItem(metaKey,JSON.stringify({updatedAt:new Date().toISOString(),pending:true}))}catch(e){}const field=timer?'timerSaveTimer':'perfSaveTimer';clearTimeout(timer?timerSaveTimer:perfSaveTimer);const handle=setTimeout(()=>flushPerfCloud(key,metaKey,timer),650);if(timer)timerSaveTimer=handle;else perfSaveTimer=handle}
+async function flushPerfCloud(key,metaKey,timer){if(!perfCloud)return;const meta=perfMeta(metaKey);if(!meta.pending)return;const snapshot=JSON.parse(JSON.stringify(timer?TM:S));try{const ok=await perfCloud.saveData(key,snapshot);if(ok&&JSON.stringify(timer?TM:S)===JSON.stringify(snapshot)){try{localStorage.setItem(metaKey,JSON.stringify({updatedAt:new Date().toISOString(),pending:false}))}catch(e){}}}catch(e){console.warn('Desempenho: falha ao sincronizar; dados mantidos localmente.',e)}}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!Array.isArray(S.subj)||!Array.isArray(S.ses))S=demo();S.subj=S.subj.slice(0,12).map(norm)}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queuePerfCloud('performance-data',perfMetaKey,false)};
 const quad=(p,d,ym)=>p>=50?(d>=ym/2?"Q3 · muitas questões e desempenho promissor":"Q4 · poucas questões, desempenho razoável ou bom"):(d>=ym/2?"Q2 · muitas questões e baixo desempenho":"Q1 · poucas questões e baixo desempenho");
 
 const BL="#3d8bff";
@@ -560,7 +566,7 @@ const tDef=()=>({tdur:0,mode:"pomo",phase:"focus",st:"idle",sessStart:null,acc:0
 function tload(){let o=null;try{o=JSON.parse(localStorage.getItem(TKEY))}catch(e){}TM=Object.assign(tDef(),o&&typeof o==="object"?o:{});TM.cfg=Object.assign(tDef().cfg,(o&&o.cfg)||{});
 if(!["pomo","free","timer"].includes(TM.mode))TM.mode="pomo";TM.tdur=Math.min(864e5,Math.max(0,+TM.tdur||0));if(!PH[TM.phase])TM.phase="focus";if(!["idle","run","pause"].includes(TM.st))TM.st="idle";TM.acc=+TM.acc||0;TM.cycle=+TM.cycle||0;
 if(TM.st==="run"&&!(TM.segStart>0))TM.st="pause";if(TM.mode!=="pomo")TM.phase="focus"}
-const tsave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(TM))}catch(e){}};
+const tsave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(TM))}catch(e){}queuePerfCloud('performance-timer',timerMetaKey,true)};
 const tEl=(n=Date.now())=>TM.acc+(TM.st==="run"?n-TM.segStart:0);
 const tWork=()=>TM.mode!=="pomo"||TM.phase==="focus";
 const tTarget=()=>TM.mode==="free"?0:TM.mode==="timer"?TM.tdur:(TM.phase==="focus"?TM.cfg.f:TM.phase==="short"?TM.cfg.s:TM.cfg.l)*60000;
@@ -624,7 +630,25 @@ dropBtn.onclick=()=>{if(dropBtn.disabled)return;if(tEl()>=6e4&&!dropT){dropBtn.c
 document.addEventListener("visibilitychange",tTick);setInterval(tTick,250);
 (function raf(){if(TM.st==="run"&&!document.hidden)tRender();requestAnimationFrame(raf)})();
 tTick()}
+async function initPerformanceCloud(){
+ if(perfCloudInit)return;perfCloud=perfCloudApi();if(!perfCloud)return;
+ try{
+  const session=await perfCloud.ready();if(!session||!session.ready)return;perfCloudInit=true;
+  const hadData=localStorage.getItem(KEY)!==null,hadTimer=localStorage.getItem(TKEY)!==null;
+  const [remoteData,remoteTimer]=await Promise.all([perfCloud.loadData('performance-data'),perfCloud.loadData('performance-timer')]);
+  const md=perfMeta(perfMetaKey),mt=perfMeta(timerMetaKey),ld=Date.parse(md.updatedAt||'')||0,lt=Date.parse(mt.updatedAt||'')||0,rd=remoteData&&Date.parse(remoteData.updated_at||'')||0,rt=remoteTimer&&Date.parse(remoteTimer.updated_at||'')||0;
+  if(remoteData&&remoteData.data&&(!md.pending||rd>=ld)){S=remoteData.data;if(!Array.isArray(S.subj)||!Array.isArray(S.ses))S=demo();S.subj=S.subj.slice(0,12).map(norm);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(perfMetaKey,JSON.stringify({updatedAt:remoteData.updated_at||new Date().toISOString(),pending:false}))}catch(e){}renderCfg();bubbles();hours();}
+  else if(hadData){try{localStorage.setItem(perfMetaKey,JSON.stringify({updatedAt:new Date().toISOString(),pending:true}))}catch(e){}await flushPerfCloud('performance-data',perfMetaKey,false)}
+  if(remoteTimer&&remoteTimer.data&&(!mt.pending||rt>=lt)){TM=Object.assign(tDef(),remoteTimer.data);TM.cfg=Object.assign(tDef().cfg,TM.cfg||{});try{localStorage.setItem(TKEY,JSON.stringify(TM));localStorage.setItem(timerMetaKey,JSON.stringify({updatedAt:remoteTimer.updated_at||new Date().toISOString(),pending:false}))}catch(e){}syncT();document.querySelectorAll('#tcfg [data-k]').forEach(i=>{const v=TM.cfg[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else i.value=v});lastKey='';tRender();}
+  else if(hadTimer){try{localStorage.setItem(timerMetaKey,JSON.stringify({updatedAt:new Date().toISOString(),pending:true}))}catch(e){}await flushPerfCloud('performance-timer',timerMetaKey,true)}
+  perfCloud.subscribeData('performance-data',detail=>{if(!detail||!detail.data)return;const m=perfMeta(perfMetaKey),local=Date.parse(m.updatedAt||'')||0,stamp=Date.parse(detail.updatedAt||'')||0;if(m.pending&&local>stamp)return;if(stamp&&stamp<=local)return;S=detail.data;if(!Array.isArray(S.subj)||!Array.isArray(S.ses))S=demo();S.subj=S.subj.slice(0,12).map(norm);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(perfMetaKey,JSON.stringify({updatedAt:detail.updatedAt||new Date().toISOString(),pending:false}))}catch(e){}renderCfg();bubbles();hours()});
+  perfCloud.subscribeData('performance-timer',detail=>{if(!detail||!detail.data)return;const m=perfMeta(timerMetaKey),local=Date.parse(m.updatedAt||'')||0,stamp=Date.parse(detail.updatedAt||'')||0;if(m.pending&&local>stamp)return;if(stamp&&stamp<=local)return;TM=Object.assign(tDef(),detail.data);TM.cfg=Object.assign(tDef().cfg,TM.cfg||{});try{localStorage.setItem(TKEY,JSON.stringify(TM));localStorage.setItem(timerMetaKey,JSON.stringify({updatedAt:detail.updatedAt||new Date().toISOString(),pending:false}))}catch(e){}syncT();document.querySelectorAll('#tcfg [data-k]').forEach(i=>{const v=TM.cfg[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else i.value=v});lastKey='';tRender()});
+ }catch(e){perfCloudInit=false;console.warn('Desempenho: nuvem indisponível; mantendo dados locais.',e)}
+}
+window.addEventListener('online',()=>{if(perfMeta(perfMetaKey).pending)flushPerfCloud('performance-data',perfMetaKey,false);if(perfMeta(timerMetaKey).pending)flushPerfCloud('performance-timer',timerMetaKey,true)});
+try{window.parent.parent.addEventListener('caverna:cloud-auth-changed',()=>initPerformanceCloud());window.parent.parent.addEventListener('caverna:cloud-ready',()=>initPerformanceCloud())}catch(e){}
 load();bubbles();hours();initCfg();tload();initT();window.Desempenho={get:()=>S.subj.map(x=>({...x})),set(a){S.subj=a.slice(0,12).map(norm);save();renderCfg();bubbles()}};
+initPerformanceCloud();
 </script>
 </body>
 </html>
