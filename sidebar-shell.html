@@ -403,7 +403,7 @@
           <div class="sub"><div class="sub-in">
             <button class="item" data-key="study-d" data-nome="Dashboard"><svg class="i" data-ic="dashboard" viewBox="0 0 24 24"></svg><span class="rotulo">Dashboard</span></button>
             <button class="item" data-key="study-p" data-nome="Edital"><svg class="i" data-ic="edital" viewBox="0 0 24 24"></svg><span class="rotulo">Edital</span></button>
-            <button class="item" data-key="caderno" data-nome="Caderno" disabled aria-disabled="true" title="Em breve"><svg class="i" data-ic="caderno" viewBox="0 0 24 24"></svg><span class="rotulo">Caderno</span><span class="badge">Em breve</span></button>
+            <button class="item" data-key="caderno" data-nome="Caderno"><svg class="i" data-ic="caderno" viewBox="0 0 24 24"></svg><span class="rotulo">Caderno</span></button>
             <button class="item" data-key="study-s" data-nome="Banco de Questões"><svg class="i" data-ic="banco" viewBox="0 0 24 24"></svg><span class="rotulo">Banco de Questões</span></button>
             <button class="item" data-key="study-f" data-nome="Desempenho"><svg class="i" data-ic="desempenho" viewBox="0 0 24 24"></svg><span class="rotulo">Desempenho</span></button>
           </div></div>
@@ -462,11 +462,11 @@
     name: 'Raphael'
   };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  const legacyKeys = {inicio:'home', dashboard:'study-d', edital:'study-p', banco:'study-s', desempenho:'study-f', config:'settings', caderno:'home'};
+  const legacyKeys = {inicio:'home', dashboard:'study-d', edital:'study-p', banco:'study-s', desempenho:'study-f', config:'settings'};
   if (legacyKeys[state.active]) state.active = legacyKeys[state.active];
   if (!document.querySelector(`.item[data-key="${state.active}"]`)) state.active = 'home';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',settings:'settings'};
+  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p',caderno:'caderno','study-s':'study-s','study-f':'study-f',settings:'settings'};
 
   /* ── Pílula deslizante ── */
   let alvoAnterior = null;
@@ -536,7 +536,7 @@
   }
 
   $$('.item').forEach(i => i.addEventListener('click', () => {
-    if (i.disabled || i.dataset.key === 'caderno') return;
+    if (i.disabled) return;
     const mudou = state.active !== i.dataset.key;
     state.active = i.dataset.key; save(); render(mudou);
     const page = ROUTES[i.dataset.key];
