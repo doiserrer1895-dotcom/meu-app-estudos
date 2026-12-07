@@ -390,7 +390,7 @@ const mix=(h,t,to)=>{const n=parseInt(h.slice(1),16),m=to?255:0;return"#"+[n>>16
 function demo(){return{subj:[],ses:[],demo:false}}
 const norm=(x,i)=>({n:typeof x.n==="string"?x.n:(DEF[i]?DEF[i][0]:"Disciplina "+(i+1)),c:/^#[0-9a-f]{6}$/i.test(x.c||"")?x.c:(DEF[i]?DEF[i][1]:PAL[i%PAL.length]),d:Math.max(0,Math.floor(+x.d||0)),h:Math.max(0,Math.floor(+x.h||0))});
 let perfCloud=null,perfCloudInit=false,perfSaveTimer=null,timerSaveTimer=null;
-const perfMetaKey=KEY+':cloud-meta',timerMetaKey=TKEY+':cloud-meta';
+const perfMetaKey=KEY+':cloud-meta';let timerMetaKey='';
 function perfMeta(key){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return{}}}
 function perfCloudApi(){try{return window.parent&&window.parent.parent&&window.parent.parent.CavernaCloud||window.parent&&window.parent.CavernaCloud||null}catch(e){return null}}
 function queuePerfCloud(key,metaKey,timer){try{localStorage.setItem(metaKey,JSON.stringify({updatedAt:new Date().toISOString(),pending:true}))}catch(e){}const field=timer?'timerSaveTimer':'perfSaveTimer';clearTimeout(timer?timerSaveTimer:perfSaveTimer);const handle=setTimeout(()=>flushPerfCloud(key,metaKey,timer),650);if(timer)timerSaveTimer=handle;else perfSaveTimer=handle}
@@ -558,6 +558,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll("
 
 /* ===== cronômetro ===== */
 const TKEY="desemp_timer_v2",PH={focus:{n:"Foco",c:"#ffffff",ink:"#000"},short:{n:"Pausa curta",c:"#6ee7a0",ink:"#04210f"},long:{n:"Pausa longa",c:"#a78bfa",ink:"#fff"}};
+timerMetaKey=TKEY+':cloud-meta';
 const ICL='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',ICP='<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>';
 let TM,AC,lastKey="",curDay=sod(Date.now()),msgT,dropT=0;
 const p2=n=>String(n).padStart(2,"0"),pIdx=t=>Math.floor(new Date(t).getHours()/6);
