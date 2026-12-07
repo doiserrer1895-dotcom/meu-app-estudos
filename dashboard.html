@@ -174,7 +174,30 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const hoje=new Date();$('#hoje').textContent=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const SUBS=[['port','Português'],['mat','Matemática'],['fis','Física'],['ing','Inglês']],NM=Object.fromEntries(SUBS),CL={r:'red',y:'yel',g:'grn',n:'mut'};
 const D=Object.assign({nome:'',crest:'',img:{},dI:'',vI:'',dP:'',sel:null,goal:{h:20,q:100},log:{},qlog:{},subs:{port:[],mat:[],fis:[],ing:[]},revs:[]},LS.get('dash:v',{}));D.img=D.img||{};D.log=D.log||{};D.qlog=D.qlog||{};D.goal=Object.assign({h:20,q:100},D.goal);
-const save=()=>{LS.set('dash:v',D)};
+let dashCloudTimer=null,dashCloud=null,dashCloudBusy=false;
+const dashMetaKey='dash:v:cloud-meta';
+function dashMeta(){return LS.get(dashMetaKey,{updatedAt:'',pending:false})}
+function dashCloudApi(){try{return window.parent&&window.parent.parent&&window.parent.parent.CavernaCloud||window.parent&&window.parent.CavernaCloud||null}catch(e){return null}}
+function queueDashCloud(){const meta={updatedAt:new Date().toISOString(),pending:true};LS.set(dashMetaKey,meta);clearTimeout(dashCloudTimer);dashCloudTimer=setTimeout(flushDashCloud,700)}
+async function flushDashCloud(){if(dashCloudBusy||!dashCloud)return;const meta=dashMeta();if(!meta.pending)return;dashCloudBusy=true;const snapshot=JSON.parse(JSON.stringify(D));try{const ok=await dashCloud.saveData('study-dashboard',snapshot);if(ok&&JSON.stringify(D)===JSON.stringify(snapshot))LS.set(dashMetaKey,{updatedAt:new Date().toISOString(),pending:false})}catch(e){console.warn('Dashboard: falha ao sincronizar; dados mantidos localmente.',e)}finally{dashCloudBusy=false}}
+const save=()=>{LS.set('dash:v',D);queueDashCloud()};
+function replaceDashState(value){if(!value||typeof value!=='object')return;Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,value);D.img=D.img||{};D.log=D.log||{};D.qlog=D.qlog||{};D.subs=D.subs||{port:[],mat:[],fis:[],ing:[]};D.goal=Object.assign({h:20,q:100},D.goal);D.revs=D.revs||[]}
+async function initDashboardCloud(){
+ dashCloud=dashCloudApi();if(!dashCloud)return;
+ try{
+  const session=await dashCloud.ready();if(!session||!session.ready)return;
+  const hadLocal=localStorage.getItem('dash:v')!==null,meta=dashMeta(),remote=await dashCloud.loadData('study-dashboard');
+  const localStamp=Date.parse(meta.updatedAt||'')||0,remoteStamp=remote&&Date.parse(remote.updated_at||'')||0;
+  if(remote&&remote.data&&(!meta.pending||remoteStamp>=localStamp)){replaceDashState(remote.data);LS.set('dash:v',D);LS.set(dashMetaKey,{updatedAt:remote.updated_at||new Date().toISOString(),pending:false});}
+  else if(hadLocal){await flushDashCloud()}
+  const unsub=dashCloud.subscribeData('study-dashboard',detail=>{
+   if(!detail||!detail.data)return;const m=dashMeta(),local=Date.parse(m.updatedAt||'')||0,stamp=Date.parse(detail.updatedAt||'')||0;
+   if(m.pending&&local>stamp)return;if(stamp&&stamp<=local)return;
+   replaceDashState(detail.data);LS.set('dash:v',D);LS.set(dashMetaKey,{updatedAt:detail.updatedAt||new Date().toISOString(),pending:false});rImg();rAll();rCd();rRv();
+  });
+  window.addEventListener('online',()=>{if(dashMeta().pending)flushDashCloud()});
+ }catch(e){console.warn('Dashboard: nuvem indisponível; mantendo cache local.',e)}
+}
 const tw=(el,v,f)=>{const a=el._v??0,t0=performance.now();el._v=v;const st=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=f(a+(v-a)*(1-Math.pow(1-k,3)));k<1&&requestAnimationFrame(st)};requestAnimationFrame(st)};
 const fd=m=>{m=Math.round(m);if(m<=0)return'0h';if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return r?h+'h '+pad(r)+'min':h+'h'},fdc=m=>{m=Math.round(m);if(m<=0)return'0';if(m<60)return m+'m';const h=Math.floor(m/60),r=m%60;return r?h+'h'+pad(r):h+'h'};
 const agg=a=>a.reduce((s,t)=>({m:s.m+t.m,ok:s.ok+t.ok,er:s.er+t.er}),{m:0,ok:0,er:0}),P=x=>{const n=x.ok+x.er;return n?x.ok/n*100:null};
@@ -259,7 +282,7 @@ $('#rB').onclick=()=>{const t=$('#rT').value.trim();if(!t)return $('#rT').focus(
 $('#rv').onclick=e=>{const f=e.target.closest('[data-f]'),x=e.target.closest('[data-x]'),b=f||x;if(!b)return;const id=b.dataset.f||b.dataset.x,row=$('#ri'+id);row.classList.add('out');setTimeout(()=>{if(f){const r=D.revs.find(v=>v.id==id);r.due=iso(addD(hoje,r.n))}else D.revs=D.revs.filter(v=>v.id!=id);save();rRv()},320)};
 addEventListener('storage',rTop);addEventListener('focus',rTop);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-rImg();rAll();rCd();rRv();$$('.rvl').forEach(x=>io.observe(x));
+rImg();rAll();rCd();rRv();$('.rvl').forEach(x=>io.observe(x));initDashboardCloud();
 </script>
 </body>
 </html>
