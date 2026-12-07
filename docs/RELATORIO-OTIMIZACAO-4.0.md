@@ -27,6 +27,7 @@ Data: 07/12/2026
 - Código do bridge de mensagens: parse sintático aprovado.
 - Scripts inline de `estudos-area.html`: parse sintático aprovado.
 - Presença dos campos de exportação, leitura do IndexedDB, download JSON e restauração/sincronização conferida por inspeção de código.
+- Após a renovação do cache, o script principal do carregador, o código do bridge, o código injetado no escopo interno e os quatro scripts inline de `estudos-area.html` passaram novamente pela verificação sintática JavaScript.
 
 ## Pendências antes de publicar
 1. Abrir o aplicativo em navegador real, entrar na conta e aguardar o Banco de Questões carregar.
