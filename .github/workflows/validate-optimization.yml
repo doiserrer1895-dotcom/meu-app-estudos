@@ -1,0 +1,88 @@
+name: Verificação estática da otimização 4.0
+
+on:
+  push:
+    branches:
+      - otimizacao-4.0-atual-2026-12-07
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar scripts inline das páginas alteradas
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.current = None if "src" in attrs else []
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      code = "".join(self.current)
+                      if code.strip():
+                          self.items.append(code)
+                      self.current = None
+
+          files = ["index.html", "estudos-area.html", "banco-de-questoes.html"]
+          count = 0
+          with tempfile.TemporaryDirectory() as tmp:
+              for filename in files:
+                  parser = Scripts()
+                  parser.feed(Path(filename).read_text(encoding="utf-8"))
+                  for number, code in enumerate(parser.items, 1):
+                      path = Path(tmp) / f"{Path(filename).stem}-{number}.js"
+                      path.write_text(code, encoding="utf-8")
+                      subprocess.run(["node", "--check", str(path)], check=True)
+                      count += 1
+                  print(f"OK: {filename} ({len(parser.items)} scripts inline)")
+          print(f"OK: {count} scripts inline validados")
+          PY
+      - name: Validar código do exportador e do bridge interno
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('banco-de-questoes.html', 'utf8');
+          const marker = "const exportExpose=";
+          const start = html.indexOf(marker);
+          if (start < 0) throw new Error("Exportador interno ausente");
+          const literalStart = start + marker.length;
+          const literalEnd = html.indexOf(";\n   if(!html.includes(exportMarker))", literalStart);
+          if (literalEnd < 0) throw new Error("Fim do exportador interno ausente");
+          const code = vm.runInNewContext("(" + html.slice(literalStart, literalEnd) + ")");
+          new vm.Script(code);
+          const bridgeStart = html.indexOf("bridge.textContent=`");
+          const bridgeEnd = html.indexOf("`;", bridgeStart);
+          if (bridgeStart < 0 || bridgeEnd < 0) throw new Error("Bridge interno ausente");
+          new vm.Script(html.slice(bridgeStart + "bridge.textContent=`".length, bridgeEnd));
+          console.log("OK: exportador interno e bridge do Banco de Questões");
+          JS
+      - name: Confirmar preservação do arquivo-base de questões
+        run: |
+          test -s "4.0/banco-de-questoes (2).html"
+          grep -q "Exportar banco completo" banco-de-questoes.html
+          grep -q "questionBank:currentQuestionBankBackup()" estudos-area.html
+          echo "OK: fonte original presente e rotinas de backup/exportação instaladas"
