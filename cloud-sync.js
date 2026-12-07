@@ -299,37 +299,42 @@
     return true;
   }
 
+  async function startRealtime(owner) {
+    if (channel) { try { await client.removeChannel(channel); } catch (_) {} channel = null; }
+    channel = client.channel('caverna-user-data-' + owner)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'app_user_data', filter: 'user_id=eq.' + owner
+      }, payload => {
+        const row = payload && (payload.new || payload.old);
+        if (!row) return;
+        dispatch('caverna:app-data-changed', {
+          key: row.data_key,
+          data: row.data || null,
+          updatedAt: row.updated_at || null,
+          eventType: payload.eventType
+        });
+        if (row.data_key !== 'preferences') return;
+        const stamp = Date.parse(row.updated_at || '') || 0;
+        if (stamp && stamp <= lastLocalWrite) return;
+        if (payload.eventType === 'DELETE') return;
+        applyPreferences(row.data || {}, true);
+      })
+      .subscribe((status, error) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('[CavernaCloud] Realtime indisponível:', error || status);
+        }
+      });
+  }
+
   async function init() {
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
     user = data.session && data.session.user || null;
     if (user) {
       ready = true;
+      lastLocalWrite = 0;
       await loadPreferences();
-      if (channel) await client.removeChannel(channel);
-      channel = client.channel('caverna-user-data-' + user.id)
-        .on('postgres_changes', {
-          event: '*', schema: 'public', table: 'app_user_data', filter: 'user_id=eq.' + user.id
-        }, payload => {
-          const row = payload && (payload.new || payload.old);
-          if (!row) return;
-          dispatch('caverna:app-data-changed', {
-            key: row.data_key,
-            data: row.data || null,
-            updatedAt: row.updated_at || null,
-            eventType: payload.eventType
-          });
-          if (row.data_key !== 'preferences') return;
-          const stamp = Date.parse(row.updated_at || '') || 0;
-          if (stamp && stamp <= lastLocalWrite) return;
-          if (payload.eventType === 'DELETE') return;
-          applyPreferences(row.data || {}, true);
-        })
-        .subscribe((status, error) => {
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            console.warn('[CavernaCloud] Realtime indisponível:', error || status);
-          }
-        });
+      await startRealtime(user.id);
     } else {
       const cached = cacheRead();
       if (cached && cached.data) applyPreferences(cached.data, false);
@@ -344,7 +349,8 @@
       } else if (session && session.user && (!user || user.id !== session.user.id)) {
         user = session.user;
         ready = true;
-        try { await loadPreferences(); } catch (e) { console.error('[CavernaCloud] Erro ao carregar preferências:', e); }
+        lastLocalWrite = 0;
+        try { await loadPreferences(); await startRealtime(user.id); } catch (e) { console.error('[CavernaCloud] Erro ao carregar preferências:', e); }
         dispatch('caverna:cloud-auth-changed', { user });
       }
     });
@@ -367,7 +373,7 @@
 
   window.CavernaCloud = {
     client,
-    ready: () => initPromise,
+    ready: async () => { await initPromise; return { user, ready }; },
     getUser: () => user,
     getPreferences: () => clone(preferences),
     savePreferences,
