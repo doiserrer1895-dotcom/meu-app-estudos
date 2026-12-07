@@ -547,6 +547,7 @@
     const id = h.parentElement.dataset.grupo;
     h.classList.remove('pulou'); void h.offsetWidth; h.classList.add('pulou');
     clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove('pulou'), 1000);
+    const estavaRecolhido = state.collapsed;
     if (state.collapsed) {
       state.collapsed = false;
       if (!state.open.includes(id)) state.open.push(id);
@@ -554,6 +555,7 @@
       state.open = state.open.includes(id) ? state.open.filter(x => x !== id) : [...state.open, id];
     }
     save(); render();
+    if (estavaRecolhido) window.parent.postMessage({type:'caverna-sidebar-collapse',collapsed:false}, location.origin);
   }));
 
   $('#recolher').addEventListener('click', e => {
