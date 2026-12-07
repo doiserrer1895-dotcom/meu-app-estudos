@@ -405,7 +405,7 @@ let S={c:'Rio de Janeiro, RJ',uT:'C',uW:'kmh',wt:'h',day:0,st:'w',mo:new Date(ho
 const DEF={t:26,h:65,aqi:40,vis:10,p:1013,uv:7,wd:120,w:12};
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 Object.assign(CITIES,LS.get('wx:cities',{}));
-{const lc=LS.get('wx:city',null);if(lc&&CITIES[lc])S.c=lc}
+{const lc=LS.get('wx:city',null);if(lc&&CITIES[lc])S.c=lc;Object.assign(S,LS.get('wx:units',{}))}
 S.live={};S.loading=false;
 const fillCities=()=>{$('#cidade').innerHTML=Object.keys(CITIES).map(c=>`<option${c===S.c?' selected':''}>${c}</option>`).join('')};fillCities();
 const T=c=>Math.round(S.uT==='C'?c:c*9/5+32)+'°';
@@ -761,8 +761,8 @@ const rp=m=>{m.classList.remove('rp');void m.offsetWidth;m.classList.add('rp')};
 let wxCloudTimer=null,wxCloudInit=false,wxCloud=null;
 function wxCloudApi(){try{return window.parent&&window.parent.CavernaCloud||null}catch(e){return null}}
 function wxPrefs(){return{city:S.c,cities:CITIES,uT:S.uT,uW:S.uW,wt:S.wt}}
-function applyWxPrefs(p){if(!p||typeof p!=='object')return;if(p.cities&&typeof p.cities==='object')Object.assign(CITIES,p.cities);if(p.city&&CITIES[p.city])S.c=p.city;if(['C','F'].includes(p.uT))S.uT=p.uT;if(['kmh','ms','mph'].includes(p.uW))S.uW=p.uW;if(['h','d'].includes(p.wt))S.wt=p.wt;LS.set('wx:cities',CITIES);LS.set('wx:city',S.c);fillCities();renderWx()}
-function saveWxPrefs(){LS.set('wx:cities',CITIES);LS.set('wx:city',S.c);clearTimeout(wxCloudTimer);wxCloudTimer=setTimeout(async()=>{const api=wxCloud||wxCloudApi();if(!api)return;try{const state=await api.ready();if(state&&state.ready)await api.saveData('dashboard-home-preferences',wxPrefs())}catch(e){console.warn('Preferências do painel inicial aguardando sincronização.',e)}},500)}
+function applyWxPrefs(p){if(!p||typeof p!=='object')return;if(p.cities&&typeof p.cities==='object')Object.assign(CITIES,p.cities);if(p.city&&CITIES[p.city])S.c=p.city;if(['C','F'].includes(p.uT))S.uT=p.uT;if(['kmh','ms','mph'].includes(p.uW))S.uW=p.uW;if(['h','d'].includes(p.wt))S.wt=p.wt;LS.set('wx:cities',CITIES);LS.set('wx:city',S.c);LS.set('wx:units',{uT:S.uT,uW:S.uW,wt:S.wt});fillCities();fromCache(S.c);renderWx();load()}
+function saveWxPrefs(){LS.set('wx:cities',CITIES);LS.set('wx:city',S.c);LS.set('wx:units',{uT:S.uT,uW:S.uW,wt:S.wt});clearTimeout(wxCloudTimer);wxCloudTimer=setTimeout(async()=>{const api=wxCloud||wxCloudApi();if(!api)return;try{const state=await api.ready();if(state&&state.ready)await api.saveData('dashboard-home-preferences',wxPrefs())}catch(e){console.warn('Preferências do painel inicial aguardando sincronização.',e)}},500)}
 async function initWxCloud(){if(wxCloudInit)return;wxCloud=wxCloudApi();if(!wxCloud)return;try{const state=await wxCloud.ready();if(!state||!state.ready)return;wxCloudInit=true;const remote=await wxCloud.loadData('dashboard-home-preferences');if(remote&&remote.data)applyWxPrefs(remote.data);else await wxCloud.saveData('dashboard-home-preferences',wxPrefs());wxCloud.subscribeData('dashboard-home-preferences',detail=>{if(detail&&detail.data)applyWxPrefs(detail.data)});}catch(e){wxCloudInit=false;console.warn('Painel inicial: preferências mantidas localmente.',e)}}
 try{window.parent.addEventListener('caverna:cloud-auth-changed',()=>initWxCloud());window.parent.addEventListener('caverna:cloud-ready',()=>initWxCloud())}catch(e){}
 const seg=(id,k,fn)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn();saveWxPrefs()}};
