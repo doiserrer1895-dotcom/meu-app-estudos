@@ -271,8 +271,9 @@ function applyTheme(theme){
  ['dashboardFrameMain','appframe','studyframe','editalframe'].forEach(id=>{
   const frame=document.getElementById(id);
   if(frame){
-   if(!frame.__cavernaThemeHook){frame.__cavernaThemeHook=true;frame.addEventListener('load',()=>applyFrame(frame,id==='studyframe'?false:false))}
-   applyFrame(frame,id==='studyframe'?false:false);
+   const area=id==='studyframe'?false:(frame.src.includes('comunidade.html')?'community':false);
+   if(!frame.__cavernaThemeHook){frame.__cavernaThemeHook=true;frame.addEventListener('load',()=>applyFrame(frame,area))}
+   applyFrame(frame,area);
   }
  });
 }
