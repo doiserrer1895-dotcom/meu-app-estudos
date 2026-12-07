@@ -424,6 +424,7 @@ async function cloudSync(){
       if(r&&r.deleted_at){clearCadernoTomb(kind,id);continue}
       if(r&&(Number(r.updated)||0)>Number(stamp)){clearCadernoTomb(kind,id);continue}
       await CLOUD.del(kind,id,Number(stamp)||Date.now());
+      if(r){r.deleted_at=new Date(Number(stamp)||Date.now()).toISOString();r.updated=Number(stamp)||Date.now();r.data={deleted:true}}
       const ix=local.findIndex(x=>String(keyOf(x))===id);
       if(ix>=0){local.splice(ix,1);await _dbDel(kind,keyOf({[kind==='pages'?'id':'name']:id}));changed=true}
       clearCadernoTomb(kind,id);
@@ -461,8 +462,8 @@ function getDB(){if(!dbp)dbp=new Promise(res=>{try{const r=indexedDB.open('cader
 async function dbAll(s){const d=await getDB();if(!d)return mem[s].slice();return new Promise(res=>{try{const q=d.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}})}
 async function _dbPut(s,v){const d=await getDB();if(!d){const k=KEY[s],i=mem[s].findIndex(x=>x[k]===v[k]);i<0?mem[s].push(v):mem[s][i]=v;return}return new Promise(res=>{try{const t=d.transaction(s,'readwrite');t.objectStore(s).put(v);t.oncomplete=res;t.onerror=res}catch(e){res()}})}
 async function _dbDel(s,k){const d=await getDB();if(!d){mem[s]=mem[s].filter(x=>x[KEY[s]]!==k);return}return new Promise(res=>{try{const t=d.transaction(s,'readwrite');t.objectStore(s).delete(k);t.oncomplete=res;t.onerror=res}catch(e){res()}})}
-async function dbPut(s,v){await _dbPut(s,v);if(CLOUD.on)CLOUD.later(s,v)}
-async function dbDel(s,k){await _dbDel(s,k);if(CLOUD.on)CLOUD.del(s,k).catch(()=>{})}
+async function dbPut(s,v){v.updated=Date.now();await _dbPut(s,v);if(CLOUD.on)CLOUD.later(s,v)}
+async function dbDel(s,k){const stamp=Date.now();addCadernoTomb(s,k,stamp);await _dbDel(s,k);if(CLOUD.on)CLOUD.del(s,k,stamp).then(()=>clearCadernoTomb(s,k)).catch(e=>console.warn('Caderno: exclusão aguardando sincronização.',e))}
 /* ---------- dados ---------- */
 let pages=[],discs=[],nav={v:'root',m:'*'};
 const isoNow=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -481,7 +482,9 @@ function readImg(f){return new Promise(res=>{const r=new FileReader();r.onload=(
 const card=p=>`<div class="pc" data-o="${p.id}" style="--c:${dcol(p.disc)}"><canvas data-th="${p.id}" width="320" height="220"></canvas><div class="pi"><b>${esc(p.topico||'Sem tópico')}</b><small>${esc(p.materia||'Sem matéria')}</small><small>${brd(p.data)} · ${esc(p.hora)}</small></div><button class="ib dl" data-dl="${p.id}" title="Baixar como imagem (cópia de segurança)">${IC.down}</button><button class="ib" data-x="${p.id}" title="Excluir folha">${IC.trash}</button></div>`;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){thumb(e.target);io.unobserve(e.target)}}),{rootMargin:'200px'});
 function lib(){
-  P=null;$('#ed').hidden=true;$('#app').hidden=false;bgOn(true);const{v,d}=nav;let h='';
+  P=null;
+  if(CLOUD.on){clearTimeout(CLOUD.libraryTimer);CLOUD.libraryTimer=setTimeout(()=>cloudSync().then(ch=>{if(ch&&!P)lib()}).catch(e=>console.warn('Caderno: atualização da biblioteca pendente.',e)),120)}
+  $('#ed').hidden=true;$('#app').hidden=false;bgOn(true);const{v,d}=nav;let h='';
   if(v==='root'){
     h=`<h1>Caderno</h1><p class="sub">Escolha a disciplina para abrir suas matérias e folhas.</p><div class="dg">${discs.map(x=>`<div class="cv dcard" data-d="${esc(x.name)}" style="${cvs(x)}"><div class="tx"><b>${esc(x.name)}</b><small>${matsOf(x.name).length} matérias · ${pages.filter(p=>p.disc===x.name).length} folhas</small></div></div>`).join('')}<button class="add" id="nd">+ Nova disciplina</button></div>`;
   }else{
@@ -1665,10 +1668,25 @@ addEventListener('keyup',e=>{if(e.key===' ')space=false});
 /* ---------- salvar ---------- */
 function changed(){const s=$('#st');if(s)s.textContent='Salvando…';clearTimeout(saveT);saveT=setTimeout(save,600)}
 async function save(){clearTimeout(saveT);if(!P)return;P.updated=Date.now();await ensureDisc(P.disc);const d=getD(P.disc);if(d&&P.materia&&!d.mats.includes(P.materia)){d.mats.push(P.materia);await dbPut('discs',d)}await dbPut('pages',P);const s=$('#st');if(s)s.textContent='Salvo ✓'}
+async function refreshCadernoCloud(){
+  const was=CLOUD.user&&CLOUD.user.id,ok=await CLOUD.refresh();
+  if(!ok)return false;
+  if(was&&CLOUD.user&&was!==CLOUD.user.id&&CLOUD.sub){try{await CLOUD.api.client.removeChannel(CLOUD.sub)}catch(e){}CLOUD.sub=null}
+  const ch=await cloudSync();if(ch&&!P)lib();
+  if(!CLOUD.sub&&CLOUD.api.subscribeCadernoItems)CLOUD.sub=CLOUD.api.subscribeCadernoItems(()=>cloudSync().then(changed=>{if(changed&&!P)lib()}).catch(e=>console.warn('Caderno: atualização remota pendente.',e)));
+  return true;
+}
+try{
+  window.parent.addEventListener('caverna:cloud-ready',()=>refreshCadernoCloud());
+  window.parent.addEventListener('caverna:cloud-auth-changed',()=>refreshCadernoCloud());
+}catch(e){}
+window.addEventListener('online',()=>refreshCadernoCloud());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!P)refreshCadernoCloud()});
 (async()=>{[pages,discs]=await Promise.all([dbAll('pages'),dbAll('discs')]);discs.forEach(d=>{if(!d.color)d.color=PAL[0];if(!d.mats)d.mats=[]});
   for(const p of pages){p.data=toIso(p.data);if(p.disc)await ensureDisc(p.disc);if(p.ver!==4){p.ver=4;p.cam={x:0,y:0,z:0};await dbPut('pages',p)}}
   discs.sort((a,b)=>a.name.localeCompare(b.name,'pt'));lib();
-  cloudSync().then(ch=>{if(ch&&!P)lib()}).catch(()=>{})})();
+  refreshCadernoCloud().catch(e=>console.warn('Caderno: sincronização inicial pendente.',e));
+})();
 </script>
 </body>
 </html>
