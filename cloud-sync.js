@@ -200,6 +200,16 @@
     return true;
   }
 
+  function subscribeData(key, callback) {
+    if (typeof callback !== 'function') return () => {};
+    const handler = event => {
+      const detail = event && event.detail;
+      if (detail && detail.key === key) callback(detail);
+    };
+    window.addEventListener('caverna:app-data-changed', handler);
+    return () => window.removeEventListener('caverna:app-data-changed', handler);
+  }
+
   async function loadCadernoNotes() {
     if (!user || !ready) return [];
     const { data, error } = await client.from('caderno_notes')
@@ -302,7 +312,14 @@
           event: '*', schema: 'public', table: 'app_user_data', filter: 'user_id=eq.' + user.id
         }, payload => {
           const row = payload && (payload.new || payload.old);
-          if (!row || row.data_key !== 'preferences') return;
+          if (!row) return;
+          dispatch('caverna:app-data-changed', {
+            key: row.data_key,
+            data: row.data || null,
+            updatedAt: row.updated_at || null,
+            eventType: payload.eventType
+          });
+          if (row.data_key !== 'preferences') return;
           const stamp = Date.parse(row.updated_at || '') || 0;
           if (stamp && stamp <= lastLocalWrite) return;
           if (payload.eventType === 'DELETE') return;
@@ -356,6 +373,7 @@
     savePreferences,
     loadData,
     saveData,
+    subscribeData,
     loadCadernoNotes,
     saveCadernoNote,
     deleteCadernoNote,
