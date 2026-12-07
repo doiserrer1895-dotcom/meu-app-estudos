@@ -189,7 +189,7 @@ async function initDashboardCloud(){
   const hadLocal=localStorage.getItem('dash:v')!==null,meta=dashMeta(),remote=await dashCloud.loadData('study-dashboard');
   const localStamp=Date.parse(meta.updatedAt||'')||0,remoteStamp=remote&&Date.parse(remote.updated_at||'')||0;
   if(remote&&remote.data&&(!meta.pending||remoteStamp>=localStamp)){replaceDashState(remote.data);LS.set('dash:v',D);LS.set(dashMetaKey,{updatedAt:remote.updated_at||new Date().toISOString(),pending:false});}
-  else if(hadLocal){await flushDashCloud()}
+  else if(hadLocal){LS.set(dashMetaKey,{updatedAt:new Date().toISOString(),pending:true});await flushDashCloud()}
   const unsub=dashCloud.subscribeData('study-dashboard',detail=>{
    if(!detail||!detail.data)return;const m=dashMeta(),local=Date.parse(m.updatedAt||'')||0,stamp=Date.parse(detail.updatedAt||'')||0;
    if(m.pending&&local>stamp)return;if(stamp&&stamp<=local)return;
