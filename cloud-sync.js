@@ -73,11 +73,15 @@
         doc.documentElement.style.removeProperty('--caverna-user-font');
         if (doc.body) doc.body.style.fontFamily = '';
       }
+      for (const nested of doc.querySelectorAll('iframe')) {
+        if (!nested.__cavernaFontHook) {
+          nested.__cavernaFontHook = true;
+          nested.addEventListener('load', () => { try { applyTo(nested.contentDocument); } catch (_) {} });
+        }
+        try { applyTo(nested.contentDocument); } catch (_) {}
+      }
     };
     applyTo(document);
-    for (const frame of document.querySelectorAll('iframe')) {
-      try { applyTo(frame.contentDocument); } catch (_) {}
-    }
   }
 
   function applyPreferences(next, fromCloud) {
