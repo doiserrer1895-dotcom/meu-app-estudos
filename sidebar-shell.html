@@ -229,8 +229,17 @@
   :is(.item, .grupo-cab).pulou .i[data-ic="edital"] .ln2 { animation-delay: .1s; }
   :is(.item, .grupo-cab).pulou .i[data-ic="edital"] .ln3 { animation-delay: .2s; }
 
+  .i[data-ic="caderno"] .ln { transform-origin: left center; }
+  :is(.item, .grupo-cab).pulou .i[data-ic="caderno"] .rg { animation: argola .55s var(--mola); }
+  :is(.item, .grupo-cab).pulou .i[data-ic="caderno"] .rg:nth-of-type(2) { animation-delay: .06s; }
+  :is(.item, .grupo-cab).pulou .i[data-ic="caderno"] .rg:nth-of-type(3) { animation-delay: .12s; }
+  :is(.item, .grupo-cab).pulou .i[data-ic="caderno"] .ln { animation: estica .55s var(--ease) .1s; }
+
   :is(.item, .grupo-cab).pulou .i[data-ic="banco"] .bk { animation: afasta .6s var(--mola); }
   :is(.item, .grupo-cab).pulou .i[data-ic="banco"] .qd { animation: quica .6s var(--mola) .1s; }
+
+  .i[data-ic="desempenho"] .nd { transform-box: view-box; transform-origin: 12px 14px; }
+  :is(.item, .grupo-cab).pulou .i[data-ic="desempenho"] .nd { animation: agulha .8s var(--mola); }
 
 
 
@@ -326,8 +335,11 @@
   @keyframes fatia { 40% { transform: translate(2px, -2px); } }
   @keyframes divisor { 40% { transform: translateX(-3px); } }
   @keyframes seta { 35% { transform: translateX(-4px); opacity: .25; } 70% { transform: translateX(2px); } }
+  @keyframes argola { 40% { transform: translateX(-2.5px); } }
   @keyframes desliza { 50% { transform: translateX(-3px); } }
   @keyframes desliza2 { 50% { transform: translateX(3px); } }
+
+  .item[data-key="caderno"]:disabled { opacity: .58; cursor: not-allowed; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -391,12 +403,12 @@
           <div class="sub"><div class="sub-in">
             <button class="item" data-key="study-d" data-nome="Dashboard"><svg class="i" data-ic="dashboard" viewBox="0 0 24 24"></svg><span class="rotulo">Dashboard</span></button>
             <button class="item" data-key="study-p" data-nome="Edital"><svg class="i" data-ic="edital" viewBox="0 0 24 24"></svg><span class="rotulo">Edital</span></button>
+            <button class="item" data-key="caderno" data-nome="Caderno" disabled aria-disabled="true" title="Em breve"><svg class="i" data-ic="caderno" viewBox="0 0 24 24"></svg><span class="rotulo">Caderno</span><span class="badge">Em breve</span></button>
             <button class="item" data-key="study-s" data-nome="Banco de Questões"><svg class="i" data-ic="banco" viewBox="0 0 24 24"></svg><span class="rotulo">Banco de Questões</span></button>
-            <button class="item" data-key="study-f" data-nome="Desempenho"><svg class="i" data-ic="dashboard" viewBox="0 0 24 24"></svg><span class="rotulo">Desempenho</span></button>
+            <button class="item" data-key="study-f" data-nome="Desempenho"><svg class="i" data-ic="desempenho" viewBox="0 0 24 24"></svg><span class="rotulo">Desempenho</span></button>
           </div></div>
         </div>
 
-        
       </nav>
     </div>
 
@@ -429,7 +441,13 @@
     estudos: '<path d="M12 6.5C10.5 5 8.2 4.3 4 4.3v13.4c4.2 0 6.5.7 8 2.3"/><path d="M12 6.5V20"/><path class="pg" d="M12 6.5C13.5 5 15.8 4.3 20 4.3v13.4c-4.2 0-6.5.7-8 2.3"/>',
     dashboard: '<rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/>',
     edital: '<path class="ck ck1" d="m3 7 2 2 4-4"/><path class="ck ck2" d="m3 17 2 2 4-4"/><path class="ln ln1" d="M13 6h8"/><path class="ln ln2" d="M13 12h8"/><path class="ln ln3" d="M13 18h8"/>',
+    caderno: '<rect x="6" y="3.5" width="13.5" height="17" rx="2.5"/><path class="rg" d="M3.5 8h5"/><path class="rg" d="M3.5 12h5"/><path class="rg" d="M3.5 16h5"/><path class="ln ln1" d="M12 9h4.5"/><path class="ln ln2" d="M12 13h4.5"/>',
     banco: '<path class="bk" d="M8 3.5h9.5A2.5 2.5 0 0 1 20 6v10.5"/><rect x="4" y="6.5" width="13.5" height="14" rx="2.5"/><path d="M8.7 11.9a2.1 2.1 0 1 1 3 1.9c-.6.3-.9.8-.9 1.5"/><path class="qd" d="M10.8 17.7h.01"/>',
+    desempenho: '<path class="nd" d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+    habitos: '<g class="lp"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v4.5H16"/></g><path class="ck" d="m8.5 12.3 2.4 2.4 4.6-4.9"/>',
+    visao: '<path d="M21 12A9 9 0 1 1 12 3"/><path class="fa" d="M12 3a9 9 0 0 1 9 9h-9Z"/>',
+    campo: '<circle cx="12" cy="12" r="9"/><path class="ag" d="m15.6 8.4-2 5.2-5.2 2 2-5.2Z"/>',
+    perfil: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle class="hd" cx="9" cy="10.5" r="2"/><path d="M5.8 16.2c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4"/><path class="tx tx1" d="M14.5 10h3.5"/><path class="tx tx2" d="M14.5 14h3.5"/>',
     config: '<path d="M4 7h9"/><path d="M17 7h3"/><circle class="k1" cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle class="k2" cx="9" cy="17" r="2"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
     painel: '<rect x="3" y="4.5" width="18" height="15" rx="2.8"/><path class="pn-l" d="M9.5 4.5v15"/><path class="pn-c" d="m16 10-2 2 2 2"/>'
@@ -438,15 +456,17 @@
 
   /* ── Estado ── */
   const state = {
-    collapsed: false,
+    collapsed: matchMedia('(max-width: 720px)').matches,
     open: ['estudos'],
-    active: 'home',
+    active: 'banco',
     name: 'Raphael'
   };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  state.open = state.open.filter(id => id !== 'constancia');
+  const legacyKeys = {inicio:'home', dashboard:'study-d', edital:'study-p', banco:'study-s', desempenho:'study-f', config:'settings', caderno:'home'};
+  if (legacyKeys[state.active]) state.active = legacyKeys[state.active];
   if (!document.querySelector(`.item[data-key="${state.active}"]`)) state.active = 'home';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',settings:'settings'};
 
   /* ── Pílula deslizante ── */
   let alvoAnterior = null;
@@ -476,8 +496,6 @@
     pill.classList.remove('chegou'); void pill.offsetWidth; pill.classList.add('chegou');
     clearTimeout(chegada.t); chegada.t = setTimeout(() => pill.classList.remove('chegou'), 1000);
   }
-
-  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',settings:'settings'};
 
   /* ── Navegação ── */
   function render(trocou) {
@@ -517,9 +535,12 @@
     seguir();
   }
 
-  $$('.item').forEach(i => i.addEventListener('click', () => {
+  $('.item').forEach(i => i.addEventListener('click', () => {
+    if (i.disabled || i.dataset.key === 'caderno') return;
     const mudou = state.active !== i.dataset.key;
-    state.active = i.dataset.key; save(); render(mudou); window.parent.postMessage({type:'caverna-sidebar-route',page:ROUTES[i.dataset.key]}, location.origin);
+    state.active = i.dataset.key; save(); render(mudou);
+    const page = ROUTES[i.dataset.key];
+    if (page) window.parent.postMessage({type:'caverna-sidebar-route',page}, location.origin);
   }));
 
   $$('.grupo-cab').forEach(h => h.addEventListener('click', () => {
@@ -536,19 +557,24 @@
   }));
 
   $('#recolher').addEventListener('click', e => {
-    state.collapsed = !state.collapsed; save(); render(); window.parent.postMessage({type:'caverna-sidebar-collapse',collapsed:state.collapsed}, location.origin);
+    state.collapsed = !state.collapsed; save(); render();
+    window.parent.postMessage({type:'caverna-sidebar-collapse',collapsed:state.collapsed}, location.origin);
     const r = e.currentTarget;
     r.classList.remove('toca'); void r.offsetWidth; r.classList.add('toca');
     clearTimeout(r._t); r._t = setTimeout(() => r.classList.remove('toca'), 800);
   });
   addEventListener('resize', () => seguir(120));
 
+
+  /* Sincroniza a aba ativa com o controlador principal do CAVERNA */
   window.addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.type === 'caverna-sidebar-set-active' && ROUTES[e.data.page]) {
-      const key = e.data.page;
-      const reverse = Object.keys(ROUTES).find(k => ROUTES[k] === key);
-      if (reverse) { state.active = reverse; const item = $(`.item[data-key=\"${reverse}\"]`); const group = item && item.closest('.grupo'); if (group) { const id = group.dataset.grupo; if (!state.open.includes(id)) state.open.push(id); } save(); render(); }
+      state.active = e.data.page;
+      const item = $(`.item[data-key="${state.active}"]`);
+      const group = item && item.closest('.grupo');
+      if (group && !state.open.includes(group.dataset.grupo)) state.open.push(group.dataset.grupo);
+      save(); render();
     }
   });
 
@@ -611,39 +637,14 @@
     }
   }
 
-  /* Edição inline do nome */
-  $('#editarNome').addEventListener('click', () => { window.parent.postMessage({type:'caverna-sidebar-edit-name'}, location.origin); return;
-    const box = $('#nomeBox'), filho = $('#nome');
-    if ($('input', box)) return;
-    const inp = document.createElement('input');
-    inp.className = 'nome-in'; inp.value = state.name; inp.maxLength = 20;
-    box.replaceChildren(inp); inp.focus(); inp.select();
-    let fechado = false;
-    const fim = ok => {
-      if (fechado) return; fechado = true;
-      const v = inp.value.trim();
-      if (ok && v) state.name = v;
-      box.replaceChildren(filho); save(); relogio();
-    };
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') fim(true); if (e.key === 'Escape') fim(false); });
-    inp.addEventListener('blur', () => fim(true));
+  /* Edição do nome controlada pelo aplicativo principal */
+  $('#editarNome').addEventListener('click', () => {
+    window.parent.postMessage({type:'caverna-sidebar-edit-name'}, location.origin);
   });
 
   /* Névoa suave no fundo */
   const fundo = $('.fundo');
   ['n1', 'n2'].forEach(c => { const n = document.createElement('div'); n.className = 'nevoa ' + c; fundo.appendChild(n); });
-
-  /* Contador do badge */
-  const bd = $('.badge');
-  if (bd) {
-    const alvo = parseInt(bd.textContent, 10) || 0, t0 = performance.now();
-    const passo = n => {
-      const p = Math.min(1, (n - t0 - 500) / 1300);
-      bd.textContent = Math.round(alvo * (1 - Math.pow(1 - Math.max(0, p), 3)));
-      if (p < 1) requestAnimationFrame(passo);
-    };
-    bd.textContent = '0'; requestAnimationFrame(passo);
-  }
 
   /* ── Início ── */
   $$('.hoje, .secao-nome, .item, .grupo-cab').forEach((el, i) => el.style.setProperty('--n', i + 2));
