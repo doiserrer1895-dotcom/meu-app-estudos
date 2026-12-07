@@ -466,7 +466,7 @@
   if (legacyKeys[state.active]) state.active = legacyKeys[state.active];
   if (!document.querySelector(`.item[data-key="${state.active}"]`)) state.active = 'home';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',settings:'settings'};
+  const ROUTES = {home:'home','study-d':'study-d','study-p':'study-p','study-s':'study-s','study-f':'study-f',settings:'settings',caderno:'caderno'};
 
   /* ── Pílula deslizante ── */
   let alvoAnterior = null;
@@ -577,6 +577,10 @@
       const group = item && item.closest('.grupo');
       if (group && !state.open.includes(group.dataset.grupo)) state.open.push(group.dataset.grupo);
       save(); render();
+    }
+    if (e.data.type === 'caverna-sidebar-apply-preferences' && e.data.preferences) {
+      const collapsed = !!e.data.preferences.collapsed;
+      if (state.collapsed !== collapsed) { state.collapsed = collapsed; save(); render(); }
     }
   });
 
