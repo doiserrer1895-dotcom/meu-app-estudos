@@ -1,7 +1,7 @@
 // SERVICE WORKER: cache offline resiliente, priorizando HTML atualizado.
-const CACHE_NAME="meu-app-estudos-shell-v249";
+const CACHE_NAME="meu-app-estudos-shell-v250";
 const BASE = "/meu-app-estudos/";
-const SHELL = [BASE, BASE + "index.html", BASE + "sidebar-shell.html", BASE + "dashboard-inicio.html", BASE + "dashboard.html", BASE + "desempenho.html", BASE + "configuracao.html", BASE + "comunidade.html", BASE + "manifest.webmanifest", BASE + "icons/icon.svg", BASE + "assets/caverna-logo.webp", BASE + "assets/caverna-loader.svg"];
+const SHELL = [BASE, BASE + "index.html", BASE + "sidebar-shell.html", BASE + "dashboard-inicio.html", BASE + "dashboard.html", BASE + "desempenho.html", BASE + "configuracao.html", BASE + "inicio.html", BASE + "comunidade.html", BASE + "manifest.webmanifest", BASE + "icons/icon.svg", BASE + "assets/caverna-logo.webp", BASE + "assets/caverna-loader.svg"];
 
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
