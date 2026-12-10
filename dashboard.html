@@ -298,7 +298,7 @@ $('#pn').onkeydown=e=>{if(e.key==='Enter'&&e.target.closest('.af'))$('#aB').clic
 $('#rS').innerHTML=SUBS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('#rS').onchange=rDl;
 $('#rB').onclick=()=>{const t=$('#rT').value.trim();if(!t)return $('#rT').focus();const n=+$('#rN').value;D.revs.push({id:Date.now(),k:$('#rS').value,t,n,due:iso(addD(hoje,n))});$('#rT').value='';save();rRv()};
 $('#rv').onclick=e=>{const f=e.target.closest('[data-f]'),x=e.target.closest('[data-x]'),b=f||x;if(!b)return;const id=b.dataset.f||b.dataset.x,row=$('#ri'+id);row.classList.add('out');setTimeout(()=>{if(f){const r=D.revs.find(v=>v.id==id);r.due=iso(addD(hoje,r.n))}else D.revs=D.revs.filter(v=>v.id!=id);save();rRv()},320)};
-addEventListener('storage',rTop);addEventListener('focus',rTop);
+const rLive=e=>{if(!e||!e.key||/^foco:/.test(e.key)){rTop();rWk()}};addEventListener('storage',rLive);addEventListener('focus',rLive);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rLive()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 rImg();rAll();rCd();rRv();$$('.rvl').forEach(x=>io.observe(x));
 </script>

@@ -243,6 +243,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cc2::-webkit-color-swatch-wrapper{padding:0}.cc2::-webkit-color-swatch{border:0;border-radius:50%}.cc2::-moz-color-swatch{border:0;border-radius:50%}
 .rm,.add{font:inherit;cursor:pointer;color:#fff;background:#0d0d0d;border:1px solid var(--veio);border-radius:12px;transition:all .2s}
 .rm{width:40px;height:40px;font-size:20px;line-height:1;color:var(--cinza)}.rm:hover:not(:disabled){color:#ff7a7a;border-color:#ff7a7a66}.rm:disabled{opacity:.3;cursor:default}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:10px;align-items:end;padding:10px 0;border-top:1px solid #151515}.hw b{display:block;font-size:14px}.hw small{color:var(--cinza);font-size:12px}#hL{max-height:340px;overflow:auto}#hL .d{margin:0 0 4px}.add.sure{border-color:#ff7a7a;color:#ff7a7a}
 .add{margin-top:12px;padding:10px 16px;font-weight:700;font-size:13.5px}.add:hover:not(:disabled){border-color:#fff}.add:disabled{opacity:.35;cursor:default}
 @media(max-width:560px){.cr{grid-template-columns:40px 1fr 1fr 40px;grid-template-areas:"c n n r" "q q h h"}}
 
@@ -394,6 +395,7 @@ h1{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-st
 <div class="tbtns"><button type="button" class="go" id="tGo"></button><button type="button" class="tb2" id="tSave">Salvar e parar</button><button type="button" class="tb2" id="tSkip">Pular</button><button type="button" class="tb2" id="tDrop">Descartar</button></div>
 <div class="tmsg" id="tMsg" aria-live="polite"></div>
 <div class="tday" id="tDay"></div>
+<details class="cfg" id="hist"><summary><span>Histórico de sessões<em id="hN"></em></span><small>apagar ou ajustar</small></summary><div class="cb"><div id="hL"></div><button class="add" id="hClr" type="button">Apagar todo o histórico</button></div></details>
 <details class="cfg" id="tCfgBox"><summary><span>Ajustes do Pomodoro</span><small>tempos e avisos</small></summary><div class="cb" id="tcfg">
 <div class="tcg"><label class="nf"><small>Foco (min)</small><input class="in" type="number" data-k="f" min="1" max="180" inputmode="numeric"></label><label class="nf"><small>Pausa curta</small><input class="in" type="number" data-k="s" min="1" max="60" inputmode="numeric"></label><label class="nf"><small>Pausa longa</small><input class="in" type="number" data-k="l" min="1" max="90" inputmode="numeric"></label><label class="nf"><small>Focos por ciclo</small><input class="in" type="number" data-k="n" min="2" max="8" inputmode="numeric"></label></div>
 <label class="chk"><input type="checkbox" data-k="auto"> Iniciar a próxima fase automaticamente</label>
@@ -405,7 +407,7 @@ h1{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-st
 <h2>Gráfico de disciplinas</h2>
 <svg id="bub" viewBox="0 0 840 500" role="img" aria-label="Gráfico de disciplinas por acertos e questões resolvidas"></svg>
 <details class="cfg" id="cfg"><summary><span>Disciplinas<em id="cfgN"></em></span><small>nome, cor e números</small></summary>
-<div class="cb"><p class="d" style="margin:0 0 6px">Digite o nome em qualquer idioma. A bolha mostra as iniciais e a cor escolhida, então nenhum nome quebra o layout.</p><div id="cfgL"></div><button class="add" id="cfgAdd" type="button">+ Adicionar disciplina</button></div></details>
+<div class="cb"><p class="d" style="margin:0 0 6px">As disciplinas marcadas “do Dashboard” entram sozinhas, com as questões e acertos do Desempenho por disciplina. Aqui você só muda a cor. Outras disciplinas podem ser adicionadas à mão.</p><div id="cfgL"></div><button class="add" id="cfgAdd" type="button">+ Adicionar disciplina</button></div></details>
 </section>
 
 <section class="card" id="h" style="--d:.3s">
@@ -448,9 +450,9 @@ const sod=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d
 const mix=(h,t,to)=>{const n=parseInt(h.slice(1),16),m=to?255:0;return"#"+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(m-v)*t).toString(16).padStart(2,"0")).join("")};
 function demoAntigo(){const o={subj:DEF.map((x,i)=>({n:x[0],c:x[1],d:[72,36,58][i],h:[31,26,44][i]})),ses:[],demo:true};
 const t0=sod(Date.now());for(let i=13;i>=0;i--){const n=(i%3)+1;for(let k=0;k<n;k++){if(i===0&&k>0)continue;o.ses.push({t:t0-i*DAY+[22,9,15,2,19][(i+k)%5]*36e5,m:20+((i*13+k*17)%70)})}}return o}
-const norm=(x,i)=>({n:typeof x.n==="string"?x.n:(DEF[i]?DEF[i][0]:"Disciplina "+(i+1)),c:/^#[0-9a-f]{6}$/i.test(x.c||"")?x.c:(DEF[i]?DEF[i][1]:PAL[i%PAL.length]),d:Math.max(0,Math.floor(+x.d||0)),h:Math.max(0,Math.floor(+x.h||0))});
+const norm=(x,i)=>({n:typeof x.n==="string"?x.n:(DEF[i]?DEF[i][0]:"Disciplina "+(i+1)),c:/^#[0-9a-f]{6}$/i.test(x.c||"")?x.c:(DEF[i]?DEF[i][1]:PAL[i%PAL.length]),d:Math.max(0,Math.floor(+x.d||0)),h:Math.max(0,Math.floor(+x.h||0)),k:typeof x.k==="string"?x.k:undefined,auto:!!x.auto});
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!Array.isArray(S.subj)||!Array.isArray(S.ses))S={subj:[],ses:[]};S.subj=S.subj.slice(0,12).map(norm)}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncFoco()};
 const quad=(p,d,ym)=>p>=50?(d>=ym/2?"Q3 · muitas questões e desempenho promissor":"Q4 · poucas questões, desempenho razoável ou bom"):(d>=ym/2?"Q2 · muitas questões e baixo desempenho":"Q1 · poucas questões e baixo desempenho");
 
 const BL="#3d8bff";
@@ -494,7 +496,7 @@ hit.addEventListener("pointerenter",()=>gd.classList.add("on"));
 hit.addEventListener("pointermove",e=>tip(e,`<div class="th"><span class="ti" style="background:${c};color:${ink};font-size:12px;font-weight:850">${esc(ab)}</span><b>${esc(n)}</b></div><div class="tn">${Math.round(p)}<small>% de acertos</small></div><div class="tb"><i style="width:${p}%;background:${c}"></i></div><div class="tr"><span>Resolvidas</span><b>${s.d}</b></div><div class="tr"><span>Acertos</span><b>${s.h}</b></div><div class="tr"><span>Erros</span><b>${Math.max(0,s.d-s.h)}</b></div><div class="tq">${quad(p,s.d,ym)}</div>`));
 hit.addEventListener("pointerleave",()=>{gd.classList.remove("on");$("#tip").classList.remove("on")})});
 firstB=false}
-function renderCfg(){$("#cfgL").innerHTML=S.subj.map((s,i)=>`<div class="cr" data-i="${i}"><input type="color" class="cc2" value="${s.c}" aria-label="Cor"><label class="nf nm"><small>Nome</small><input type="text" class="in" data-k="n" maxlength="30" value="${esc(s.n)}" placeholder="Nome da disciplina"></label><label class="nf nq"><small>Questões</small><input type="number" class="in" data-k="d" min="0" inputmode="numeric" value="${s.d}"></label><label class="nf nh"><small>Acertos</small><input type="number" class="in" data-k="h" min="0" inputmode="numeric" value="${s.h}"></label><button class="rm" type="button" aria-label="Remover disciplina"${S.subj.length<2?" disabled":""}>×</button></div>`).join("");$("#cfgAdd").disabled=S.subj.length>=12;$("#cfgN").textContent="· "+S.subj.length}
+function renderCfg(){$("#cfgL").innerHTML=S.subj.map((s,i)=>{const a=s.auto?" disabled title=\"Vem do Dashboard (Desempenho por disciplina)\"":"";return`<div class="cr" data-i="${i}"><input type="color" class="cc2" value="${s.c}" aria-label="Cor"><label class="nf nm"><small>Nome${s.auto?" · do Dashboard":""}</small><input type="text" class="in" data-k="n" maxlength="30" value="${esc(s.n)}" placeholder="Nome da disciplina"${a}></label><label class="nf nq"><small>Questões</small><input type="number" class="in" data-k="d" min="0" inputmode="numeric" value="${s.d}"${a}></label><label class="nf nh"><small>Acertos</small><input type="number" class="in" data-k="h" min="0" inputmode="numeric" value="${s.h}"${a}></label><button class="rm" type="button" aria-label="Remover disciplina"${S.subj.length<2||s.auto?" disabled":""}>×</button></div>`}).join("");$("#cfgAdd").disabled=S.subj.length>=12;$("#cfgN").textContent="· "+S.subj.length}
 function initCfg(){renderCfg();const Lc=$("#cfgL");
 Lc.addEventListener("input",e=>{const row=e.target.closest(".cr");if(!row)return;const s=S.subj[+row.dataset.i],t=e.target;if(t.type==="color")s.c=t.value;else if(t.dataset.k==="n")s.n=t.value;else if(t.dataset.k)s[t.dataset.k]=Math.max(0,Math.floor(+t.value||0));save();bubbles()});
 Lc.addEventListener("change",e=>{const row=e.target.closest(".cr");if(!row||!e.target.dataset.k||e.target.dataset.k==="n")return;const s=S.subj[+row.dataset.i];if(s.h>s.d)s.h=s.d;row.querySelector('[data-k="h"]').value=s.h;row.querySelector('[data-k="d"]').value=s.d;save();bubbles()});
@@ -605,6 +607,37 @@ function focP(i){$("#dialW").classList.toggle("foc",i>=0);wedges.forEach((w,k)=>
 document.querySelectorAll(".pc").forEach((c,k)=>{c.onpointerenter=()=>focP(k);c.onpointerleave=()=>focP(-1)});
 requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll(".pc i[data-w]").forEach(i=>i.style.width=i.dataset.w+"%");document.querySelectorAll("i[data-g]").forEach(i=>i.style.flexGrow=i.dataset.g);document.querySelectorAll("em[data-l]").forEach(i=>i.style.left=i.dataset.l+"%");tok===hours._t&&setDay(6,false)}));firstH=false}
 
+
+/* ===== Conexão com o Dashboard ===== */
+const DSUB=[["port","Português"],["mat","Matemática"],["fis","Física"],["ing","Inglês"]];
+const nrm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+function dashData(){try{return JSON.parse(localStorage.getItem("dash:v"))||null}catch(e){return null}}
+/* traz as disciplinas e o desempenho (questões e acertos) do Dashboard; devolve true se algo mudou */
+function syncDisc(){const D=dashData();if(!D||!D.subs)return false;let ch=false;
+DSUB.forEach(([k,nm])=>{const T=Array.isArray(D.subs[k])?D.subs[k]:[];let ok=0,er=0;T.forEach(t=>{ok+=Math.max(0,Math.floor(+t.ok)||0);er+=Math.max(0,Math.floor(+t.er)||0)});
+const d=ok+er,h=ok;let s=S.subj.find(x=>x.k===k)||S.subj.find(x=>!x.k&&nrm(x.n)===nrm(nm));
+if(!s){if(S.subj.length>=12)return;const used=S.subj.map(x=>x.c.toLowerCase()),df=DEF.find(x=>nrm(x[0])===nrm(nm));S.subj.push({n:nm,c:df&&!used.includes(df[1].toLowerCase())?df[1]:PAL.find(x=>!used.includes(x))||PAL[S.subj.length%PAL.length],d,h,k,auto:true});ch=true;return}
+if(!s.auto&&!d)return;
+if(s.k!==k||!s.auto||s.n!==nm||s.d!==d||s.h!==h){s.k=k;s.auto=true;s.n=nm;s.d=d;s.h=h;ch=true}});return ch}
+function pullDash(){if(syncDisc()){save();renderCfg();bubbles()}}
+addEventListener("storage",e=>{if(e.key==="dash:v"||e.key===null)pullDash()});addEventListener("focus",pullDash);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullDash()});
+
+/* publica o tempo estudado (sessões do cronômetro + a sessão em andamento) para o Dashboard */
+let lastFoco=0;
+function syncFoco(now=Date.now()){try{const log={};let tot=0;const add=(t,m)=>{if(!(m>0))return;const d=new Date(t),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");log[k]=(log[k]||0)+m;tot+=m};
+S.ses.forEach(x=>add(x.t,x.m));if(TM&&TM.st!=="idle"&&tWork()&&TM.sessStart)add(TM.sessStart,tEl(now)/6e4);
+localStorage.setItem("foco:log",JSON.stringify(log));localStorage.setItem("foco:min",JSON.stringify(Math.round(tot*100)/100));lastFoco=now}catch(e){}}
+
+/* ===== histórico de sessões: apagar e ajustar ===== */
+function renderHist(){const a=S.ses.map((s,i)=>({s,i})).sort((x,y)=>y.s.t-x.s.t).slice(0,300);
+$("#hN").textContent=S.ses.length?"· "+S.ses.length:"";$("#hClr").disabled=!S.ses.length;
+$("#hL").innerHTML=a.length?a.map(({s,i})=>{const d=new Date(s.t);return`<div class="hr" data-i="${i}"><div class="hw"><b>${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}</b><small>${lab(s.t)} · ${hm(s.t)} · ${fmt(s.m)}</small></div><label class="nf"><small>Minutos</small><input type="number" class="in" min="1" max="1440" step="1" inputmode="decimal" value="${Math.round(s.m*10)/10}"></label><button class="rm" type="button" aria-label="Apagar sessão">×</button></div>`}).join(""):'<p class="d">Nenhuma sessão registrada ainda.</p>'}
+function initHist(){const L=$("#hL"),B=$("#hClr");let tm;
+L.addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;const i=+b.closest(".hr").dataset.i;if(!S.ses[i])return;S.ses.splice(i,1);save();refresh()});
+L.addEventListener("change",e=>{const inp=e.target.closest("input");if(!inp)return;const i=+inp.closest(".hr").dataset.i,v=+inp.value;if(!S.ses[i])return;if(v>0){S.ses[i].m=Math.min(1440,v);save();refresh()}else renderHist()});
+B.addEventListener("click",()=>{if(!B.classList.contains("sure")){B.classList.add("sure");B.textContent="Tem certeza? Toque de novo para apagar tudo";clearTimeout(tm);tm=setTimeout(()=>{B.classList.remove("sure");B.textContent="Apagar todo o histórico"},4000);return}
+clearTimeout(tm);B.classList.remove("sure");B.textContent="Apagar todo o histórico";S.ses=[];S.demo=false;save();refresh()});renderHist()}
+
 /* ===== cronômetro ===== */
 const TKEY="desemp_timer_v1",PH={focus:{n:"Foco",c:"#3d8bff",ink:"#fff"},short:{n:"Pausa curta",c:"#6ee7a0",ink:"#04210f"},long:{n:"Pausa longa",c:"#a78bfa",ink:"#fff"}};
 const ICL='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',ICP='<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>';
@@ -615,7 +648,7 @@ const tDef=()=>({mode:"pomo",phase:"focus",st:"idle",sessStart:null,acc:0,segSta
 function tload(){let o=null;try{o=JSON.parse(localStorage.getItem(TKEY))}catch(e){}TM=Object.assign(tDef(),o&&typeof o==="object"?o:{});TM.cfg=Object.assign(tDef().cfg,(o&&o.cfg)||{});
 if(!["pomo","free"].includes(TM.mode))TM.mode="pomo";if(!PH[TM.phase])TM.phase="focus";if(!["idle","run","pause"].includes(TM.st))TM.st="idle";TM.acc=+TM.acc||0;TM.cycle=+TM.cycle||0;
 if(TM.st==="run"&&!(TM.segStart>0))TM.st="pause";if(TM.mode==="free")TM.phase="focus"}
-const tsave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(TM))}catch(e){}};
+const tsave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(TM))}catch(e){}syncFoco()};
 const tEl=(n=Date.now())=>TM.acc+(TM.st==="run"?n-TM.segStart:0);
 const tWork=()=>TM.mode==="free"||TM.phase==="focus";
 const tTarget=()=>TM.mode==="free"?0:(TM.phase==="focus"?TM.cfg.f:TM.phase==="short"?TM.cfg.s:TM.cfg.l)*60000;
@@ -624,7 +657,7 @@ function flash(m){$("#tMsg").textContent=m;clearTimeout(msgT);msgT=setTimeout(()
 function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
 function beep(){try{unlockAudio();if(AC){[0,.22,.44].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type="sine";o.frequency.value=i===2?988:784;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.22)})}}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function tDay(){const t0=sod(Date.now()),a=S.ses.filter(s=>sod(s.t)===t0),m=sum(a);$("#tDay").innerHTML=a.length?`Hoje <b>${fmt(m)}</b> · <b>${a.length}</b> ${a.length>1?"sessões":"sessão"} · média <b>${fmt(m/a.length)}</b> por sessão`:"Nenhuma sessão registrada hoje ainda."}
-function refresh(){hours._d=undefined;hours();tDay()}
+function refresh(){hours._d=undefined;hours();tDay();renderHist()}
 function tRecord(t,ms){if(!t||!(ms>=1e4))return false;if(S.demo){S.ses=[];S.demo=false}S.ses.push({t,m:ms/6e4});save();refresh();return true}
 function tGo(){const now=Date.now();unlockAudio();
 if(TM.st==="run"){TM.acc+=now-TM.segStart;TM.segStart=null;TM.st="pause"}
@@ -664,7 +697,7 @@ const p=free?(e%36e5)/36e5:(tg?Math.min(1,e/tg):0),on=p>.002;
 const d=$("#tdot");d.style.transform=`rotate(${p*360}deg)`;d.style.opacity=on||TM.st==="run"?1:.35;
 $("#tSub").textContent=TM.st==="idle"?(free?"Pronto para começar":Math.round(tg/6e4)+" min"):TM.st==="pause"?"Pausado":(free?"Começou às "+hm(TM.sessStart||now):"Termina às "+hm(now+tg-e))}
 function tRender(now=Date.now()){const k=[TM.mode,TM.phase,TM.st,TM.cycle,TM.cfg.n].join();if(k!==lastKey){lastKey=k;buildUI()}paintTime(now)}
-function tTick(){const now=Date.now();if(sod(now)!==curDay){curDay=sod(now);refresh()}if(TM.st==="run"&&TM.mode==="pomo"&&tEl(now)>=tTarget())tComplete(now);tRender(now)}
+function tTick(){const now=Date.now();if(TM.st==="run"&&tWork()&&now-lastFoco>=10000)syncFoco(now);if(sod(now)!==curDay){curDay=sod(now);refresh()}if(TM.st==="run"&&TM.mode==="pomo"&&tEl(now)>=tTarget())tComplete(now);tRender(now)}
 function initT(){
 document.querySelectorAll("#tcfg [data-k]").forEach(i=>{const v=TM.cfg[i.dataset.k];if(i.type==="checkbox")i.checked=!!v;else i.value=v});
 $("#tcfg").addEventListener("change",e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(t.type==="checkbox")TM.cfg[k]=t.checked;else{const l={f:[1,180],s:[1,60],l:[1,90],n:[2,8]}[k];TM.cfg[k]=Math.min(l[1],Math.max(l[0],Math.floor(+t.value)||l[0]));t.value=TM.cfg[k]}tsave();lastKey="";tRender()});
@@ -674,7 +707,7 @@ $("#tDrop").onclick=()=>{if(tEl()>=6e4&&!confirm("Descartar esta sessão sem reg
 document.addEventListener("visibilitychange",tTick);setInterval(tTick,250);
 (function raf(){if(TM.st==="run"&&!document.hidden)tRender();requestAnimationFrame(raf)})();
 tDay();tTick()}
-load();bubbles();hours();initCfg();tload();initT();window.Desempenho={get:()=>S.subj.map(x=>({...x})),set(a){S.subj=a.slice(0,12).map(norm);save();renderCfg();bubbles()}};
+load();if(syncDisc())save();bubbles();hours();initCfg();tload();initT();initHist();syncFoco();window.Desempenho={get:()=>S.subj.map(x=>({...x})),set(a){S.subj=a.slice(0,12).map(norm);save();renderCfg();bubbles()}};
 </script>
 </body>
 </html>
