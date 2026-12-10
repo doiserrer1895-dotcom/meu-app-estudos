@@ -1,5 +1,5 @@
 // SERVICE WORKER: cache offline resiliente, priorizando HTML atualizado.
-const CACHE_NAME="meu-app-estudos-shell-v246";
+const CACHE_NAME="meu-app-estudos-shell-v247";
 const BASE = "/meu-app-estudos/";
 const SHELL = [BASE, BASE + "index.html", BASE + "sidebar-shell.html", BASE + "dashboard-inicio.html", BASE + "dashboard.html", BASE + "desempenho.html", BASE + "configuracao.html", BASE + "comunidade.html", BASE + "manifest.webmanifest", BASE + "icons/icon.svg", BASE + "assets/caverna-logo.webp", BASE + "assets/caverna-loader.svg"];
 
