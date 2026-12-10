@@ -496,7 +496,7 @@ hit.addEventListener("pointerenter",()=>gd.classList.add("on"));
 hit.addEventListener("pointermove",e=>tip(e,`<div class="th"><span class="ti" style="background:${c};color:${ink};font-size:12px;font-weight:850">${esc(ab)}</span><b>${esc(n)}</b></div><div class="tn">${Math.round(p)}<small>% de acertos</small></div><div class="tb"><i style="width:${p}%;background:${c}"></i></div><div class="tr"><span>Resolvidas</span><b>${s.d}</b></div><div class="tr"><span>Acertos</span><b>${s.h}</b></div><div class="tr"><span>Erros</span><b>${Math.max(0,s.d-s.h)}</b></div><div class="tq">${quad(p,s.d,ym)}</div>`));
 hit.addEventListener("pointerleave",()=>{gd.classList.remove("on");$("#tip").classList.remove("on")})});
 firstB=false}
-function renderCfg(){$("#cfgL").innerHTML=S.subj.map((s,i)=>{const a=s.auto?" disabled title=\"Vem do Dashboard (Desempenho por disciplina)\"":"";return`<div class="cr" data-i="${i}"><input type="color" class="cc2" value="${s.c}" aria-label="Cor"><label class="nf nm"><small>Nome${s.auto?" · do Dashboard":""}</small><input type="text" class="in" data-k="n" maxlength="30" value="${esc(s.n)}" placeholder="Nome da disciplina"${a}></label><label class="nf nq"><small>Questões</small><input type="number" class="in" data-k="d" min="0" inputmode="numeric" value="${s.d}"${a}></label><label class="nf nh"><small>Acertos</small><input type="number" class="in" data-k="h" min="0" inputmode="numeric" value="${s.h}"${a}></label><button class="rm" type="button" aria-label="Remover disciplina"${S.subj.length<2||s.auto?" disabled":""}>×</button></div>`}).join("");$("#cfgAdd").disabled=S.subj.length>=12;$("#cfgN").textContent="· "+S.subj.length}
+function renderCfg(){$("#cfgL").innerHTML=S.subj.map((s,i)=>{const a=s.auto?" disabled title=\"Vem do Dashboard (Desempenho por disciplina)\"":"";return`<div class="cr" data-i="${i}"><input type="color" class="cc2" value="${s.c}" aria-label="Cor"${s.auto?' disabled title="A cor vem da aba Edital"':""}><label class="nf nm"><small>Nome${s.auto?" · do Dashboard":""}</small><input type="text" class="in" data-k="n" maxlength="30" value="${esc(s.n)}" placeholder="Nome da disciplina"${a}></label><label class="nf nq"><small>Questões</small><input type="number" class="in" data-k="d" min="0" inputmode="numeric" value="${s.d}"${a}></label><label class="nf nh"><small>Acertos</small><input type="number" class="in" data-k="h" min="0" inputmode="numeric" value="${s.h}"${a}></label><button class="rm" type="button" aria-label="Remover disciplina"${S.subj.length<2||s.auto?" disabled":""}>×</button></div>`}).join("");$("#cfgAdd").disabled=S.subj.length>=12;$("#cfgN").textContent="· "+S.subj.length}
 function initCfg(){renderCfg();const Lc=$("#cfgL");
 Lc.addEventListener("input",e=>{const row=e.target.closest(".cr");if(!row)return;const s=S.subj[+row.dataset.i],t=e.target;if(t.type==="color")s.c=t.value;else if(t.dataset.k==="n")s.n=t.value;else if(t.dataset.k)s[t.dataset.k]=Math.max(0,Math.floor(+t.value||0));save();bubbles()});
 Lc.addEventListener("change",e=>{const row=e.target.closest(".cr");if(!row||!e.target.dataset.k||e.target.dataset.k==="n")return;const s=S.subj[+row.dataset.i];if(s.h>s.d)s.h=s.d;row.querySelector('[data-k="h"]').value=s.h;row.querySelector('[data-k="d"]').value=s.d;save();bubbles()});
@@ -610,17 +610,24 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll("
 
 /* ===== Conexão com o Dashboard ===== */
 const DSUB=[["port","Português"],["mat","Matemática"],["fis","Física"],["ing","Inglês"]];
+const LEG={portugues:"port","lingua portuguesa":"port",matematica:"mat",fisica:"fis",ingles:"ing","lingua inglesa":"ing"};
+/* disciplinas e cores vêm da aba Edital (localStorage "edital:resumo"); sem Edital, usa as 4 padrão */
+function edList(){let r=null;try{r=JSON.parse(localStorage.getItem("edital:resumo"))}catch(e){}
+if(!r||!Array.isArray(r.disc)||!r.disc.length)return{ed:false,L:DSUB.map(x=>[x[0],x[1],null])};
+const u=new Set(),L=[];r.disc.forEach(d=>{const n=nrm(d.n).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(),k=LEG[n]||"d_"+n.replace(/ /g,"_");if(u.has(k))return;u.add(k);L.push([k,d.n,/^#[0-9a-f]{6}$/i.test(d.c||"")?d.c:null])});return{ed:true,L}}
 const nrm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 function dashData(){try{return JSON.parse(localStorage.getItem("dash:v"))||null}catch(e){return null}}
 /* traz as disciplinas e o desempenho (questões e acertos) do Dashboard; devolve true se algo mudou */
-function syncDisc(){const D=dashData();if(!D||!D.subs)return false;let ch=false;
-DSUB.forEach(([k,nm])=>{const T=Array.isArray(D.subs[k])?D.subs[k]:[];let ok=0,er=0;T.forEach(t=>{ok+=Math.max(0,Math.floor(+t.ok)||0);er+=Math.max(0,Math.floor(+t.er)||0)});
+function syncDisc(){const D=dashData();if(!D||!D.subs)return false;let ch=false;const E=edList();
+if(E.ed){const keep=new Set(E.L.map(x=>x[0])),n0=S.subj.length;S.subj=S.subj.filter(x=>!(x.auto&&x.k&&!keep.has(x.k)));if(S.subj.length!==n0)ch=true}
+E.L.forEach(([k,nm,ec])=>{const T=Array.isArray(D.subs[k])?D.subs[k]:[];let ok=0,er=0;T.forEach(t=>{ok+=Math.max(0,Math.floor(+t.ok)||0);er+=Math.max(0,Math.floor(+t.er)||0)});
 const d=ok+er,h=ok;let s=S.subj.find(x=>x.k===k)||S.subj.find(x=>!x.k&&nrm(x.n)===nrm(nm));
-if(!s){if(S.subj.length>=12)return;const used=S.subj.map(x=>x.c.toLowerCase()),df=DEF.find(x=>nrm(x[0])===nrm(nm));S.subj.push({n:nm,c:df&&!used.includes(df[1].toLowerCase())?df[1]:PAL.find(x=>!used.includes(x))||PAL[S.subj.length%PAL.length],d,h,k,auto:true});ch=true;return}
+if(!s){if(S.subj.length>=12)return;const used=S.subj.map(x=>x.c.toLowerCase()),df=DEF.find(x=>nrm(x[0])===nrm(nm));S.subj.push({n:nm,c:ec?ec:df&&!used.includes(df[1].toLowerCase())?df[1]:PAL.find(x=>!used.includes(x))||PAL[S.subj.length%PAL.length],d,h,k,auto:true});ch=true;return}
 if(!s.auto&&!d)return;
+if(ec&&s.c!==ec){s.c=ec;ch=true}
 if(s.k!==k||!s.auto||s.n!==nm||s.d!==d||s.h!==h){s.k=k;s.auto=true;s.n=nm;s.d=d;s.h=h;ch=true}});return ch}
 function pullDash(){if(syncDisc()){save();renderCfg();bubbles()}}
-addEventListener("storage",e=>{if(e.key==="dash:v"||e.key===null)pullDash()});addEventListener("focus",pullDash);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullDash()});
+addEventListener("storage",e=>{if(e.key==="dash:v"||e.key==="edital:resumo"||e.key===null)pullDash()});addEventListener("focus",pullDash);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullDash()});
 
 /* publica o tempo estudado (sessões do cronômetro + a sessão em andamento) para o Dashboard */
 let lastFoco=0;

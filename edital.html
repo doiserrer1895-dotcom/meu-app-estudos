@@ -660,6 +660,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultSt
 if(!S.editais)S=defaultState();
 S.cores=S.cores||{};S.horas=S.horas||defaultState().horas;S.agendaW=S.agendaW||{};S.open=S.open||[];
 let semOff=0;
+addEventListener('load',()=>pubResumo());
 function monday(off){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*(off==null?semOff:off));return d}
 const p2=n=>String(n).padStart(2,'0');
 function wkKey(off){const d=monday(off);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
@@ -667,7 +668,10 @@ const wkGet=off=>S.agendaW[wkKey(off)]||{};
 function wkMut(off){const k=wkKey(off);return S.agendaW[k]||(S.agendaW[k]={})}
 if(S.agenda&&typeof S.agenda==='object'&&Object.keys(S.agenda).length&&!Object.keys(S.agendaW).length)S.agendaW[wkKey(0)]=S.agenda;
 delete S.agenda;delete S.blk;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* resumo para as outras abas (Dashboard e Desempenho): disciplinas, cores e tópicos concluídos */
+function pubResumo(){try{const e=S.editais&&S.editais[S.banca],disc=e?e.disciplinas.map(d=>({n:d.nome,c:cor(d.nome),tot:d.topicos.length,ok:d.topicos.filter(t=>t.done).length})):[];
+  const v=JSON.stringify({banca:S.banca||'',disc}),o=localStorage.getItem('edital:resumo');if(o!==v)localStorage.setItem('edital:resumo',v)}catch(err){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pubResumo()}
 let filtro='all',ordem='edital',busca='',incDisc='';
 
 function cor(nome){const k=norm(nome);if(S.cores[k])return S.cores[k];if(CORES_PADRAO[k])return CORES_PADRAO[k];let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PALETA[h%PALETA.length]}
