@@ -669,7 +669,7 @@ function wkMut(off){const k=wkKey(off);return S.agendaW[k]||(S.agendaW[k]={})}
 if(S.agenda&&typeof S.agenda==='object'&&Object.keys(S.agenda).length&&!Object.keys(S.agendaW).length)S.agendaW[wkKey(0)]=S.agenda;
 delete S.agenda;delete S.blk;
 /* resumo para as outras abas (Dashboard e Desempenho): disciplinas, cores e tópicos concluídos */
-function pubResumo(){try{const e=S.editais&&S.editais[S.banca],disc=e?e.disciplinas.map(d=>({n:d.nome,c:cor(d.nome),tot:d.topicos.length,ok:d.topicos.filter(t=>t.done).length})):[];
+function pubResumo(){try{const e=S.editais&&S.editais[S.banca],disc=e?e.disciplinas.map(d=>({n:d.nome,c:cor(d.nome),tot:d.topicos.length,ok:d.topicos.filter(t=>t.done).length,tp:d.topicos.slice(0,300).map(t=>t.nome)})):[];
   const v=JSON.stringify({banca:S.banca||'',disc}),o=localStorage.getItem('edital:resumo');if(o!==v)localStorage.setItem('edital:resumo',v)}catch(err){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pubResumo()}
 let filtro='all',ordem='edital',busca='',incDisc='';
