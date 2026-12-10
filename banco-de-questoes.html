@@ -673,12 +673,13 @@ window.addEventListener("message",function(event){
     const bankPublishTimer=setInterval(function(){
      try{
       if(!bankPublished&&typeof Q!=='undefined'&&Array.isArray(Q)&&Q.length){
-       window.__EEAR_BANK_EXPORT__=X;
-       window.parent.postMessage({type:'eear-question-bank-data',data:X,revision:Date.now(),initial:true},location.origin);
+       try{window.__EEAR_BANK_EXPORT__=X}catch(error){}
+       // O Edital lê o banco por canal próprio; envia primeiro e sem depender do aplicativo.
+       try{publishEditalIncidence()}catch(error){console.warn('Incidência do Edital:',error)}
+       try{window.parent.postMessage({type:'eear-question-bank-data',data:X,revision:Date.now(),initial:true},location.origin)}catch(error){console.warn('Envio do banco ao aplicativo:',error)}
        // A lista de provas só fica disponível quando X/Q termina de carregar.
        // Publica nesse instante para liberar a criação das lixeiras nos cartões.
-       publishProofs();
-       publishEditalIncidence();
+       try{publishProofs()}catch(error){console.warn('Lista de provas:',error)}
        try{
         const appHost=window.parent&&window.parent.parent;
         if(appHost&&typeof appHost.__saveQuestionBankCloud==='function'){
