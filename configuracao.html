@@ -99,7 +99,7 @@ html[data-embedded] main{max-width:none;padding:22px clamp(16px,2.2vw,32px) 40px
   <div class="side">
    <p class="cap">No último backup</p>
    <div class="stats"><div><b id="sLs">0</b><span>chaves</span></div><div><b id="sDb">0</b><span>bancos</span></div><div><b id="sFi">0</b><span>imagens e arquivos</span></div></div>
-   <label class="sw"><input type="checkbox" id="auto" role="switch"><span class="knob"></span>Backup automático a cada 10 min</label>
+   <label class="sw"><input type="checkbox" id="auto" role="switch"><span class="knob"></span>Backup automático a cada 30 min (guarda os 5 últimos)</label>
    <div class="row"><button id="bZip">Baixar Sistema.zip</button><button id="bRest">Restaurar backup</button></div>
   </div>
  </div>
@@ -140,38 +140,49 @@ async function done(info){await metaSet('ultimo',Date.now());await metaSet('stat
 showDest();showStats();
 $('#bPers').onclick=async()=>{const ok=await navigator.storage?.persist?.();log(ok?'Proteção ativada.':'O navegador recusou a proteção. Instalar o app ou adicioná-lo aos favoritos costuma liberar.');status()};
 
-/* coleta de tudo */
-function dataUrlBlob(s){const[h,b]=s.split(',');const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:h.slice(5).split(';')[0]})}
-async function collect(){
- const files=[];let n=0;const info={data:new Date().toISOString(),site:location.origin,navegador:navigator.userAgent,localStorage:0,bancos:[]};
- const walk=(v,base)=>{
-  if(typeof v==='string'){if(/^data:image\/\w+;base64,/.test(v)&&v.length>200){try{files.push({path:`imagens/${base}-${++n}.${v.slice(11,v.indexOf(';')).replace('+xml','')}`,data:dataUrlBlob(v)})}catch(e){}}return v}
-  if(v instanceof Blob){const p=`arquivos/${base}-${++n}.${(v.type.split('/')[1]||'bin').split(/[+;]/)[0]}`;files.push({path:p,data:v});return{__blob:p,type:v.type,name:v.name||null}}
-  if(v instanceof ArrayBuffer||ArrayBuffer.isView(v)){const p=`arquivos/${base}-${++n}.bin`;files.push({path:p,data:new Blob([v])});return{__binary:p,kind:v.constructor.name}}
+/* coleta de tudo (em blocos, para não estourar a memória com bancos grandes) */
+const BG=/[?&]bg=1/.test(location.search);
+const KEEP=5;
+const img2blob=s=>{const[h,b]=s.split(',');const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:h.slice(5).split(';')[0]})};
+const blob2url=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+async function collect(emit){
+ const out=[];const flush=async()=>{while(out.length)await emit(out.shift())};
+ let n=0;const info={data:new Date().toISOString(),site:location.origin,navegador:navigator.userAgent,localStorage:0,bancos:[],questoes:0};
+ /* rep=true: imagens e arquivos saem do JSON e viram arquivos de verdade (referência __img/__blob) */
+ const walk=(v,root,last,rep)=>{
+  if(typeof v==='string'){if(/^data:image\/[\w.+-]+;base64,/.test(v)&&v.length>200){try{const ext=v.slice(11,v.indexOf(';')).replace('+xml','');const p=`imagens/${root}-${safe(last)}-${++n}.${ext}`;out.push({path:p,data:img2blob(v)});if(rep)return{__img:p}}catch(e){}}return v}
+  if(v instanceof Blob){const p=`arquivos/${root}-${safe(last)}-${++n}.${(v.type.split('/')[1]||'bin').split(/[+;]/)[0]}`;out.push({path:p,data:v});return{__blob:p,type:v.type,name:v.name||null}}
+  if(v instanceof ArrayBuffer||ArrayBuffer.isView(v)){const p=`arquivos/${root}-${safe(last)}-${++n}.bin`;out.push({path:p,data:new Blob([v])});return{__binary:p,kind:v.constructor.name}}
   if(v instanceof Date)return{__date:v.toISOString()};
-  if(v instanceof Map)return{__map:[...v].map(([k,x])=>[walk(k,base),walk(x,base)])};
-  if(v instanceof Set)return{__set:[...v].map(x=>walk(x,base))};
-  if(Array.isArray(v))return v.map(x=>walk(x,base));
-  if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=walk(v[k],base);return o}
+  if(v instanceof Map)return{__map:[...v].map(([k,x])=>[walk(k,root,last,rep),walk(x,root,last,rep)])};
+  if(v instanceof Set)return{__set:[...v].map(x=>walk(x,root,last,rep))};
+  if(Array.isArray(v))return v.map(x=>walk(x,root,last,rep));
+  if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=walk(v[k],root,k,rep);return o}
   return v};
- const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);ls[k]=v;walk(v,'ls-'+safe(k));try{walk(JSON.parse(v),'ls-'+safe(k))}catch(e){}}
- info.localStorage=Object.keys(ls).length;files.push({path:'localStorage.json',data:J(ls)});
+ const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);ls[k]=v;try{walk(JSON.parse(v),'ls-'+safe(k),'',false)}catch(e){walk(v,'ls-'+safe(k),'',false)}}
+ info.localStorage=Object.keys(ls).length;out.push({path:'localStorage.json',data:J(ls)});await flush();
  const ss={};for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);ss[k]=sessionStorage.getItem(k)}
- files.push({path:'sessionStorage.json',data:J(ss)});
- files.push({path:'cookies.txt',data:document.cookie});
+ out.push({path:'sessionStorage.json',data:J(ss)});out.push({path:'cookies.txt',data:document.cookie});
  if(!indexedDB.databases)log('Este navegador não lista os bancos IndexedDB. Use Chrome ou Edge para um backup completo.');
  for(const{name}of(await indexedDB.databases?.()||[])){
   if(!name||name===META)continue;
   const db=await req(indexedDB.open(name));const est={nome:name,versao:db.version,lojas:[]};
-  for(const s of db.objectStoreNames){
-   const st=db.transaction(s).objectStore(s);const pk=st.getAllKeys(),pv=st.getAll();const[keys,vals]=[await req(pk),await req(pv)];
-   const base=safe(name)+'-'+safe(s);
-   files.push({path:`indexeddb/${safe(name)}/${safe(s)}.json`,data:J(keys.map((k,i)=>({key:walk(k,base),value:walk(vals[i],base)})))});
-   est.lojas.push({nome:s,arquivo:safe(s)+'.json',keyPath:st.keyPath,autoIncrement:st.autoIncrement,registros:keys.length,indices:[...st.indexNames].map(i=>{const x=st.index(i);return{nome:i,keyPath:x.keyPath,unique:x.unique,multiEntry:x.multiEntry}})})}
-  db.close();info.bancos.push({nome:name,pasta:safe(name),...est});files.push({path:`indexeddb/${safe(name)}/_estrutura.json`,data:J(est)})}
- if(self.caches){const c={};for(const k of await caches.keys())c[k]=(await (await caches.open(k)).keys()).map(r=>r.url);files.push({path:'cache-urls.json',data:J(c)})}
- info.arquivos=n;files.push({path:'info.json',data:J(info)});
- return{files,info}}
+  for(const sn of db.objectStoreNames){
+   const t0=db.transaction(sn).objectStore(sn);const meta={keyPath:t0.keyPath,autoIncrement:t0.autoIncrement,indices:[...t0.indexNames].map(i=>{const x=t0.index(i);return{nome:i,keyPath:x.keyPath,unique:x.unique,multiEntry:x.multiEntry}})};
+   const keysAll=await req(t0.getAllKeys());const root=safe(name)+'-'+safe(sn);let part=0;
+   for(let i=0;i<keysAll.length;i+=20){
+    const rg=IDBKeyRange.bound(keysAll[i],keysAll[Math.min(i+19,keysAll.length-1)]),st=db.transaction(sn).objectStore(sn);
+    const pk=st.getAllKeys(rg),pv=st.getAll(rg);const[ks,vs]=[await req(pk),await req(pv)];
+    const recs=ks.map((k,j)=>({key:walk(k,root,'k',true),value:walk(vs[j],root,String(k),true)}));
+    if(name==='bq-extra')recs.forEach(r=>{const x=r.value;if(x&&Array.isArray(x.Q)){info.questoes=x.Q.length;out.push({path:'questoes/questoes.json',data:J({total:x.Q.length,Q:x.Q,PROVAS:x.PROVAS,TREE:x.TREE,imagens:'as imagens ficam na pasta imagens/ do backup'})})}});
+    out.push({path:`indexeddb/${safe(name)}/${safe(sn)}.${String(++part).padStart(4,'0')}.json`,data:J(recs)});await flush()}
+   est.lojas.push({nome:sn,partes:part,arquivo:safe(sn)+'.json',...meta,registros:keysAll.length})}
+  db.close();info.bancos.push({nome:name,pasta:safe(name),...est});out.push({path:`indexeddb/${safe(name)}/_estrutura.json`,data:J(est)});await flush()}
+ if(self.caches){const c={};for(const k of await caches.keys())c[k]=(await (await caches.open(k)).keys()).map(r=>r.url);out.push({path:'cache-urls.json',data:J(c)})}
+ info.arquivos=n;
+ out.push({path:'LEIA-ME.txt',data:`BACKUP DO APLICATIVO DE ESTUDOS\nGerado em ${new Date().toLocaleString('pt-BR')}\n\nComo recuperar se o aplicativo cair:\n1. Abra o aplicativo (o código está no GitHub: meu-app-estudos).\n2. Vá em Configurações > Backup do sistema > Restaurar backup.\n3. Escolha esta pasta (backup_...) ou o arquivo Sistema.zip.\n4. Recarregue o aplicativo.\n\nO que tem aqui:\n- localStorage.json: configurações, dashboard, edital, desempenho, caderno\n- indexeddb/: banco de questões importadas, folhas do caderno, fundos e fontes\n- questoes/questoes.json: suas questões em texto (legível)\n- imagens/ e arquivos/: imagens das questões e anexos como arquivos normais\n- info.json: resumo do backup\n`});
+ out.push({path:'info.json',data:J(info)});await flush();
+ return info}
 const stamp=()=>new Date().toISOString().slice(0,19).replace('T','_').replace(/:/g,'-');
 
 /* pasta Sistema */
@@ -181,26 +192,34 @@ async function getRoot(ask){
  let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});
  return p==='granted'?h:null}
 async function saveFolder(ask=true){
- const h=await getRoot(ask);if(!h)return log('Sem permissão para a pasta. Clique em "Salvar tudo" para liberar.');
+ const h=await getRoot(ask);if(!h)return ask?log('Sem permissão para a pasta. Clique em "Salvar tudo" para liberar.'):0;
  const sis=h.name==='Sistema'?h:await h.getDirectoryHandle('Sistema',{create:true});
- const dir=await sis.getDirectoryHandle('backup_'+stamp(),{create:true});
- prog(5,'Lendo os dados do aplicativo…');const{files,info}=await collect();let i=0;
- for(const f of files){const parts=f.path.split('/');let d=dir;for(const p of parts.slice(0,-1))d=await d.getDirectoryHandle(p,{create:true});const w=await(await d.getFileHandle(parts.at(-1),{create:true})).createWritable();await w.write(f.data);await w.close();prog(5+95*++i/files.length,`Gravando ${i} de ${files.length} arquivos`)}
- await done(info);
- log(`Salvo em Sistema/${dir.name}: ${info.localStorage} chaves, ${info.bancos.length} bancos, ${info.arquivos} arquivos e imagens.`)}
+ const dir=await sis.getDirectoryHandle('backup_'+stamp(),{create:true}),cache=new Map();let cnt=0;
+ const dirOf=async parts=>{let d=dir,k='';for(const x of parts){k+='/'+x;if(!cache.has(k))cache.set(k,await d.getDirectoryHandle(x,{create:true}));d=cache.get(k)}return d};
+ prog(5,'Lendo os dados do aplicativo…');
+ const info=await collect(async f=>{const parts=f.path.split('/'),d=await dirOf(parts.slice(0,-1)),w=await(await d.getFileHandle(parts.at(-1),{create:true})).createWritable();await w.write(f.data);await w.close();cnt++;if(cnt%10===0)prog(Math.min(95,5+cnt/4),`Gravando… ${cnt} arquivos`)});
+ /* mantém só os últimos backups para não encher o disco */
+ const nomes=[];for await(const[nm,hd]of sis.entries())if(hd.kind==='directory'&&/^backup_/.test(nm))nomes.push(nm);
+ nomes.sort();for(const nm of nomes.slice(0,Math.max(0,nomes.length-KEEP)))try{await sis.removeEntry(nm,{recursive:true})}catch(e){}
+ info.arquivos=info.arquivos||0;await done(info);
+ log(`Salvo em Sistema/${dir.name}: ${info.localStorage} chaves, ${info.bancos.length} bancos, ${info.questoes} questões, ${cnt} arquivos. Mantendo os ${KEEP} backups mais recentes.`)}
 const hasFS='showDirectoryPicker' in self;
 if(!hasFS){$('#bPasta').disabled=$('#bSalvar').disabled=true;log('Salvar direto em pasta só funciona no Chrome ou Edge. Use o .zip.')}
 const run=(b,fn)=>async()=>{b.disabled=true;try{await fn()}catch(e){prog(null);if(e.name!=='AbortError')log('Erro: '+e.message)}b.disabled=false};
 $('#bPasta').onclick=run($('#bPasta'),async()=>{const h=await showDirectoryPicker({id:'sistema',mode:'readwrite'});await metaSet('pasta',h);showDest();log('Pasta definida: '+h.name+(h.name==='Sistema'?'':' (a pasta Sistema será criada dentro dela)'))});
 $('#bSalvar').onclick=run($('#bSalvar'),()=>saveFolder(true));
 $('#bZip').onclick=run($('#bZip'),async()=>{
- prog(5,'Lendo os dados do aplicativo…');const{files,info}=await collect();const z=new JSZip(),f=z.folder('Sistema/backup_'+stamp());files.forEach(x=>f.file(x.path,x.data));
- const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'},m=>prog(10+m.percent*.9,'Compactando '+Math.round(m.percent)+'%')));a.download='Sistema.zip';a.click();
- await done(info);log(`Sistema.zip gerado com ${files.length} arquivos.`)});
+ prog(5,'Lendo os dados do aplicativo…');const z=new JSZip(),f=z.folder('Sistema/backup_'+stamp());let cnt=0;
+ const info=await collect(async x=>{f.file(x.path,x.data);cnt++});
+ const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}},m=>prog(10+m.percent*.9,'Compactando '+Math.round(m.percent)+'%')));a.download='Sistema.zip';a.click();
+ await done(info);log(`Sistema.zip gerado com ${cnt} arquivos e ${info.questoes} questões.`)});
 
-/* backup automático */
-let timer;$('#auto').onchange=async e=>{clearInterval(timer);await metaSet('auto',e.target.checked);if(e.target.checked){if(hasFS)await getRoot(true);timer=setInterval(()=>saveFolder(false).catch(er=>log('Erro: '+er.message)),6e5);log('Backup automático ligado.')}};
-metaGet('auto').then(v=>{if(v&&hasFS){$('#auto').checked=true;timer=setInterval(()=>saveFolder(false).catch(()=>{}),6e5)}});
+/* backup automático: roda no app inteiro (quadro escondido), só uma cópia por vez */
+const AUTO_MS=18e5;
+function startAuto(){if(!hasFS)return;const go=()=>saveFolder(false).catch(er=>log('Erro: '+er.message));
+ if(navigator.locks)navigator.locks.request('eear-backup-auto',{ifAvailable:true},lock=>{if(!lock)return;timer=setInterval(go,AUTO_MS);return new Promise(()=>{})});else timer=setInterval(go,AUTO_MS)}
+let timer;$('#auto').onchange=async e=>{clearInterval(timer);await metaSet('auto',e.target.checked);try{localStorage.setItem('config-auto-backup',e.target.checked?'1':'0')}catch(er){}if(e.target.checked){if(hasFS)await getRoot(true);startAuto();log('Backup automático ligado (a cada 30 min, mantém os últimos '+KEEP+').')}else log('Backup automático desligado.')};
+metaGet('auto').then(v=>{if(v&&hasFS){$('#auto').checked=true;try{localStorage.setItem('config-auto-backup','1')}catch(er){}startAuto()}});
 
 /* restaurar (escolha a pasta backup_... ou o Sistema.zip) */
 $('#bRest').onclick=run($('#bRest'),async()=>{
@@ -211,19 +230,23 @@ $('#bRest').onclick=run($('#bRest'),async()=>{
  const info=JSON.parse(await ib.text());
  if(!confirm(`Restaurar o backup de ${new Date(info.data).toLocaleString('pt-BR')}? Os dados atuais com o mesmo nome serão substituídos.`))return;
  const rev=async v=>{if(Array.isArray(v))return Promise.all(v.map(rev));if(v&&typeof v==='object'){
+  if(v.__img){const b=await read(v.__img);if(!b)return null;const ex=v.__img.split('.').pop().toLowerCase();return await blob2url(b.type&&b.type.startsWith('image/')?b:new Blob([b],{type:'image/'+(ex==='svg'?'svg+xml':ex==='jpg'?'jpeg':ex)}))}
   if(v.__blob){const b=await read(v.__blob);return v.name?new File([b],v.name,{type:v.type}):new Blob([b],{type:v.type})}
   if(v.__binary){const buf=await(await read(v.__binary)).arrayBuffer();return v.kind==='ArrayBuffer'?buf:v.kind==='DataView'?new DataView(buf):new self[v.kind](buf)}
   if(v.__date)return new Date(v.__date);if(v.__map)return new Map(await rev(v.__map));if(v.__set)return new Set(await rev(v.__set));
   const o={};for(const k in v)o[k]=await rev(v[k]);return o}return v};
+ prog(5,'Restaurando…');
  const ls=JSON.parse(await(await read('localStorage.json')).text());for(const k in ls)localStorage.setItem(k,ls[k]);
  for(const b of info.bancos){
   let db=await req(indexedDB.open(b.nome));const falta=b.lojas.filter(l=>!db.objectStoreNames.contains(l.nome));
   if(falta.length){const v=db.version+1;db.close();const r=indexedDB.open(b.nome,v);r.onupgradeneeded=()=>falta.forEach(l=>{const st=r.result.createObjectStore(l.nome,{keyPath:l.keyPath,autoIncrement:l.autoIncrement});l.indices.forEach(i=>st.createIndex(i.nome,i.keyPath,{unique:i.unique,multiEntry:i.multiEntry}))});db=await req(r)}
-  for(const l of b.lojas){const f=await read(`indexeddb/${b.pasta}/${l.arquivo}`);if(!f)continue;
-   const recs=await Promise.all(JSON.parse(await f.text()).map(async r=>({key:await rev(r.key),value:await rev(r.value)})));
-   const st=db.transaction(l.nome,'readwrite').objectStore(l.nome);recs.forEach(r=>st.keyPath===null?st.put(r.value,r.key):st.put(r.value));await new Promise(ok=>{st.transaction.oncomplete=ok;st.transaction.onerror=ok})}
+  for(const l of b.lojas){
+   const arqs=l.partes?Array.from({length:l.partes},(_,i)=>`${safe(l.nome)}.${String(i+1).padStart(4,'0')}.json`):[l.arquivo];
+   for(const an of arqs){const f=await read(`indexeddb/${b.pasta}/${an}`);if(!f)continue;
+    const recs=await Promise.all(JSON.parse(await f.text()).map(async r=>({key:await rev(r.key),value:await rev(r.value)})));
+    const st=db.transaction(l.nome,'readwrite').objectStore(l.nome);recs.forEach(r=>st.keyPath===null?st.put(r.value,r.key):st.put(r.value));await new Promise(ok=>{st.transaction.oncomplete=ok;st.transaction.onerror=ok})}}
   db.close()}
- log('Backup restaurado. Recarregue o aplicativo para ver os dados.')});
+ prog(null);log('Backup restaurado. Recarregue o aplicativo para ver os dados.')});
 /* dentro do app: informa a altura para o quadro acompanhar o conteúdo */
 if(parent!==window){const sendH=()=>{try{parent.postMessage({type:'config-height',height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)}catch(e){}};
  new ResizeObserver(sendH).observe(document.body);addEventListener('load',sendH);sendH()}
