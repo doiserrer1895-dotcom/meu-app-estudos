@@ -227,7 +227,7 @@ S.plan=S.plan||{n:5,items:[]};
 const esc=t=>t.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const doCard=(w,m)=>S.plan.items.filter(x=>x.w===w&&x.m===m);
 const maxSem=()=>{let n=0;try{const r=JSON.parse(localStorage.getItem('aulas:resumo'));if(r&&r.cursos)r.cursos.forEach(c=>c.aulas.forEach(a=>{if(+a.sem>n)n=+a.sem}))}catch(e){}return n};
-const nSemanas=()=>Math.max(S.plan.n,maxSem());
+const nSemanas=()=>Math.max(1,maxSem(),...S.plan.items.map(x=>x.w||0));
 function dados(){
  QTD.length=0;for(const k in AULAS)delete AULAS[k];
  for(let w=1,N=nSemanas();w<=N;w++)QTD.push(MAT.map((_,m)=>{const l=doCard(w,m);if(l.length)AULAS[w+"-"+m]=l.map(x=>esc(x.t));return l.reduce((a,x)=>a+x.q,0)}));
