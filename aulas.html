@@ -117,7 +117,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 .f label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
 input[type=text]{font:400 15px 'Chivo',sans-serif;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--tx);width:100%}
 .ls{max-height:300px;overflow:auto;display:grid;gap:6px;margin:8px 0 16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.ls div{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:4px;border-radius:8px}
+.ls .sm{width:auto;min-width:84px;padding:5px 8px;font-size:12px;border-radius:8px}
+.ls div{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:4px;border-radius:8px}
 .ls div:hover{background:var(--line)}
 .ls .nb{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .ls .mv{display:flex;gap:2px}.ls .mv button{width:28px;height:28px;border-radius:6px;color:var(--mut)}.ls .mv button:hover{background:var(--line);color:var(--tx)}
@@ -187,6 +188,7 @@ dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
   <label>Matéria<input type="text" id="fMat" list="lMat" placeholder="Álgebra"></label>
   <label>Tópico<input type="text" id="fTop" placeholder="Equações"></label>
   <label>Conteúdo específico<input type="text" id="fCon" placeholder="Equação do 2º grau"></label>
+  <label>Semana da trilha<select id="fSem"></select></label>
  </div>
  <datalist id="lDis"></datalist><datalist id="lMat"></datalist>
  <p class="d">Nome de cada aula (pode mudar):</p>
@@ -231,8 +233,10 @@ const pk=(c,a)=>c.id+'|'+a.arq;
 const P=(c,a)=>prog[pk(c,a)]||{};
 
 /* biblioteca */
+/* resumo para a aba Trilha: quais aulas caem em cada semana e se já foram assistidas */
+function publicar(){try{const r={cursos:cursos.map(c=>({id:c.id,dis:c.dis,mat:c.mat,top:c.top,con:c.con,aulas:c.aulas.map(a=>({nome:a.nome,sem:a.sem??c.sem??'',ok:P(c,a).ok?1:0}))}))};const v=JSON.stringify(r);if(localStorage.getItem('aulas:resumo')!==v)localStorage.setItem('aulas:resumo',v)}catch(e){}}
 function render(){
- const lib=$('#lib');lib.innerHTML='';
+ publicar();const lib=$('#lib');lib.innerHTML='';
  if(!cursos.length){lib.innerHTML='<section><p class="d">Nenhuma pasta ainda. Clique em “Adicionar pasta”.</p></section>'}
  const porDis={};cursos.forEach(c=>(porDis[c.dis]??=[]).push(c));
  Object.keys(porDis).sort((a,b)=>a.localeCompare(b,'pt')).forEach(dis=>{
@@ -352,6 +356,10 @@ async function reconectar(){const sobrou=[];
  for(const p of pendentes){try{if(await p.h.requestPermission({mode:'read'})==='granted'){await montar(p.raiz,await lerPasta(p.h,'',[]),p.h,null,true);continue}}catch(e){}sobrou.push(p)}
  pendentes=sobrou;aviso();if(!sobrou.length)toast('Pasta conectada ✓')}
 $('#recoBt').onclick=reconectar;
+/* no primeiro toque na página, já pede o acesso às pastas salvas (um aviso do navegador, uma vez) */
+const auto1=()=>{removeEventListener('pointerdown',auto1,true);removeEventListener('keydown',auto1,true);if(pendentes.length)reconectar()};
+addEventListener('pointerdown',auto1,true);addEventListener('keydown',auto1,true);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* arrastar e soltar */
 let dz=0;
 addEventListener('dragenter',e=>{if(e.dataTransfer.types.includes('Files')){dz++;$('#drop').classList.add('on')}});
@@ -367,8 +375,12 @@ function novaPasta(nome,arqs,h,map){
  if(map)mem[c.id]=map;abrirDlg(c,true);
 }
 let edit=null;
+/* semanas da trilha: lê quantas semanas a Trilha tem e deixa escolher em qual cada aula aparece */
+function nSem(c){let n=5;try{n=Math.max(1,+JSON.parse(localStorage.getItem('trilha:v3')).plan.n||5)}catch(e){}c.aulas.forEach(a=>{if(+a.sem>n)n=+a.sem});if(+c.sem>n)n=+c.sem;return n}
+function optSem(n,v){return'<option value="">Sem semana</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}"${String(v)===String(i+1)?' selected':''}>Semana ${String(i+1).padStart(2,'0')}</option>`).join('')}
 function abrirDlg(c,isNovo){
- edit={c,isNovo,nomes:c.aulas.map(a=>a.nome)};
+ edit={c,isNovo,nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
+ $('#fSem').innerHTML=optSem(edit.n,c.sem??'');$('#fSem').onchange=()=>{edit.sem=edit.sem.map(()=>$('#fSem').value);lista()};
  $('#dTit').textContent=isNovo?'Nova pasta de aulas':'Editar conteúdo';$('#dPasta').textContent='Pasta: '+c.pasta+' · '+c.aulas.length+' vídeos';
  $('#fDis').value=c.dis;$('#fMat').value=c.mat;$('#fTop').value=c.top;$('#fCon').value=c.con;$('#dDel').hidden=!!isNovo;
  const opt=k=>[...new Set(cursos.map(x=>x[k]).filter(Boolean))].map(x=>{const o=document.createElement('option');o.value=x;return o});
@@ -379,15 +391,15 @@ function abrirDlg(c,isNovo){
 }
 function lista(){
  $('#dLs').replaceChildren(...edit.ord.map((i,pos)=>{const a=edit.c.aulas[i],r=document.createElement('div');
-  r.innerHTML=`<span class="nb">${pos+1}</span><input type="text"><span class="mv"><button title="Subir">↑</button><button title="Descer">↓</button></span>`;
-  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;
+  r.innerHTML=`<span class="nb">${pos+1}</span><input type="text"><select class="sm" title="Semana da trilha">${optSem(edit.n,edit.sem[i])}</select><span class="mv"><button title="Subir">↑</button><button title="Descer">↓</button></span>`;
+  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;r.querySelector('select').onchange=e=>edit.sem[i]=e.target.value;
   const [up,dn]=r.querySelectorAll('.mv button'),o=edit.ord,sw=j=>{if(j<0||j>=o.length)return;[o[pos],o[j]]=[o[j],o[pos]];lista()};
   up.onclick=()=>sw(pos-1);dn.onclick=()=>sw(pos+1);return r}))}
 $('#dCan').onclick=()=>$('#dlg').close();
 $('#dOk').onclick=async()=>{
  const dis=$('#fDis').value.trim();if(!dis){$('#fDis').focus();toast('Preencha a disciplina.');return}
  const c=edit.c;Object.assign(c,{dis,mat:$('#fMat').value.trim(),top:$('#fTop').value.trim(),con:$('#fCon').value.trim()});
- c.aulas.forEach((a,i)=>a.nome=edit.nomes[i].trim()||limpa(a.arq));c.aulas=edit.ord.map(i=>c.aulas[i]);
+ c.aulas.forEach((a,i)=>{a.nome=edit.nomes[i].trim()||limpa(a.arq);a.sem=edit.sem[i]===''?'':+edit.sem[i]});c.sem=$('#fSem').value===''?'':+$('#fSem').value;c.aulas=edit.ord.map(i=>c.aulas[i]);
  if(edit.isNovo)cursos.push(c);await put('cursos',c);$('#dlg').close();render();
  if(edit.isNovo)tocar(c,c.aulas.find(a=>!P(c,a).ok)||c.aulas[0]);
 };
