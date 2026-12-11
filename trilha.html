@@ -236,7 +236,7 @@ function planner(sel){
  const w=Math.min(sel||+$("#pw").value||1,S.plan.n);
  $("#pw").innerHTML=QTD.map((_,i)=>`<option value="${i+1}">Semana ${pad(i+1)}</option>`).join("");$("#pw").value=w;
  $("#menos").disabled=S.plan.n===1;
- $("#days").innerHTML=DIAS.map((n,d)=>`<div class="day"><b>${n} <span class="sm">${br(day((w-1)*7+d))}</span></b>${S.plan.items.filter(x=>x.w===w&&x.d===d).map(x=>`<div class="it">${esc(x.t)}<small>${MAT[x.m]} · ${x.q} ${x.q>1?"itens":"item"}</small><button data-del="${x.id}">Excluir</button></div>`).join("")||'<span class="none">Livre</span>'}</div>`).join("");
+ $("#days").innerHTML=DIAS.map((n,d)=>`<div class="day"><b>${n} <span class="sm">${br(day((w-1)*7+d))}</span></b>${S.plan.items.filter(x=>x.w===w&&x.d===d).map(x=>`<div class="it">${esc(x.t)}<small>${MAT[x.m]} · ${x.q} ${x.q>1?"itens":"item"}</small><button data-del="${x.id}">Excluir</button></div>`).join("")||''}</div>`).join("");
 }
 function mudou(w){dados();save();paint();planner(w)}
 $("#pd").innerHTML=DIAS.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
