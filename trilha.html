@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trilha</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("app-theme-evolucao")||localStorage.getItem("config-tema")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}
+addEventListener("storage",function(e){if(e.key==="app-theme-evolucao"&&(e.newValue==="light"||e.newValue==="dark"))document.documentElement.dataset.theme=e.newValue});
+addEventListener("message",function(e){var d=e.data;if(e.origin===location.origin&&d&&d.type==="app-theme-change"&&(d.theme==="light"||d.theme==="dark"))document.documentElement.dataset.theme=d.theme});</script>
+<style>
+:root{--bg:#f5f5f5;--card:#fff;--ink:#0a0a0a;--mut:#6b6b6b;--line:#e2e2e2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050505;--card:#101010;--ink:#fafafa;--mut:#8c8c8c;--line:#232323;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#050505;--card:#101010;--ink:#fafafa;--mut:#8c8c8c;--line:#232323;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:none;margin:0;padding:22px clamp(16px,2.2vw,32px) 70px}
+.eb{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{margin:6px 0 0;font-size:44px;line-height:1;letter-spacing:-.03em}.sub{color:var(--mut);font-size:13px;margin-top:8px}
+.empty{margin-top:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:64px 20px;border:1px dashed var(--line);border-radius:22px;background:var(--card)}
+.empty svg{width:72px;height:72px;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.empty b{font-size:18px;letter-spacing:-.02em}.empty p{margin:0;color:var(--mut);max-width:420px}
+@media(max-width:600px){h1{font-size:34px}.empty{padding:44px 16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="eb">Estudos</div>
+<h1>Trilha</h1>
+<div class="sub">Seu caminho de estudo, passo a passo, até o tesouro.</div>
+<section class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5"/><path d="M15 6.5V20"/><path d="m11.2 9.4 1.6 1.6m0-1.6-1.6 1.6" stroke-width="1.8"/></svg><b>A trilha ainda está em branco</b><p>Aqui vai ficar o mapa do seu caminho de estudos. Em breve.</p></section>
+</main>
+</body>
+</html>
