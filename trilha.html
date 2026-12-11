@@ -170,7 +170,9 @@ const KEY="trilha:v3",now=new Date(),hoje=now.getFullYear()+"-"+pad(now.getMonth
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 S=Object.assign({start:hoje,done:{},open:1,mode:"qa"},S);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const cards=w=>MAT.map((m,i)=>({m,i,q:QTD[w-1][i],id:w+"-"+i})).filter(c=>c.q);
+const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const vcards=w=>{const g={};videoaulas(w).forEach(a=>{const k=norm(a.dis)||"sem disciplina";(g[k]=g[k]||{m:a.dis||"Sem disciplina",q:0,dn:0,id:"v"+w+"-"+k,v:1,l:[]});g[k].q++;if(a.ok)g[k].dn++;g[k].l.push(a)});return Object.values(g)};
+const cards=w=>MAT.map((m,i)=>({m,i,q:QTD[w-1][i],id:w+"-"+i})).filter(c=>c.q).concat(vcards(w));
 /* semanas sempre de segunda a domingo */
 const day=n=>{const d=new Date(S.start+"T12:00");d.setDate(d.getDate()-(d.getDay()+6)%7+n);return d},br=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
 /* videoaulas programadas na aba Aulas (campo "Semana da trilha") */
@@ -178,22 +180,23 @@ function videoaulas(w){let r=null;try{r=JSON.parse(localStorage.getItem("aulas:r
  if(r&&r.cursos)r.cursos.forEach(c=>c.aulas.forEach(a=>{if(+a.sem===w)l.push({nome:a.nome,dis:c.dis,con:c.con,ok:!!a.ok})}));return l}
 const chk=(k,t,a,on,c="")=>`<label class="chk ${c}"><input type="checkbox" ${a}="${k}"${on?" checked":""}><span>${t}</span></label>`;
 let aberta=0,aba="w",tela=null,ultimo=null;
-function info(w){const cs=cards(w),t=cs.reduce((a,c)=>a+c.q,0),d=cs.reduce((a,c)=>a+(S.done[c.id]?c.q:0),0),x=day((w-1)*7),y=day((w-1)*7+6);
+function info(w){const cs=cards(w),t=cs.reduce((a,c)=>a+c.q,0),d=cs.reduce((a,c)=>a+(c.v?c.dn:S.done[c.id]?c.q:0),0),x=day((w-1)*7),y=day((w-1)*7+6);
  x.setHours(0,0,0,0);y.setHours(23,59,59,999);const n=new Date(),st=t&&d===t?"ok":t&&n>y?"late":n>=x?"now":"fut";
  return{w,cs,t,d,st,datas:br(x)+" a "+br(y),label:{ok:"Concluída",late:"Em atraso",now:"Semana atual",fut:"Planejada"}[st]}}
 function week(W){const i=W[aberta-1],r=REVISAO[aberta]||[];
  return`<div class="nav"><button class="gh" data-open="0">Todas as semanas</button><button class="gh" data-open="${aberta-1}"${aberta===1?" disabled":""}>Semana anterior</button><button class="gh" data-open="${aberta<W.length?aberta+1:0}"${aberta===W.length?" disabled":""}>Próxima semana</button></div>
  <article class="card wk ${i.st}"><div class="row"><div><h2 class="d">Semana ${pad(aberta)}</h2><span class="sm">${i.datas} · ${i.d} de ${i.t} itens</span></div><span class="tag">${i.label}</span></div>
- <div class="cols"><section><h3>Estudos</h3>${i.t?chk(aberta,i.st==="ok"?"Semana concluída":"Concluir a semana inteira","data-all",i.st==="ok","act all"):'<p class="none">Nenhum conteúdo adicionado nesta semana.</p>'}
- ${i.cs.map((c,k)=>`<div class="blk${S.done[c.id]?" done":""}" style="--k:${k}"><div class="row"><div><h4>${c.m}</h4><small>${c.q} itens</small></div>${chk(c.id,S.done[c.id]?"Concluído":"Concluir","data-card",S.done[c.id],"act")}</div>${AULAS[c.id]?AULAS[c.id].map((t,j)=>chk(c.id+"-"+j,t,"data-t",S.done[c.id+"-"+j])).join(""):'<span class="none">Aulas ainda não adicionadas</span>'}</div>`).join("")}</section>
+ <div class="cols"><section><h3>Estudos</h3>${i.cs.some(c=>!c.v)?chk(aberta,i.st==="ok"?"Semana concluída":"Concluir a semana inteira","data-all",i.st==="ok","act all"):i.t?"":'<p class="none">Nenhum conteúdo adicionado nesta semana.</p>'}
+ ${i.cs.map((c,k)=>c.v?`<div class="blk${c.dn===c.q?" done":""}" style="--k:${k}"><div class="row"><div><h4>${esc(c.m)}</h4><small>${c.q} videoaula${c.q>1?"s":""} · ${c.dn} assistida${c.dn===1?"":"s"}</small></div><span class="tag">${c.dn===c.q?"Concluído":"Pendente"}</span></div></div>`:`<div class="blk${S.done[c.id]?" done":""}" style="--k:${k}"><div class="row"><div><h4>${c.m}</h4><small>${c.q} itens</small></div>${chk(c.id,S.done[c.id]?"Concluído":"Concluir","data-card",S.done[c.id],"act")}</div>${AULAS[c.id]?AULAS[c.id].map((t,j)=>chk(c.id+"-"+j,t,"data-t",S.done[c.id+"-"+j])).join(""):'<span class="none">Aulas ainda não adicionadas</span>'}</div>`).join("")}</section>
  <section><h3>Videoaulas</h3>${(()=>{const v=videoaulas(aberta);return v.length?`<p class="sm">${v.filter(x=>x.ok).length} de ${v.length} assistidas</p>`+v.map(x=>`<div class="blk${x.ok?" done":""}"><div class="row"><div><h4>${esc(x.nome)}</h4><small>${esc(x.dis||"")}${x.con?" · "+esc(x.con):""}</small></div><span class="tag">${x.ok?"Assistida":"Pendente"}</span></div></div>`).join("")+'<button class="gh" data-aulas="1">Abrir aulas</button>':'<p class="none">Nenhuma videoaula programada para esta semana. Na aba Aulas, edite o conteúdo e escolha a semana.</p>'})()}</section>
  <section><h3>Revisão</h3>${r.length?r.map((t,j)=>chk("r"+aberta+"-"+j,t,"data-t",S.done["r"+aberta+"-"+j])).join(""):'<p class="none">Sem revisão programada para esta semana.</p>'}</section></div></article>`}
+const GR=W=>{const b=["Física","Inglês","Matemática","Português"],x=[];W.forEach(i=>i.cs.forEach(c=>{if(!b.some(g=>norm(c.m).startsWith(norm(g)))&&!x.some(y=>norm(y)===norm(c.m)))x.push(c.m)}));return b.concat(x)};
 function paint(){
  const W=QTD.map((_,x)=>info(x+1)),sum=f=>W.reduce((a,i)=>a+f(i),0),tot=sum(i=>i.t),feito=sum(i=>i.d),atraso=sum(i=>i.st==="late"?i.t-i.d:0),cur=W.find(i=>{const a=day((i.w-1)*7),b=day(i.w*7);a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Date.now()>=a&&Date.now()<b});
  $("#pr").style.strokeDashoffset=326.7*(1-(tot?feito/tot:0));$("#pct").textContent=Math.round(tot?feito/tot*100:0)+"%";
  $("#stats").innerHTML=[["Concluídos",feito,"de "+tot+" itens"],["Faltam",tot-feito,"itens"],["Em atraso",atraso,"itens",atraso?"late":""],["Semana atual",cur?pad(cur.w):"—","de "+pad(W.length)]].map(([n,v,u,c])=>`<div class="st ${c||""}">${n}<span class="d">${v}</span>${u}</div>`).join("");
  $("#tl").innerHTML=W.map(i=>`<button class="${i.st}" data-open="${i.w}"><i style="--p:${(i.t?i.d/i.t*100:0)}%"></i>Sem. ${pad(i.w)}</button>`).join("");
- $("#vw").innerHTML=aberta?week(W):`<label class="date">Início da trilha<input type="date" id="start" value="${S.start}"></label><div class="grid">${W.map((i,k)=>`<button class="card wc ${i.st}" data-open="${i.w}" style="--k:${k}"><span class="row"><span class="d">Semana ${pad(i.w)}</span><span class="tag">${i.label}</span></span><span class="sm">${i.datas}</span><span class="mini">${["Física","Inglês","Matemática","Português"].map(g=>`<span class="row">${g}<b>${i.cs.filter(c=>c.m.startsWith(g)).reduce((a,c)=>a+c.q,0)}</b></span>`).join("")}</span><span class="bar"><i style="width:${(i.t?i.d/i.t*100:0)}%"></i></span><span class="row sm"><span>${i.d} de ${i.t} itens${videoaulas(i.w).length?" · "+videoaulas(i.w).length+" videoaulas":""}</span><span>Abrir aulas</span></span></button>`).join("")}</div>`;
+ $("#vw").innerHTML=aberta?week(W):`<label class="date">Início da trilha<input type="date" id="start" value="${S.start}"></label><div class="grid">${W.map((i,k)=>`<button class="card wc ${i.st}" data-open="${i.w}" style="--k:${k}"><span class="row"><span class="d">Semana ${pad(i.w)}</span><span class="tag">${i.label}</span></span><span class="sm">${i.datas}</span><span class="mini">${GR(W).map(g=>`<span class="row">${g}<b>${i.cs.filter(c=>norm(c.m).startsWith(norm(g))).reduce((a,c)=>a+c.q,0)}</b></span>`).join("")}</span><span class="bar"><i style="width:${(i.t?i.d/i.t*100:0)}%"></i></span><span class="row sm"><span>${i.d} de ${i.t} itens${videoaulas(i.w).length?" · "+videoaulas(i.w).length+" videoaulas":""}</span><span>Abrir aulas</span></span></button>`).join("")}</div>`;
  map(W);
  $("#vw").classList.toggle("enter",tela!==aberta);tela=aberta;
  if(ultimo){const el=$(ultimo);if(el){el.parentElement.classList.add("pop");el.focus({preventScroll:true})}ultimo=null}
@@ -203,6 +206,8 @@ function map(W){
  $("#tb").style.minWidth=Math.max(760,180+W.length*115)+"px";
  const row=(name,sub,vals,ids)=>{let acc=0;return`<tr><th>${name}<small>${sub}</small></th>`+vals.map((v,x)=>{acc+=v;const st=W[x].st,done=ids?S.done[(x+1)+"-"+ids]:st==="ok";const cl=!v?"z":done?"ok":st==="late"||st==="now"?st:"";return`<td class="${cl}" data-open="${x+1}">${q?`<span class="d">${v}</span>`:`<span class="d">${acc}</span>`}${q&&a?`<small>acum. ${acc}</small>`:""}</td>`}).join("")+"</tr>"};
  let body="",g="";MAT.forEach((m,i)=>{const n=m.replace(/ I+$/,"");if(n!==g){g=n;body+=`<tr class="gap"><th colspan="${W.length+1}">${n}</th></tr>`}const vals=QTD.map(w=>w[i]);body+=row(m,vals.reduce((a,v)=>a+v,0)+" itens no total",vals,String(i))});
+ const vn=[];W.forEach(i=>i.cs.forEach(c=>{if(c.v&&!vn.some(y=>norm(y)===norm(c.m)))vn.push(c.m)}));
+ if(vn.length){body+=`<tr class="gap"><th colspan="${W.length+1}">Videoaulas</th></tr>`;vn.forEach(nm=>{const vals=W.map(i=>(i.cs.find(c=>c.v&&norm(c.m)===norm(nm))||{q:0}).q);let acc=0;body+=`<tr><th>${esc(nm)}<small>${vals.reduce((a,v)=>a+v,0)} videoaulas no total</small></th>`+vals.map((v,x)=>{acc+=v;const c=W[x].cs.find(c=>c.v&&norm(c.m)===norm(nm)),st=W[x].st,cl=!v?"z":c.dn===c.q?"ok":st==="late"||st==="now"?st:"";return`<td class="${cl}" data-open="${x+1}">${q?`<span class="d">${v}</span>`:`<span class="d">${acc}</span>`}${q&&a?`<small>acum. ${acc}</small>`:""}</td>`}).join("")+"</tr>"})}
  $("#tb").innerHTML=`<thead><tr><th>Matéria</th>${W.map(i=>`<th class="${i.st}"><button data-open="${i.w}" title="Abrir semana ${pad(i.w)}"><b>Semana ${pad(i.w)}</b>${i.datas}</button></th>`).join("")}</tr></thead><tbody>${body}</tbody><tfoot>${row("TOTAL","itens por semana",W.map(i=>i.t))}</tfoot>`;
  $$("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.mode));
 }
@@ -215,7 +220,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset,v=t.checked;
  const k=["all","card","t"].find(k=>d[k]);if(k)ultimo=`[data-${k}="${d[k]}"]`;
  const set=(id)=>{S.done[id]=v;(AULAS[id]||[]).forEach((_,j)=>S.done[id+"-"+j]=v)};
  if(t.id==="start"){if(t.value){S.start=t.value}}
- else if(d.all)cards(+d.all).forEach(c=>set(c.id));
+ else if(d.all)cards(+d.all).filter(c=>!c.v).forEach(c=>set(c.id));
  else if(d.card)set(d.card);
  else if(d.t){S.done[d.t]=v;const id=d.t.split("-").slice(0,2).join("-");if(AULAS[id])S.done[id]=AULAS[id].every((_,j)=>S.done[id+"-"+j])}
  save();paint()});

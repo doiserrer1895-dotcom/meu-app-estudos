@@ -117,7 +117,13 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 .f label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
 input[type=text]{font:400 15px 'Chivo',sans-serif;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--tx);width:100%}
 .ls{max-height:300px;overflow:auto;display:grid;gap:6px;margin:8px 0 16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.ls .sm{width:auto;min-width:84px;padding:5px 8px;font-size:12px;border-radius:8px}
+.ls .sm{width:auto;min-width:96px;padding:6px 26px 6px 12px;font-size:12px;border-radius:99px;border:1px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b8b88' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--tx);font-family:inherit;-webkit-appearance:none;appearance:none;cursor:pointer}
+.ls .sm:hover,.ls .sm:focus{border-color:var(--tx);outline:0}
+.swl{display:grid;gap:8px;font-size:13px;color:var(--mut);margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:500 13px 'Chivo',sans-serif;min-width:42px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer;transition:background .15s,transform .1s}
+.chips button:hover{background:var(--line)}.chips button:active{transform:scale(.96)}
+.chips button[aria-checked="true"]{background:var(--btn);color:var(--btx);border-color:var(--btn)}
 .ls div{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:4px;border-radius:8px}
 .ls div:hover{background:var(--line)}
 .ls .nb{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -188,7 +194,7 @@ dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
   <label>Matéria<input type="text" id="fMat" list="lMat" placeholder="Álgebra"></label>
   <label>Tópico<input type="text" id="fTop" placeholder="Equações"></label>
   <label>Conteúdo específico<input type="text" id="fCon" placeholder="Equação do 2º grau"></label>
-  <label>Semana da trilha<select id="fSem"></select></label>
+  <div class="swl">Semana da trilha<div class="chips" id="fSemW" role="radiogroup" aria-label="Semana da trilha"></div><input type="hidden" id="fSem"></div>
  </div>
  <datalist id="lDis"></datalist><datalist id="lMat"></datalist>
  <p class="d">Nome de cada aula (pode mudar):</p>
@@ -378,9 +384,12 @@ let edit=null;
 /* semanas da trilha: lê quantas semanas a Trilha tem e deixa escolher em qual cada aula aparece */
 function nSem(c){let n=5;try{n=Math.max(1,+JSON.parse(localStorage.getItem('trilha:v3')).plan.n||5)}catch(e){}c.aulas.forEach(a=>{if(+a.sem>n)n=+a.sem});if(+c.sem>n)n=+c.sem;return n}
 function optSem(n,v){return'<option value="">Sem semana</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}"${String(v)===String(i+1)?' selected':''}>Semana ${String(i+1).padStart(2,'0')}</option>`).join('')}
+function chipsSem(n,v){const h=$('#fSem'),w=$('#fSemW');h.value=v===undefined||v===null?'':String(v);
+ const draw=()=>{w.innerHTML=['<button type="button" role="radio" data-v="">Nenhuma</button>'].concat(Array.from({length:n},(_,i)=>`<button type="button" role="radio" data-v="${i+1}">${String(i+1).padStart(2,'0')}</button>`)).join('');
+  w.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===h.value;b.setAttribute('aria-checked',on);b.onclick=()=>{h.value=b.dataset.v;edit.sem=edit.sem.map(()=>h.value);draw();lista()}})};draw()}
 function abrirDlg(c,isNovo){
  edit={c,isNovo,nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
- $('#fSem').innerHTML=optSem(edit.n,c.sem??'');$('#fSem').onchange=()=>{edit.sem=edit.sem.map(()=>$('#fSem').value);lista()};
+ chipsSem(edit.n,c.sem??'');
  $('#dTit').textContent=isNovo?'Nova pasta de aulas':'Editar conteúdo';$('#dPasta').textContent='Pasta: '+c.pasta+' · '+c.aulas.length+' vídeos';
  $('#fDis').value=c.dis;$('#fMat').value=c.mat;$('#fTop').value=c.top;$('#fCon').value=c.con;$('#dDel').hidden=!!isNovo;
  const opt=k=>[...new Set(cursos.map(x=>x[k]).filter(Boolean))].map(x=>{const o=document.createElement('option');o.value=x;return o});
