@@ -167,6 +167,19 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .gi svg{width:48px;height:48px;stroke-width:1.5}
 .gk b{font:600 13px/1.2 Inter,system-ui,sans-serif}
 .gk small{color:var(--mu);font-size:11px;line-height:1.3}
+.nbr{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.nbk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 8px 6px;border-radius:14px;background:#171718;border:1px solid transparent;color:inherit;cursor:pointer;min-width:78px}
+.nbk canvas{width:66px;height:38px}.nbk span{font:600 11px Inter,system-ui,sans-serif}
+.nbk.on,.stb.on,.fvb.on{border-color:var(--ac,#5aa2ff);background:#1d2430}
+.stl,.fvr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stb,.fvb{padding:8px 14px;border-radius:99px;background:#171718;border:1px solid transparent;color:inherit;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.fvb i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--sw,#fff);margin-right:7px;vertical-align:-1px;border:1px solid #fff4}
+.tgl{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.tgl input{position:absolute;opacity:0;pointer-events:none}
+.tgl i{width:42px;height:24px;border-radius:99px;background:#3a3a3d;position:relative;flex:none;transition:background .15s}
+.tgl i:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.tgl input:checked+i{background:#3b82f6}.tgl input:checked+i:after{transform:translateX(18px)}
+.cus{display:inline-block;width:26px;height:26px;border-radius:50%;border:1px dashed #555}
 .gk em{font-style:normal;font-size:10px;color:#9ab;border:1px solid #333;border-radius:99px;padding:1px 8px;align-self:center;margin-top:2px}
 .gv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#fff}
 .fa{font-size:44px;line-height:1.1;color:#fff;display:block}
@@ -669,6 +682,16 @@ function drawBg(c,m,pp,x0,y0,x1,y1,z){
   if(m==='blank')return;const ln=a=>pp?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;c.lineWidth=1/z;
   const L=(st,col,v,hz)=>{if(st*z<6)return;c.strokeStyle=col;c.beginPath();if(hz)for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st){c.moveTo(x0,y);c.lineTo(x1,y)}if(v)for(let x=Math.ceil(x0/st)*st;x<=x1;x+=st){c.moveTo(x,y0);c.lineTo(x,y1)}c.stroke()};
   if(m==='lined'){L(32,ln(.16),0,1);return}
+  if(m==='lined2'){L(22,ln(.16),0,1);return}
+  if(m==='lined3'){L(44,ln(.16),0,1);return}
+  if(m==='grid2'){L(12,ln(.12),1,1);return}
+  if(m==='grid3'){L(40,ln(.12),1,1);return}
+  if(m==='dot1'||m==='dot2'||m==='dot3'){const st=m==='dot1'?16:m==='dot2'?24:36;if(st*z<5)return;const r=Math.min(3,1.2/z);c.fillStyle=ln(.45);c.beginPath();for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st)for(let x=Math.ceil(x0/st)*st;x<=x1;x+=st)c.rect(x-r,y-r,2*r,2*r);c.fill();return}
+  if(m==='check'||m==='margin'||m==='legal'||m==='table'){L(32,ln(.16),0,1);const vl=x=>{if(x<x0||x>x1)return;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y1);c.stroke()};
+    if(m==='table')L(160,ln(.2),1,0);
+    else{c.strokeStyle=pp?'rgba(220,38,38,.55)':'rgba(248,113,113,.5)';c.lineWidth=1.6/z;vl(0);if(m==='legal')vl(-6);
+      if(m==='check'&&32*z>=10){c.strokeStyle=ln(.3);c.lineWidth=1.2/z;c.beginPath();for(let y=Math.ceil(y0/32)*32;y<=y1;y+=32)if(-34>=x0-20)c.rect(-30,y-24,18,18);c.stroke()}}
+    return}
   L(20,ln(.12),1,1);
   if(m==='cart'){c.strokeStyle=ln(.8);c.lineWidth=1.8/z;c.beginPath();c.moveTo(x0,0);c.lineTo(x1,0);c.moveTo(0,y0);c.lineTo(0,y1);c.stroke();
     if(z>.25){c.fillStyle=ln(.75);c.font='11px Inter,system-ui';const k=z>=.8?1:z>=.5?2:z>=.3?5:10;c.textAlign='center';c.textBaseline='alphabetic';for(let n=Math.ceil(x0/40);n<=x1/40;n++)if(n&&n%k===0)c.fillText(n,n*40,14);c.textAlign='right';for(let n=Math.ceil(y0/40);n<=y1/40;n++)if(n&&n%k===0)c.fillText(-n,-6,n*40+4);c.fillText('0',-6,14)}}
@@ -684,6 +707,7 @@ function drawS(c,s,pp,M){
   if(s.t==='shape'){c.lineWidth=s.w;shp(c,s.k,s.x1,s.y1,s.x2,s.y2,s.lab);return}
   if(s.t==='ply'){const q=s.pts;c.lineWidth=s.w;c.beginPath();q.forEach((a,i)=>i?c.lineTo(a[0],a[1]):c.moveTo(a[0],a[1]));c.closePath();c.save();c.fillStyle=hx(col,.12);c.fill();c.restore();c.stroke();return}
   const p=s.pts;
+  if(cplx(s)){drawPS(c,s,p,col);c.globalAlpha=1;return}
   if(s.m==='hl'||s.m==='paint'){c.globalAlpha=s.m==='hl'?.35:1;if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],s.w/2,0,7);c.fill()}else{c.lineWidth=s.w;smoothPath(c,p);c.stroke()}c.globalAlpha=1;return}
   if(s.m==='pencil'&&isConst(p))c.globalAlpha=.9;
   strokePen(c,s,p);c.globalAlpha=1;
@@ -695,6 +719,70 @@ function thumb(cn){const p=pages.find(x=>x.id===cn.dataset.th),c=cn.getContext('
 /* ---------- editor ---------- */
 let P=null,tool='pen',color='#ffffff',size=3,paper=false,penOnly=false,lab=false,undo=[],redo=[],cur=null,drawing=false,erasing=false,er=false,saveT=null,cv,ctx,CW=0,CH=0,dpr=1,space=false,pan=null,gest=null,sel=null,selDrag=null,gst=null,gcur=null,popFor=null;const ptrs=new Map();
 const TS={pen:3,pencil:.7,hl:17,paint:14,eraser:14},TR={pen:[.5,4,.5],hl:[4,60,1],paint:[4,60,1],eraser:[4,20,1]},PL={pencil:[.5,.6,.7,1,2]},PENK=['pen','pencil','hl','paint','eraser'];let lastPen='pen';
+/* ---------- canetas estilo Samsung Notes: ponta, opacidade, estilo do traço, endireitar ---------- */
+const PSD={pen:{nb:'fount',o:1,st:'',str:0},pencil:{nb:'',o:.9,st:'',str:0},hl:{nb:'round',o:.35,st:'',str:0},paint:{nb:'',o:1,st:'',str:0}};
+let PS=JSON.parse(JSON.stringify(PSD)),FAV=[],CUS=[],favSel=-1;
+try{const r=JSON.parse(localStorage.getItem('cad-ps')||'null');if(r)for(const k in PSD)if(r[k])PS[k]=Object.assign({},PSD[k],r[k])}catch(e){}
+try{FAV=JSON.parse(localStorage.getItem('cad-fav')||'[]')||[]}catch(e){}
+try{CUS=JSON.parse(localStorage.getItem('cad-cus')||'[]')||[]}catch(e){}
+const savePS=()=>{try{localStorage.setItem('cad-ps',JSON.stringify(PS))}catch(e){}},saveFAV=()=>{try{localStorage.setItem('cad-fav',JSON.stringify(FAV))}catch(e){}},saveCUS=()=>{try{localStorage.setItem('cad-cus',JSON.stringify(CUS))}catch(e){}};
+const NIBS={pen:[['ball','Esferográfica'],['fount','Tinteiro'],['calli','Caligráfica'],['lapis','Lápis'],['brush','Pincel']],hl:[['flat','Chanfrada'],['round','Redonda']]};
+const STYS=[['','Sólido'],['soft','Suave'],['dash','Tracejado'],['dot','Pontilhado']];
+const SAM=['#ff3030','#fdb91e','#ffe600','#25e0d3','#2e8bff','#1747ff','#a63cf5','#222222','#ef7f6f','#d94a35','#0b3b4a','#2f8a8a','#5a86b0','#3b3b99','#a65a2a','#c9ab8d','#f7e05a','#ef5a73','#5fd37f','#7787ff','#d9d9d9','#666666','#ffb81c','#30c75a','#6aa7f0','#8fb0e0','#a8cf8f','#b89b0f','#e86b5a','#7a2fb5','#c85aa8','#c47a5a'];
+const cplx=s=>!!(s&&s.t==='pen'&&(s.nb||s.o!=null||s.st));
+function penProps(s){const ps=PS[s.m];if(!ps)return;const d=PSD[s.m];if(ps.nb&&ps.nb!==d.nb)s.nb=ps.nb;if(Math.abs(ps.o-d.o)>.001)s.o=+ps.o.toFixed(2);if(ps.st)s.st=ps.st;if(ps.str)s.sr=1}
+function drawPS(c,s,p,col){
+  const d=PSD[s.m]||PSD.pen,al=s.o!=null?s.o:d.o,nb=s.nb||d.nb,st=s.st||'',w=s.w,k=(c.getTransform().a||1);
+  const pr=q=>q[2]==null?1:q[2],avg=p.reduce((a,q)=>a+pr(q),0)/p.length;
+  c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.fillStyle=col;c.globalAlpha=al;
+  if(nb==='flat'||nb==='calli'){
+    const a=-35*Math.PI/180,len=nb==='flat'?w:w*3.2,nx=Math.cos(a)*len/2,ny=Math.sin(a)*len/2;
+    const q=p.length>1?p:[p[0],[p[0][0]+.3,p[0][1]+.3,p[0][2]]];c.beginPath();
+    for(let i=0;i<q.length-1;i++){const A=q[i],B=q[i+1],v=[[A[0]-nx,A[1]-ny],[A[0]+nx,A[1]+ny],[B[0]+nx,B[1]+ny],[B[0]-nx,B[1]-ny]];
+      const cr=(v[1][0]-v[0][0])*(v[2][1]-v[1][1])-(v[1][1]-v[0][1])*(v[2][0]-v[1][0]);if(cr<0)v.reverse();
+      c.moveTo(v[0][0],v[0][1]);for(let j=1;j<4;j++)c.lineTo(v[j][0],v[j][1]);c.closePath()}
+    if(st==='soft'){c.shadowColor=col;c.shadowBlur=w*.6*k}
+    c.fill();c.restore();return}
+  const hlp=s.m==='hl'||s.m==='paint',pw=hlp?1:nb==='ball'?Math.max(.4,pr(p[0])):Math.max(.3,avg);
+  c.lineWidth=w*pw;
+  if(nb==='brush'){c.lineWidth=w*1.6*Math.max(.4,avg);c.globalAlpha=al*.55;c.shadowColor=col;c.shadowBlur=w*.9*k}
+  if(st==='soft'){c.shadowColor=col;c.shadowBlur=w*.8*k}
+  if(st==='dash')c.setLineDash([w*2.6,w*2.2]);else if(st==='dot')c.setLineDash([.01,w*2.2]);
+  const path=()=>{if(p.length===1){c.beginPath();c.arc(p[0][0],p[0][1],c.lineWidth/2,0,7);c.fill()}else{smoothPath(c,p);c.stroke()}};
+  path();
+  if(nb==='lapis'&&p.length>1&&!st){c.globalAlpha=al*.5;c.setLineDash([w*.5,w*.8]);c.lineWidth=w*.55*pw;path()}
+  if(nb==='brush'&&p.length>1){c.setLineDash([]);c.globalAlpha=al*.22;c.lineWidth=w*2.6*Math.max(.4,avg);c.shadowBlur=w*1.4*k;path()}
+  c.restore()}
+const curK=()=>PENK.includes(tool)?tool:lastPen;
+const addCus=h=>{CUS=[h].concat(CUS.filter(x=>x!==h)).slice(0,5);saveCUS()};
+function prevStroke(c,k,w,h,cp){const pts=[];for(let i=0;i<=40;i++)pts.push([+(14+i*(w-28)/40).toFixed(1),+(h/2+Math.sin(i/40*Math.PI*2)*(h*.18)).toFixed(1),1]);
+  const s={t:'pen',m:k,c:color,w:Math.min(TS[k],cp),pts};penProps(s);delete s.sr;drawS(c,s,false,null)}
+function prevNib(cn,id){const w=66,h=38,c=cvInit(cn,w,h),k=curK(),pts=[];for(let i=0;i<=24;i++)pts.push([8+i*(w-16)/24,h/2+Math.sin(i/24*Math.PI*2)*8,1]);
+  const d=PSD[k],s={t:'pen',m:k,c:color,w:Math.min(TS[k],k==='hl'?18:7),pts};if(id!==d.nb)s.nb=id;if(PS[k].o!==d.o)s.o=PS[k].o;drawS(c,s,false,null)}
+function samCtl(k){
+  if(k==='eraser')return '';const ps=PS[k],nibs=NIBS[k]||[],pc=Math.round(ps.o*100);
+  const fl=FAV.map((f,i)=>`<button class="fvb${favSel===i?' on':''}" data-fav="${i}" style="--sw:${f.c}"><i></i>${(PENS.find(x=>x[0]===f.k)||[0,f.k])[1]} · ${fmtTS(f.w,f.k)}</button>`).join('');
+  return (nibs.length?`<div class="gt2"><h3>Ponta</h3></div><div class="nbr">${nibs.map(([id,n])=>`<button class="nbk${ps.nb===id?' on':''}" data-nb="${id}" title="${n}"><canvas data-nbp="${id}"></canvas><span>${n}</span></button>`).join('')}</div>`:'')
+  +`<div class="gt2"><h3>Opacidade</h3></div><div class="szr"><input type="range" id="tso" min="5" max="100" step="1" value="${pc}"><b id="tsov">${pc}</b></div>`
+  +`<div class="gt2"><h3>Estilo do traço</h3></div><div class="stl">${STYS.map(([id,n])=>`<button class="stb${(ps.st||'')===id?' on':''}" data-st="${id}">${n}</button>`).join('')}</div>`
+  +`<label class="tgl"><span>Endireitar as linhas</span><input type="checkbox" id="tstr"${ps.str?' checked':''}><i></i></label><p class="gp2">Ligado: segure a caneta parada no fim do traço e a linha fica reta.</p>`
+  +`<div class="gt2"><h3>Cores</h3></div><div class="swg">${SAM.concat(['#ffffff']).map(c=>`<button class="swb${c===color?' on':''}" data-c="${c}" style="--sw:${c}" title="${c==='#ffffff'?'Branco':c}"></button>`).join('')}${[0,1,2,3,4].map(i=>CUS[i]?`<button class="swb${CUS[i]===color?' on':''}" data-c="${CUS[i]}" style="--sw:${CUS[i]}" title="Minha cor"></button>`:`<span class="cus"></span>`).join('')}${window.EyeDropper?'<button class="swb" id="eyed" title="Conta-gotas" style="--sw:transparent">⌖</button>':''}<label class="swc" title="Roda de cores"><input type="color" id="cusp" value="${/^#[0-9a-f]{6}$/i.test(color)?color:'#ff8800'}"></label></div>`
+  +`<div class="gt2"><h3>Canetas favoritas</h3></div><div class="fvr">${fl}<button class="fvb" id="favadd">＋ Salvar esta</button>${favSel>=0&&FAV[favSel]?'<button class="fvb" id="favdel">Excluir selecionada</button>':''}</div>${FAV.length?'':'<p class="gp2">Salve a caneta atual (ponta, tamanho, opacidade e cor) para usar com um toque.</p>'}`}
+function samPrev(gm){gm.querySelectorAll('canvas[data-pen]').forEach(cn=>prevPen(cn,cn.dataset.pen));gm.querySelectorAll('canvas[data-nbp]').forEach(cn=>prevNib(cn,cn.dataset.nbp));const pv=gm.querySelector('#tszp');if(pv)prevTool(pv,curK())}
+function samAfter(gm,st){
+  gm.querySelectorAll('canvas[data-nbp]').forEach(cn=>prevNib(cn,cn.dataset.nbp));
+  const so=gm.querySelector('#tso');if(so)so.oninput=e=>{const k=curK();PS[k].o=+e.target.value/100;savePS();gm.querySelector('#tsov').textContent=e.target.value;samPrev(gm)};
+  const sr=gm.querySelector('#tstr');if(sr)sr.onchange=e=>{PS[curK()].str=e.target.checked?1:0;savePS()};
+  const cp=gm.querySelector('#cusp');if(cp)cp.onchange=e=>{addCus(e.target.value);setColor(e.target.value);st.paint()}}
+function samClick(e,st){
+  const k=curK();let b;
+  if(b=e.target.closest('[data-nb]')){PS[k].nb=b.dataset.nb;savePS();st.paint();return true}
+  if(b=e.target.closest('[data-st]')){PS[k].st=b.dataset.st;savePS();st.paint();return true}
+  if(e.target.closest('#favadd')){FAV.push({k,w:TS[k],ps:Object.assign({},PS[k]),c:color});favSel=FAV.length-1;saveFAV();st.paint();return true}
+  if(e.target.closest('#favdel')){FAV.splice(favSel,1);favSel=-1;saveFAV();st.paint();return true}
+  if(b=e.target.closest('[data-fav]')){const f=FAV[+b.dataset.fav];if(f){favSel=+b.dataset.fav;setTool(f.k);TS[f.k]=f.w;saveTS();PS[f.k]=Object.assign({},PSD[f.k],f.ps);savePS();setColor(f.c);st.paint()}return true}
+  if(e.target.closest('#eyed')){new EyeDropper().open().then(r=>{addCus(r.sRGBHex);setColor(r.sRGBHex);st.paint()}).catch(()=>{});return true}
+  return false}
 try{Object.assign(TS,JSON.parse(localStorage.getItem('cad-ts')||'{}'))}catch(e){}
 TS.pen=Math.min(4,Math.max(.5,+TS.pen||3));TS.hl=Math.min(60,Math.max(4,+TS.hl||17));TS.paint=Math.min(60,Math.max(4,+TS.paint||14));TS.eraser=Math.min(20,Math.max(4,+TS.eraser||14));TS.pencil=PL.pencil.reduce((a,b)=>Math.abs(b-TS.pencil)<Math.abs(a-TS.pencil)?b:a);
 const saveTS=()=>{try{localStorage.setItem('cad-ts',JSON.stringify(TS))}catch(e){}};
@@ -868,24 +956,21 @@ function cvInit(cn,w,h){const r=Math.max(2,Math.ceil(devicePixelRatio||1));cn.wi
 function prevPen(cn,k){
   const w=132,h=80,c=cvInit(cn,w,h);c.lineCap='round';c.lineJoin='round';
   const wave=()=>{c.beginPath();for(let i=0;i<=40;i++){const x=14+i*(w-28)/40,y=h/2+Math.sin(i/40*Math.PI*2)*14;i?c.lineTo(x,y):c.moveTo(x,y)}};
-  if(k==='pen'){c.strokeStyle=color;c.lineWidth=Math.min(TS.pen,14);wave();c.stroke()}
-  else if(k==='pencil'){c.strokeStyle=color;c.globalAlpha=.9;c.lineWidth=Math.min(TS.pencil,8);wave();c.stroke()}
-  else if(k==='paint'){c.strokeStyle=color;c.lineWidth=Math.min(TS.paint,30);wave();c.stroke()}
-  else if(k==='hl'){c.strokeStyle=color;c.globalAlpha=.35;c.lineWidth=Math.min(TS.hl,34);wave();c.stroke()}
+  if(k!=='eraser')prevStroke(c,k,w,h,k==='pen'?14:k==='pencil'?8:k==='paint'?30:34);
   else{const er=Math.max(6,Math.min(TS.eraser*.9,34));c.save();c.beginPath();c.rect(0,0,w,h);c.arc(w/2,h/2,er,0,7,true);c.clip('evenodd');c.strokeStyle='#8a8a8a';c.lineWidth=2.6;wave();c.stroke();c.restore();c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(w/2,h/2,er,0,7);c.stroke()}}
 function prevTool(cn,k){
   const w=360,h=64,c=cvInit(cn,w,h);c.fillStyle='#0b0b0b';c.fillRect(0,0,w,h);c.lineCap='round';c.lineJoin='round';
   const wave=()=>{c.beginPath();for(let i=0;i<=60;i++){const x=20+i*(w-40)/60,y=h/2+Math.sin(i/60*Math.PI*2)*14;i?c.lineTo(x,y):c.moveTo(x,y)}};
   if(k==='eraser'){c.strokeStyle='#666';c.lineWidth=2;wave();c.stroke();c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(w/2,h/2,Math.min(TS.eraser,30),0,7);c.stroke();return}
-  c.strokeStyle=color;if(k==='hl')c.globalAlpha=.35;else if(k==='pencil')c.globalAlpha=.9;c.lineWidth=Math.min(TS[k],k==='hl'?60:30);wave();c.stroke()}
+  prevStroke(c,k,w,h,k==='hl'?60:30)}
 function popCase(){
   openPanel({key:'estojo',title:'Estojo',compact:1,
     body:()=>{const k=PENK.includes(tool)?tool:lastPen,L=PL[k],r=L?[0,L.length-1,1]:TR[k],v0=L?L.indexOf(TS[k]):TS[k],nm=PENS.find(x=>x[0]===k)[1];
-      return `<div class="gg2">${PENS.map(([q,n,d])=>`<button class="gk${tool===q?' on':''}" data-k3="${q}"><div class="gv wd"><canvas data-pen="${q}"></canvas></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>${k==='paint'?`<div class="gt2"><h3>Cores do lápis de tinta</h3></div><div class="swg">${NEON.concat(DARK).map(c=>`<button class="swb${c===color?' on':''}" data-c="${c}" style="--sw:${c}" title="${c}"></button>`).join('')}</div>`:''}<div class="gt2"><h3>Tamanho · ${nm}</h3></div><div class="szr"><input type="range" id="tsz" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${v0}"><b id="tszv">${fmtTS(TS[k],k)}</b></div><canvas id="tszp" class="szp"></canvas>`},
-    after:gm=>{gm.querySelectorAll('canvas[data-pen]').forEach(cn=>prevPen(cn,cn.dataset.pen));
+      return `<div class="gg2">${PENS.map(([q,n,d])=>`<button class="gk${tool===q?' on':''}" data-k3="${q}"><div class="gv wd"><canvas data-pen="${q}"></canvas></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>${k==='paint'?`<div class="gt2"><h3>Cores do lápis de tinta</h3></div><div class="swg">${NEON.concat(DARK).map(c=>`<button class="swb${c===color?' on':''}" data-c="${c}" style="--sw:${c}" title="${c}"></button>`).join('')}</div>`:''}<div class="gt2"><h3>Tamanho · ${nm}</h3></div><div class="szr"><input type="range" id="tsz" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${v0}"><b id="tszv">${fmtTS(TS[k],k)}</b></div><canvas id="tszp" class="szp"></canvas>${samCtl(k)}`},
+    after:(gm,st)=>{samAfter(gm,st);gm.querySelectorAll('canvas[data-pen]').forEach(cn=>prevPen(cn,cn.dataset.pen));
       const sl=gm.querySelector('#tsz');if(!sl)return;const k=PENK.includes(tool)?tool:lastPen,pv=gm.querySelector('#tszp');prevTool(pv,k);
       sl.oninput=e=>{TS[k]=PL[k]?PL[k][+e.target.value]:+e.target.value;saveTS();gm.querySelector('#tszv').textContent=fmtTS(TS[k],k);prevTool(pv,k);const cn=gm.querySelector('canvas[data-pen="'+k+'"]');if(cn)prevPen(cn,k)}},
-    click:(e,st)=>{const cb=e.target.closest('[data-c]');if(cb){setColor(cb.dataset.c);st.paint();return}const b=e.target.closest('[data-k3]');if(b){setTool(b.dataset.k3);st.paint()}}})
+    click:(e,st)=>{if(samClick(e,st))return;const cb=e.target.closest('[data-c]');if(cb){setColor(cb.dataset.c);st.paint();return}const b=e.target.closest('[data-k3]');if(b){setTool(b.dataset.k3);st.paint()}}})
 }
 
 /* ---------- Ferramentas (mover / texto) ---------- */
@@ -897,7 +982,7 @@ function popTools(){
 }
 
 /* ---------- Folha: modelos, cor e espessura ---------- */
-const PAPERS=[['blank','Sem pauta','Folha limpa'],['lined','Com pauta','Linhas para escrever'],['grid','Quadriculado','Malha para figuras'],['cart','Plano cartesiano','Eixos x e y numerados']];
+const PAPERS=[['blank','Sem pauta','Folha limpa'],['lined2','Pauta estreita','Linhas juntas'],['lined','Com pauta','Linhas para escrever'],['lined3','Pauta larga','Linhas espaçadas'],['grid2','Quadriculado pequeno','Malha fina'],['grid','Quadriculado','Malha para figuras'],['grid3','Quadriculado grande','Malha larga'],['dot1','Pontilhado fino','Pontos próximos'],['dot2','Pontilhado','Pontos médios'],['dot3','Pontilhado grande','Pontos afastados'],['check','Lista','Linhas com caixinhas'],['margin','Pauta com margem','Linha de margem'],['legal','Pauta ofício','Margem dupla'],['table','Tabela','Linhas e colunas'],['cart','Plano cartesiano','Eixos x e y numerados']];
 const NEON=['#ff3131','#ff6700','#ffff33','#39ff14','#00ffa3','#00f0ff','#1f51ff','#bc13fe','#ff00ff','#ff1493'];
 const DARK=['#0b6b1e','#14532d','#1e3a8a','#6b21a8','#9d174d','#7f1d1d','#92400e','#134e4a'];
 const COLS2=['#ffffff','#9ca3af','#ef4444','#f97316','#facc15','#22c55e','#06b6d4','#3b82f6','#a855f7','#ec4899'];
@@ -1491,7 +1576,7 @@ function down(e){
     selBar();render();return}
   if(tool==='turn'){turnStart(x,y);return}
   if(KINDS.has(tool)){[x,y]=gridOn()?sn(x,y):[x,y];cur={t:'shape',k:tool,x1:x,y1:y,x2:x,y2:y,c:color,w:size,lab}}
-  else cur={t:'pen',m:tool,c:color,w:TS[tool]||size,pts:[[x,y,pf(e)]]};
+  else{cur={t:'pen',m:tool,c:color,w:TS[tool]||size,pts:[[x,y,pf(e)]]};if(PS[tool])penProps(cur);if(cur.sr)cur.tm=performance.now()}
   drawing=true;render();
 }
 function move(e){
@@ -1515,10 +1600,10 @@ function move(e){
       if(fine){const d=Math.hypot(x-L[0],y-L[1])*P.cam.z;if(d<.35)continue;
         const a=.35+.5*(d/(d+6));x=L[0]+(x-L[0])*a;y=L[1]+(y-L[1])*a}
       const pr=fine&&ev.pointerType==='pen'?L[2]+(raw-L[2])*.4:raw;
-      cur.pts.push([+x.toFixed(2),+y.toFixed(2),+pr.toFixed(3)]);
-      if(cur.m==='pen'&&cur.pts.length>1){const c=P.cam,n=cur.pts.length;ctx.setTransform(dpr*c.z,0,0,dpr*c.z,dpr*c.x,dpr*c.y);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=paper&&cur.c==='#ffffff'?'#000':cur.c;ctx.globalAlpha=1;pcurve(ctx,cur,cur.pts,n-2);
+      cur.pts.push([+x.toFixed(2),+y.toFixed(2),+pr.toFixed(3)]);if(cur.sr)cur.tm=performance.now();
+      if(cur.m==='pen'&&!cplx(cur)&&cur.pts.length>1){const c=P.cam,n=cur.pts.length;ctx.setTransform(dpr*c.z,0,0,dpr*c.z,dpr*c.x,dpr*c.y);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=paper&&cur.c==='#ffffff'?'#000':cur.c;ctx.globalAlpha=1;pcurve(ctx,cur,cur.pts,n-2);
         const m=mid2(cur.pts[n-2],cur.pts[n-1]),q=cur.pts[n-1];ctx.lineWidth=cur.w*q[2];ctx.beginPath();ctx.moveTo(m[0],m[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}}}
-  if(cur&&(cur.t==='shape'||cur.m==='hl'||cur.m==='paint'||cur.m==='pencil'))rafRender();
+  if(cur&&(cur.t==='shape'||cur.m==='hl'||cur.m==='paint'||cur.m==='pencil'||cplx(cur)))rafRender();
 }
 function up(e){
   ptrs.delete(e.pointerId);if(touches().length<2)gest=null;
@@ -1527,6 +1612,7 @@ function up(e){
   if(selDrag){selDrag=null;return}
   if(erasing){erasing=false;return}
   if(!drawing)return;drawing=false;let s=cur;cur=null;
+  if(s.sr){const held=performance.now()-(s.tm||0)>350;delete s.sr;delete s.tm;if(held&&s.pts&&s.pts.length>2){const a=s.pts[0],b=s.pts[s.pts.length-1],pa=s.pts.reduce((t,q)=>t+q[2],0)/s.pts.length;if(Math.hypot(b[0]-a[0],b[1]-a[1])*P.cam.z>12)s.pts=[[a[0],a[1],+pa.toFixed(3)],[b[0],b[1],+pa.toFixed(3)]]}}
   if(s.t==='pen'&&(s.m==='pen'||s.m==='pencil')&&lastRaw&&s.pts.length>1){const L=s.pts[s.pts.length-1];if(Math.hypot(lastRaw[0]-L[0],lastRaw[1]-L[1])*P.cam.z>.2)s.pts.push([+lastRaw[0].toFixed(2),+lastRaw[1].toFixed(2),L[2]])}
   lastRaw=null;
   if(AUTO.shp&&s.t==='pen'&&(s.m==='pen'||s.m==='pencil')){const r=snapShape(s);if(r)s=r}
