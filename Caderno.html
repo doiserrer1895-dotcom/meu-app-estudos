@@ -934,7 +934,7 @@ function edit(p,isNew){
   <div class="tb" id="tb"><button class="ib" id="esb" data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="tlb" data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
   <button class="ib" id="fgb" data-pop title="Geometria">${IC.geo}</button><span class="sep"></span>
   <button class="ib" id="fb" data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button><span class="sep"></span>
-  <button class="ib" id="cfg" data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><button class="ib" id="fsm" title="Diminuir as letras (do texto selecionado ou da escrita automática)" style="font-weight:700;font-size:15px">A−</button><button class="ib" id="fsp" title="Aumentar as letras (do texto selecionado ou da escrita automática)" style="font-weight:700;font-size:19px">A+</button><span style="flex:1"></span><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
+  <button class="ib" id="cfg" data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><span style="flex:1"></span><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
   <div class="stage" id="stage"><canvas id="cv"></canvas><div id="ring"></div><div id="hint" hidden></div><button id="fin" class="on big" hidden>✓ Concluir polígono</button><button id="addpg" class="on big" hidden>+ Nova folha</button><button id="rs">${IC.down} Barras</button><div id="selbar" hidden><button id="sdash" title="Alternar linha tracejada / contínua">Tracejado</button><button id="sd">${IC.trash} Excluir seleção</button></div>
   <div id="zc"><button id="zo" title="Diminuir zoom">−</button><button id="zm" title="Voltar a 100%">100%</button><button id="zi" title="Aumentar zoom">+</button><span class="zs"></span><button id="zf" title="Enquadrar tudo que está na folha">${IC.fit} Ajustar</button></div></div>`;
   cv=$('#cv');ctx=cv.getContext('2d');chip();fmt();setTool(tool);setColor(color);autoBadge();hwReset();$('#pp').classList.toggle('on',paper);
@@ -952,7 +952,7 @@ function edit(p,isNew){
   $('#sd').onclick=delSel;$('#fin').onclick=()=>{if(gst&&gst.k==='poly'&&gst.ids.length>=3){addAll([{t:'g',k:'poly',ids:gst.ids.slice(),c:gcol(),w:2.2}]);gst.ids=[];gcur=null;updHint();render()}};$('#sdash').onclick=()=>{const o=sel!=null&&P.strokes[sel];if(o&&o.t==='g'){pushUndo();P.strokes[sel]={...o,dsh:!o.dsh};render();changed()}};
   $('#addpg').onclick=addPage;$('#zo').onclick=()=>setZ(P.cam.z/1.25);$('#zi').onclick=()=>setZ(P.cam.z*1.25);$('#zm').onclick=()=>setZ(1);$('#zf').onclick=fitView;
   $('#tb').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)setTool(b.dataset.t)};
-  $('#fimp').onclick=()=>popImportFonts();$('#esb').onclick=()=>popCase();$('#tlb').onclick=()=>popTools();$('#fgb').onclick=()=>popGeo();$('#fb').onclick=()=>popPaper();$('#cfg').onclick=e=>popCfg(e.currentTarget);$('#qb').onclick=()=>popBank();$('#fnb').onclick=()=>popFonts();$('#fsm').onclick=()=>bumpSize(-1);$('#fsp').onclick=()=>bumpSize(1);
+  $('#fimp').onclick=()=>popImportFonts();$('#esb').onclick=()=>popCase();$('#tlb').onclick=()=>popTools();$('#fgb').onclick=()=>popGeo();$('#fb').onclick=()=>popPaper();$('#cfg').onclick=e=>popCfg(e.currentTarget);$('#qb').onclick=()=>popBank();$('#fnb').onclick=()=>popFonts();
   cv.ondblclick=()=>{if(gst&&gst.k==='poly'&&gst.ids.length>=3){addAll([{t:'g',k:'poly',ids:gst.ids.slice(),c:gcol(),w:2.2}]);gst.ids=[];gcur=null;updHint();render()}};cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=()=>$('#ring').style.display='none';
   cv.onpointerenter=e=>{if(e.pointerType==='pen')$('#pen').hidden=false};
   $('#stage').addEventListener('wheel',wheel,{passive:false});
@@ -1949,7 +1949,32 @@ function hit(s,x,y,r,ins,M){
   const p=s.pts;if(p.length===1)return Math.hypot(p[0][0]-x,p[0][1]-y)<r;
   for(let i=1;i<p.length;i++)if(dseg(x,y,p[i-1][0],p[i-1][1],p[i][0],p[i][1])<r)return true;return false;
 }
-function erase(x,y){const r=TS.eraser/P.cam.z,M=resolve(P.strokes),keep=P.strokes.filter(s=>!hit(s,x,y,r,0,M));if(keep.length!==P.strokes.length){if(!er){undo.push(P.strokes.slice());redo=[];er=true}P.strokes=prune(keep);sel=null;render();changed()}}
+function eraseParts(s,x,y,r){
+  /* devolve null (nada atingido), [] (apagou tudo) ou os pedacos que sobram */
+  if(s.t==='pen'&&s.pts&&s.pts.length){
+    const bb=penB(s);if(x<bb[0]-r||x>bb[2]+r||y<bb[1]-r||y>bb[3]+r)return null;
+    const p=s.pts,gone=p.map(q=>Math.hypot(q[0]-x,q[1]-y)<r);let any=gone.some(Boolean);
+    const cutAfter=new Array(p.length).fill(false);
+    for(let i=1;i<p.length;i++)if(!gone[i]&&!gone[i-1]&&dseg(x,y,p[i-1][0],p[i-1][1],p[i][0],p[i][1])<r){cutAfter[i-1]=true;any=true}
+    if(!any)return null;
+    const out=[];let cur=[];
+    const flush=()=>{if(cur.length>=2||(cur.length===1&&p.length===1))out.push({...s,pts:cur});cur=[]};
+    for(let i=0;i<p.length;i++){if(gone[i]){flush();continue}cur.push(p[i]);if(cutAfter[i])flush()}
+    flush();return out}
+  if(s.t==='text'&&typeof s.s==='string'){
+    const b=bnds(s);if(!(x>b[0]-r&&x<b[2]+r&&y>b[1]-r&&y<b[3]+r))return null;
+    const words=[...s.s.matchAll(/\S+/g)];if(words.length<=1)return hit(s,x,y,r,0,null)?[]:null;
+    const at=n=>s.x+textW({...s,s:s.s.slice(0,n)}),hitw=words.map(w=>{const x0=at(w.index),x1=at(w.index+w[0].length);return x>x0-r&&x<x1+r});
+    if(!hitw.some(Boolean))return null;
+    const out=[];let i=0;
+    while(i<words.length){if(hitw[i]){i++;continue}let j=i;while(j+1<words.length&&!hitw[j+1])j++;
+      const st=words[i].index,en=words[j].index+words[j][0].length;out.push({...s,s:s.s.slice(st,en),x:at(st)});i=j+1}
+    return out}
+  return null}
+function erase(x,y){const r=TS.eraser/P.cam.z,M=resolve(P.strokes);let changedAny=false;const next=[];
+  for(const s of P.strokes){const parts=(s.t==='pen'||s.t==='text')?eraseParts(s,x,y,r):(hit(s,x,y,r,0,M)?[]:null);
+    if(parts===null){next.push(s);continue}changedAny=true;parts.forEach(q=>next.push(q))}
+  if(changedAny){if(!er){undo.push(P.strokes.slice());redo=[];er=true}P.strokes=prune(next);sel=null;render();changed()}}
 function pushUndo(){undo.push(P.strokes.slice());if(undo.length>200)undo.shift();redo=[]}
 function doUndo(){if(!undo.length)return;redo.push(P.strokes);P.strokes=undo.pop();sel=null;selBar();render();changed()}
 function doRedo(){if(!redo.length)return;undo.push(P.strokes);P.strokes=redo.pop();sel=null;selBar();render();changed()}
