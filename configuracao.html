@@ -86,6 +86,8 @@ html[data-embedded] main{max-width:none;padding:22px clamp(16px,2.2vw,32px) 40px
  <h2>Conta e sincronização</h2><p class="d">Onde seus dados estão e se o navegador pode apagá-los.</p>
  <dl><dt>Site</dt><dd id="origem"></dd><dt>Conexão</dt><dd id="net"></dd><dt>Espaço usado</dt><dd id="uso">…</dd><dt>Proteção</dt><dd id="pers">…</dd><dt>Último backup</dt><dd id="ult">nunca</dd></dl>
  <button id="bPers">Proteger dados contra limpeza</button>
+ <dl style="margin-top:14px"><dt>Conta</dt><dd id="contaEmail">…</dd></dl>
+ <button id="bSair">Sair da conta</button>
 </section>
 <section class="wide bk">
  <div class="bk-head"><h2>Backup do sistema</h2><span class="pill" id="bkState">Nenhum backup ainda</span></div>
@@ -138,6 +140,14 @@ async function showStats(){const s=await metaGet('stats');if(s){$('#sLs').textCo
 const prog=(p,t)=>{$('#prog').hidden=p===null;if(p!==null){$('#barFill').style.width=p+'%';$('#progTx').textContent=t}};
 async function done(info){await metaSet('ultimo',Date.now());await metaSet('stats',{ls:info.localStorage,db:info.bancos.length,fi:info.arquivos});status();showStats();prog(100,'Concluído');setTimeout(()=>prog(null),2500)}
 showDest();showStats();
+const SBK='sb-nwwwydwevgftbpjuasgz-auth-token',SBU='https://nwwwydwevgftbpjuasgz.supabase.co',SBP='sb_publishable_7-zqJxrp67zBzWZcwUmlQw_wLpb-Gqc';
+const sessao=()=>{try{return JSON.parse(localStorage.getItem(SBK)||'null')}catch(e){return null}};
+function contaPaint(){const s=sessao();$('#contaEmail').textContent=(s&&s.user&&s.user.email)||'não conectado'}
+contaPaint();addEventListener('storage',e=>{if(e.key===SBK)contaPaint()});
+$('#bSair').onclick=async()=>{if(!confirm('Sair desta conta?'))return;const s=sessao();
+ try{if(s&&s.access_token)await fetch(SBU+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBP,Authorization:'Bearer '+s.access_token}})}catch(e){}
+ try{localStorage.removeItem(SBK)}catch(e){}
+ try{(parent!==window?parent:window).location.replace('login.html')}catch(e){location.href='login.html'}};
 $('#bPers').onclick=async()=>{const ok=await navigator.storage?.persist?.();log(ok?'Proteção ativada.':'O navegador recusou a proteção. Instalar o app ou adicioná-lo aos favoritos costuma liberar.');status()};
 
 /* coleta de tudo (em blocos, para não estourar a memória com bancos grandes) */
