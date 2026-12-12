@@ -1228,7 +1228,7 @@ async function wpInsert(txt){
 
 /* ---------- Ferramentas (mover / texto) ---------- */
 function popTools(){
-  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva'],['pen','Caneta','Voltar a escrever e desenhar à mão'],['eraser','Borracha','Apaga só onde você passa']];
+  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva']];
   openPanel({key:'tools',title:'Ferramentas',compact:1,
     body:()=>`<div class="gg2">${L.map(([k,n,d])=>`<button class="gk${tool===k?' on':''}" data-k4="${k}"><div class="gv wd"><div class="gi">${IC[k]}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,
     click:e=>{const b=e.target.closest('[data-k4]');if(b){closePanel();setTool(b.dataset.k4)}}})
