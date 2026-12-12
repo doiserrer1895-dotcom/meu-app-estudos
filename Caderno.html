@@ -452,6 +452,7 @@ body .wpad .wph{background:transparent}
 .gp.dock .dk-tip.on{transform:translateY(14px)}.gp.dock .dk-tip:hover:not(.on){transform:translateY(34px)}
 .gp.dock .dk-tip svg.sq{top:-30px;left:3px;width:40px;height:24px}
 @media(min-width:641px){body.dkon .wpad{left:356px!important;right:12px!important}body.dkon #zc{right:14px!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -946,9 +947,9 @@ function edit(p,isNew){
   ed.innerHTML=`<div class="top"><button id="bk">${IC.back} Voltar</button><span class="chip" id="chip"></span><input class="tp" id="tp" placeholder="Tópico da folha (ex.: Fonética)" value="${esc(p.topico)}">
   <label class="dtb" id="bd">${IC.cal}<span id="dl"></span><input type="date" data-k="data" value="${esc(p.data)}"></label><label class="dtb" id="bh">${IC.clock}<span id="hl2"></span><input type="time" data-k="hora" value="${esc(p.hora)}"></label><span class="sepv"></span>
   <button class="ib" id="tcfg" data-pop title="Opções: ver papel, só caneta e tela cheia">${IC.gear}</button><button class="ib" id="fimp" style="position:relative" title="Importar fonte do aparelho (.ttf, .otf, .woff, .woff2)">${IC.font}<span style="position:absolute;right:3px;bottom:2px;font:800 12px/1 Inter,system-ui,sans-serif">+</span></button><button id="pp" title="Ver como fica salva: papel branco e caneta preta">${IC.eye} Ver papel</button><button id="po" title="Ignora o toque dos dedos">Só caneta</button><button class="ib" id="fs" title="Tela cheia">${IC.fs}</button><span class="pill" id="pen" hidden>Caneta ✓</span><span class="st" id="st">Salvo ✓</span></div>
-  <div class="tb" id="tb"><button class="ib" id="esb" data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="tlb" data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
+  <div class="tb" id="tb"><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="tlb" data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
   <button class="ib" id="fgb" data-pop title="Geometria">${IC.geo}</button><span class="sep"></span>
-  <button class="ib" id="fb" data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button><span class="sep"></span>
+  <button class="ib" id="fb" hidden data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button><span class="sep"></span>
   <button class="ib" id="cfg" data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><span style="flex:1"></span><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
   <div class="stage" id="stage"><canvas id="cv"></canvas><div id="ring"></div><div id="hint" hidden></div><button id="fin" class="on big" hidden>✓ Concluir polígono</button><button id="addpg" class="on big" hidden>+ Nova folha</button><button id="rs">${IC.down} Barras</button><div id="selbar" hidden><button id="sdash" title="Alternar linha tracejada / contínua">Tracejado</button><button id="sd">${IC.trash} Excluir seleção</button></div>
   <div id="zc"><button id="zo" title="Diminuir zoom">−</button><button id="zm" title="Voltar a 100%">100%</button><button id="zi" title="Aumentar zoom">+</button><span class="zs"></span><button id="zf" title="Enquadrar tudo que está na folha">${IC.fit} Ajustar</button></div></div>`;
@@ -1227,7 +1228,7 @@ async function wpInsert(txt){
 
 /* ---------- Ferramentas (mover / texto) ---------- */
 function popTools(){
-  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva']];
+  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva'],['pen','Caneta','Voltar a escrever e desenhar à mão'],['eraser','Borracha','Apaga só onde você passa']];
   openPanel({key:'tools',title:'Ferramentas',compact:1,
     body:()=>`<div class="gg2">${L.map(([k,n,d])=>`<button class="gk${tool===k?' on':''}" data-k4="${k}"><div class="gv wd"><div class="gi">${IC[k]}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,
     click:e=>{const b=e.target.closest('[data-k4]');if(b){closePanel();setTool(b.dataset.k4)}}})
@@ -1399,7 +1400,8 @@ function popFonts(){
     body:st=>{
       const q=nz(st.q.trim());
       if(st.tab==='aut'&&!q){
-        return `<button class="gl${AUTO.txt?' on':''}" data-au="txt"><b>Aa</b><span>Palavra escrita vira fonte</span><i></i></button>
+        return `<button class="gl${WP.on?' on':''}" data-wpt><b>✎</b><span>Escreva aqui: sua letra vira texto alinhado</span><i></i></button>
+<button class="gl${AUTO.txt?' on':''}" data-au="txt" style="margin-top:12px"><b>Aa</b><span>Palavra escrita vira fonte</span><i></i></button>
 <button class="gl${AUTO.caps?' on':''}" data-au="caps" style="margin-top:12px"><b>AB</b><span>Todo título em MAIÚSCULAS</span><i></i></button>
 <button class="gl${AUTO.shp?' on':''}" data-au="shp" style="margin-top:12px"><b>／</b><span>Retas e figuras ficam perfeitas</span><i></i></button>
 <button class="gl${AUTO.align?' on':''}" data-au="align" style="margin-top:12px"><b>↔</b><span>Alinhar e espaçar a escrita (mesma linha e altura)</span><i></i></button>
@@ -1416,6 +1418,7 @@ function popFonts(){
     click:(e,st)=>{let b;
       if(e.target.closest('[data-uf]')){popImportFonts();return}
       if(e.target.closest('[data-diag]')){hwDiag();return}
+      if(e.target.closest('[data-wpt]')){wpToggle();st.paint();return}
       if(b=e.target.closest('[data-au]')){const k=b.dataset.au;AUTO[k]=!AUTO[k];saveAuto();autoBadge();if(k==='txt')hwReset();st.paint();return}
       if(b=e.target.closest('[data-ft]')){pickAutoFont(b.dataset.ft);st.paint()}}})
 }
