@@ -458,6 +458,8 @@ body .wpad .wph{background:transparent}
 #bk{padding:3px 12px 3px 3px!important;gap:6px!important;font-size:12px!important;min-height:0!important}
 #bk svg{width:15px!important;height:15px!important}
 #zc{transform:scale(.74);transform-origin:100% 100%;right:10px;bottom:10px}
+#ed .top{display:none!important}
+#tb #bk{flex:none}
 </style>
 </head>
 <body>
@@ -959,6 +961,7 @@ function edit(p,isNew){
   <div class="stage" id="stage"><canvas id="cv"></canvas><div id="ring"></div><div id="hint" hidden></div><button id="fin" class="on big" hidden>✓ Concluir polígono</button><button id="addpg" class="on big" hidden>+ Nova folha</button><button id="rs">${IC.down} Barras</button><div id="selbar" hidden><button id="sdash" title="Alternar linha tracejada / contínua">Tracejado</button><button id="sd">${IC.trash} Excluir seleção</button></div>
   <div id="zc"><button id="zo" title="Diminuir zoom">−</button><button id="zm" title="Voltar a 100%">100%</button><button id="zi" title="Aumentar zoom">+</button><span class="zs"></span><button id="zf" title="Enquadrar tudo que está na folha">${IC.fit} Ajustar</button></div></div>`;
   cv=$('#cv');ctx=cv.getContext('2d');chip();fmt();setTool(tool);setColor(color);autoBadge();hwReset();$('#pp').classList.toggle('on',paper);
+  {const tbe=$('#tb');tbe.insertBefore($('#bk'),tbe.firstChild);const sp=document.createElement('span');sp.className='sep';tbe.insertBefore(sp,$('#bk').nextSibling)}
   $('#bk').onclick=async()=>{await save();lib()};
   $('#tp').oninput=e=>{P.topico=e.target.value;changed();chip()};
   $('#chip').onclick=()=>{const m=modal(`<h3>Tópico da folha</h3><input id="tq" value="${esc(P.topico)}" placeholder="Ex.: Encontro consonantal"><div class="act"><span style="flex:1"></span><button id="q1">Cancelar</button><button class="on" id="q2">Salvar</button></div>`);const ok=()=>{P.topico=m.querySelector('#tq').value.trim();$('#tp').value=P.topico;changed();chip();m.remove()};m.querySelector('#q1').onclick=()=>m.remove();m.querySelector('#q2').onclick=ok;m.querySelector('#tq').onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>m.querySelector('#tq').focus())};
