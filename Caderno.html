@@ -453,6 +453,11 @@ body .wpad .wph{background:transparent}
 .gp.dock .dk-tip svg.sq{top:-30px;left:3px;width:40px;height:24px}
 @media(min-width:641px){body.dkon .wpad{left:356px!important;right:12px!important}body.dkon #zc{right:14px!important}}
 [hidden]{display:none!important}
+/* barra limpa */
+#st{display:none!important}
+#bk{padding:3px 12px 3px 3px!important;gap:6px!important;font-size:12px!important;min-height:0!important}
+#bk svg{width:15px!important;height:15px!important}
+#zc{transform:scale(.74);transform-origin:100% 100%;right:10px;bottom:10px}
 </style>
 </head>
 <body>
@@ -945,12 +950,12 @@ function edit(p,isNew){
   $('#app').hidden=true;bgOn(false);const ed=$('#ed');ed.hidden=false;ed.classList.remove('fo');
   const tb=[];
   ed.innerHTML=`<div class="top"><button id="bk">${IC.back} Voltar</button><span class="chip" id="chip"></span><input class="tp" id="tp" placeholder="Tópico da folha (ex.: Fonética)" value="${esc(p.topico)}">
-  <label class="dtb" id="bd">${IC.cal}<span id="dl"></span><input type="date" data-k="data" value="${esc(p.data)}"></label><label class="dtb" id="bh">${IC.clock}<span id="hl2"></span><input type="time" data-k="hora" value="${esc(p.hora)}"></label><span class="sepv"></span>
+  <label class="dtb" id="bd" hidden>${IC.cal}<span id="dl"></span><input type="date" data-k="data" value="${esc(p.data)}"></label><label class="dtb" id="bh" hidden>${IC.clock}<span id="hl2"></span><input type="time" data-k="hora" value="${esc(p.hora)}"></label><span class="sepv"></span>
   <button class="ib" id="tcfg" data-pop title="Opções: ver papel, só caneta e tela cheia">${IC.gear}</button><button class="ib" id="fimp" style="position:relative" title="Importar fonte do aparelho (.ttf, .otf, .woff, .woff2)">${IC.font}<span style="position:absolute;right:3px;bottom:2px;font:800 12px/1 Inter,system-ui,sans-serif">+</span></button><button id="pp" title="Ver como fica salva: papel branco e caneta preta">${IC.eye} Ver papel</button><button id="po" title="Ignora o toque dos dedos">Só caneta</button><button class="ib" id="fs" title="Tela cheia">${IC.fs}</button><span class="pill" id="pen" hidden>Caneta ✓</span><span class="st" id="st">Salvo ✓</span></div>
-  <div class="tb" id="tb"><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="tlb" data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
+  <div class="tb" id="tb"><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="mnb" data-pop title="Menu: ferramentas, configurações, questões e PDF">${IC.menu}</button><button class="ib" id="tlb" hidden data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
   <button class="ib" id="fgb" data-pop title="Geometria">${IC.geo}</button><span class="sep"></span>
-  <button class="ib" id="fb" hidden data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button><span class="sep"></span>
-  <button class="ib" id="cfg" data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><span style="flex:1"></span><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
+  <button class="ib" id="fb" hidden data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button>
+  <button class="ib" id="cfg" hidden data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" hidden data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><span style="flex:1"></span><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
   <div class="stage" id="stage"><canvas id="cv"></canvas><div id="ring"></div><div id="hint" hidden></div><button id="fin" class="on big" hidden>✓ Concluir polígono</button><button id="addpg" class="on big" hidden>+ Nova folha</button><button id="rs">${IC.down} Barras</button><div id="selbar" hidden><button id="sdash" title="Alternar linha tracejada / contínua">Tracejado</button><button id="sd">${IC.trash} Excluir seleção</button></div>
   <div id="zc"><button id="zo" title="Diminuir zoom">−</button><button id="zm" title="Voltar a 100%">100%</button><button id="zi" title="Aumentar zoom">+</button><span class="zs"></span><button id="zf" title="Enquadrar tudo que está na folha">${IC.fit} Ajustar</button></div></div>`;
   cv=$('#cv');ctx=cv.getContext('2d');chip();fmt();setTool(tool);setColor(color);autoBadge();hwReset();$('#pp').classList.toggle('on',paper);
@@ -968,13 +973,13 @@ function edit(p,isNew){
   $('#sd').onclick=delSel;$('#fin').onclick=()=>{if(gst&&gst.k==='poly'&&gst.ids.length>=3){addAll([{t:'g',k:'poly',ids:gst.ids.slice(),c:gcol(),w:2.2}]);gst.ids=[];gcur=null;updHint();render()}};$('#sdash').onclick=()=>{const o=sel!=null&&P.strokes[sel];if(o&&o.t==='g'){pushUndo();P.strokes[sel]={...o,dsh:!o.dsh};render();changed()}};
   $('#addpg').onclick=addPage;$('#zo').onclick=()=>setZ(P.cam.z/1.25);$('#zi').onclick=()=>setZ(P.cam.z*1.25);$('#zm').onclick=()=>setZ(1);$('#zf').onclick=fitView;
   $('#tb').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)setTool(b.dataset.t)};
-  $('#fimp').onclick=()=>popImportFonts();$('#esb').onclick=()=>popCase();$('#tlb').onclick=()=>popTools();$('#fgb').onclick=()=>popGeo();$('#fb').onclick=()=>popPaper();$('#cfg').onclick=e=>popCfg(e.currentTarget);$('#qb').onclick=()=>popBank();$('#fnb').onclick=()=>popFonts();
+  $('#fimp').onclick=()=>popImportFonts();$('#esb').onclick=()=>popCase();$('#tlb').onclick=()=>popTools();$('#mnb').onclick=()=>popMenu();$('#fgb').onclick=()=>popGeo();$('#fb').onclick=()=>popPaper();$('#cfg').onclick=e=>popCfg(e.currentTarget);$('#qb').onclick=()=>popBank();$('#fnb').onclick=()=>popFonts();
   cv.ondblclick=()=>{if(gst&&gst.k==='poly'&&gst.ids.length>=3){addAll([{t:'g',k:'poly',ids:gst.ids.slice(),c:gcol(),w:2.2}]);gst.ids=[];gcur=null;updHint();render()}};cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=()=>$('#ring').style.display='none';
   cv.onpointerenter=e=>{if(e.pointerType==='pen')$('#pen').hidden=false};
   $('#stage').addEventListener('wheel',wheel,{passive:false});
   new ResizeObserver(layout).observe($('#stage'));layout();if(isNew)setTimeout(()=>$('#tp').focus(),50);
 }
-const chip=()=>{const c=$('#chip');if(c){c.style.setProperty('--c',dcol(P.disc));const ed=$('#ed');if(ed)ed.style.setProperty('--c',dcol(P.disc));c.title='Toque para editar o tópico';c.innerHTML=`<i></i><span class="s">${esc(P.disc)}</span><em>›</em><span class="s">${esc(P.materia||'Sem matéria')}</span><em>›</em><span class="s t">${esc(P.topico||'Sem tópico')}</span>`}};
+const chip=()=>{const c=$('#chip');if(c){c.style.setProperty('--c',dcol(P.disc));const ed=$('#ed');if(ed)ed.style.setProperty('--c',dcol(P.disc));c.removeAttribute('title');c.innerHTML=`<i></i><span class="s">${esc(P.disc)}</span><em>›</em><span class="s">${esc(P.materia||'Sem matéria')}</span>`}};
 const fmt=()=>{$('#dl').textContent=brd(P.data);$('#hl2').textContent=P.hora};
 function setTool(t){tool=t;if(PENK.includes(t))lastPen=t;gst=isG()?{k:t.slice(2),ids:[],obj:null}:null;gcur=null;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#fgb').classList.toggle('on',KINDS.has(t)||isG());const tl=$('#tlb');if(tl){const on=t==='select'||t==='text'||t==='hand'||t==='turn';tl.classList.toggle('on',on);tl.innerHTML=IC[on?t:'tools']}const eb=$('#esb'),CS=['pen','pencil','hl','eraser'];eb.classList.toggle('on',CS.includes(t));eb.innerHTML=IC[CS.includes(t)?t:'pen'];cv.style.cursor=t==='hand'?'grab':t==='eraser'?'none':t==='text'?'text':t==='select'?'default':'crosshair';$('#ring').style.display='none';if(t!=='select'){sel=null;selBar()}updHint();render()}
 function updHint(){const h=$('#hint');if(!h)return;if(tool==='text'){h.textContent='Texto ('+FMAP.get(curFont).name+'): toque na folha e escreva';h.hidden=false;return}if(tool==='turn'){h.textContent='Girar: arraste em volta da figura (toque rápido gira 90°)';h.hidden=false;return}if(KINDS.has(tool)){h.textContent=(LBL[tool]||'Figura')+': arraste na folha para desenhar';h.hidden=false;return}if(!isG()){h.hidden=true;return}const k=gst.k,st=STEPS[k]||[''],i=XF.has(k)?(gst.obj?1:0):gst.ids.length;h.textContent=LBL[tool]+': '+st[Math.min(i,st.length-1)];h.hidden=false}
@@ -1040,6 +1045,7 @@ const gcard=(it,tag)=>`<button class="gk${tool===it.k?' on':''}" data-tl="${it.k
 /* ---------- painel genérico (Geometria, Estojo, Folha...) ---------- */
 function closePanel(){const g=$('#gp');if(g)g.remove();document.body.classList.remove('dkon')}
 function openPanel(cfg){
+  if(window.__cap){window.__cap(cfg);return}
   const old=$('#gp');if(old){const same=old.dataset.k===cfg.key;old.remove();if(same)return}
   const o=$('#pop');if(o){o.remove();popFor=null}
   const g=document.createElement('div');g.id='gp';g.dataset.k=cfg.key;try{g.style.setProperty('--ac',P?dcol(P.disc):'#5aa2ff')}catch(e){}g.className='gp'+(cfg.compact?' cp':'')+(cfg.mid?' mid':'')+(cfg.dock?' dock':'')+(cfg.pop?' pop':'');document.body.classList.remove('dkon');
@@ -1683,6 +1689,22 @@ function hwAlign(page,sl,f,txt,x,y,w,bb){
   return{x,y,w}}
 
 /* ---------- Configurações (desfazer, refazer, limpar) ---------- */
+function popMenu(){
+  let T=null,Q=null;window.__cap=c=>{T=c};try{popTools()}finally{window.__cap=null}
+  window.__cap=c=>{Q=c};try{popBank()}finally{window.__cap=null}
+  openPanel({key:'menu',title:'Menu',compact:1,
+    tabs:[['fer','Ferramentas',IC.tools],['cfg','Configurações',IC.gear],['bq','Questões e PDF',IC.bank]],
+    body:st=>{
+      if(st.tab==='cfg')return `<div class="gg2">${[['un','Desfazer','Volta o último traço',IC.undo,!undo.length],['re','Refazer','Traz de volta o que foi desfeito',IC.redo,!redo.length],['cl','Limpar a folha','Apaga tudo da folha',IC.clear,false]].map(([k,n,d,ic,off])=>`<button class="gk" data-ma="${k}" ${off?'disabled style="opacity:.4"':''}><div class="gv wd"><div class="gi">${ic}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+      if(st.tab==='bq')return Q.body(st);
+      return T.body(st)},
+    after:(gm,st)=>{if(st.tab==='bq'&&Q.after)Q.after(gm,st)},
+    click:(e,st)=>{
+      const m=e.target.closest('[data-ma]');
+      if(m){if(m.disabled)return;const a=m.dataset.ma;if(a==='un'){doUndo();st.paint()}else if(a==='re'){doRedo();st.paint()}else{closePanel();clearSheet()}return}
+      if(st.tab==='bq')return Q.click(e,st);
+      if(T.click)T.click(e,st)}})
+}
 function popCfg(btn){
   popOpen(btn,'',d=>{
     const mk=()=>`<h4>Configurações</h4><div class="lst"><button data-a="un" ${undo.length?'':'disabled'}>${IC.undo}<span>Desfazer</span></button><button data-a="re" ${redo.length?'':'disabled'}>${IC.redo}<span>Refazer</span></button><button data-a="cl">${IC.clear}<span>Limpar a folha</span></button></div>`;
