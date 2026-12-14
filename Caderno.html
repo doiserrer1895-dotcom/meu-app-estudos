@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Caderno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;800&family=Big+Shoulders+Display:wght@800&family=Chivo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--s1:#0e0e0e;--s2:#181818;--ln:#2a2a2a;--mu:#8d8d8d;--f:Sora,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -490,6 +490,75 @@ body .wpad .wph{background:transparent}
 .cn-seg button{min-width:0;padding:10px 4px!important;font-size:12px!important;gap:5px!important}
 .cn-seg:not(.two) button{flex-direction:column}
 .cn-fh{flex-direction:column!important;align-items:stretch!important;gap:10px!important}.cn-fh .cn-q{flex:none!important}
+
+/* ---- visual da Caneta aplicado aos painéis do Caderno (tema claro/escuro, título grande, logo de fundo) ---- */
+.gp:not(.dock):not(.pop):not(.mid){--card:rgba(255,255,255,.95);--line:rgba(0,0,0,.14);--tx:#141414;--mut:#5e5e5b;--btn:#000;--btx:#fff;--inv:1;--soft:rgba(0,0,0,.045);--ln:var(--line);--mu:var(--mut);--s1:var(--soft);--s2:var(--soft);color-scheme:light;background:transparent!important;backdrop-filter:none!important;align-items:flex-start!important;justify-content:flex-start!important;padding:68px 12px 12px!important}
+.gp:not(.dock):not(.pop):not(.mid)[data-theme="dark"]{--card:rgba(14,14,16,.95);--line:rgba(255,255,255,.14);--tx:#ecece9;--mut:#8b8b88;--btn:#f2f2ee;--btx:#000;--inv:0;--soft:rgba(255,255,255,.06);color-scheme:dark}
+.gp:not(.dock):not(.pop):not(.mid) .gps{position:relative;width:min(540px,calc(100vw - 24px))!important;height:auto!important;max-height:calc(100vh - 80px)!important;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:0 18px 50px -14px rgba(0,0,0,.5)!important;color:var(--tx);backdrop-filter:blur(14px);overflow:hidden;font-family:Chivo,Inter,system-ui,sans-serif}
+.gp:not(.dock):not(.pop):not(.mid)[data-k="geo"] .gps,.gp:not(.dock):not(.pop):not(.mid)[data-k="fontes"] .gps{width:min(640px,calc(100vw - 24px))!important}
+.gp:not(.dock):not(.pop):not(.mid) .gps::before{content:"";position:absolute;right:-60px;top:-50px;width:300px;height:300px;background:url(assets/caverna-marca.png) center/contain no-repeat;opacity:.06;filter:invert(var(--inv));pointer-events:none}
+.gp:not(.dock):not(.pop):not(.mid) .gps :where(button,input,h3,h4,b,small,p,span,label,em){font-family:Chivo,Inter,system-ui,sans-serif}
+.gp:not(.dock):not(.pop):not(.mid) .gph{position:relative;z-index:1;flex-wrap:wrap;gap:10px;padding:20px 22px 12px;border-bottom:0}
+.gp:not(.dock):not(.pop):not(.mid) .gph h3{flex:1;min-width:0;font:800 34px/1.05 'Big Shoulders Display',Impact,sans-serif!important;letter-spacing:.03em;text-transform:uppercase}
+.gp:not(.dock):not(.pop):not(.mid) .gph h3::after{content:attr(data-sub);display:block;margin-top:6px;font:400 13px/1.35 Chivo,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .gph .ib{width:30px;height:30px;border-radius:5px;align-self:flex-start}
+.gp:not(.dock):not(.pop):not(.mid) .gph input{order:3;flex:1 0 100%;max-width:none;margin:0}
+.gp:not(.dock):not(.pop):not(.mid) .gpb{position:relative;z-index:1;flex-direction:column}
+.gp:not(.dock):not(.pop):not(.mid) .gpn{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:0 22px 14px;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none}
+.gp:not(.dock):not(.pop):not(.mid) .gn{flex:1 0 auto;min-width:0;justify-content:center;gap:7px;padding:9px 12px;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--tx);font:600 13px Chivo,Inter,system-ui,sans-serif;white-space:nowrap}
+.gp:not(.dock):not(.pop):not(.mid) .gn svg{width:18px;height:18px}
+.gp:not(.dock):not(.pop):not(.mid) .gn:hover{background:var(--soft);border-color:var(--line)}
+.gp:not(.dock):not(.pop):not(.mid) .gn.on{background:var(--btn);color:var(--btx);border-color:var(--btn)}
+.gp:not(.dock):not(.pop):not(.mid) .gpm{padding:16px 22px 22px}
+.gp:not(.dock):not(.pop):not(.mid) button,.gp:not(.dock):not(.pop):not(.mid) input{border-radius:5px}
+.gp:not(.dock):not(.pop):not(.mid) button.on{background:var(--btn);color:var(--btx);border-color:var(--btn)}
+.gp:not(.dock):not(.pop):not(.mid) button:hover{border-color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) input:focus{border-color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .gt2 h3{font:700 15px Chivo,Inter,system-ui,sans-serif;letter-spacing:0}
+.gp:not(.dock):not(.pop):not(.mid) .seg2{background:transparent;border-color:var(--line);border-radius:5px}
+.gp:not(.dock):not(.pop):not(.mid) .seg2 button{border-radius:4px}
+.gp:not(.dock):not(.pop):not(.mid) .seg2 button.on{background:var(--btn);color:var(--btx)}
+.gp:not(.dock):not(.pop):not(.mid) .gk,.gp:not(.dock):not(.pop):not(.mid) .nbk,.gp:not(.dock):not(.pop):not(.mid) .stb,.gp:not(.dock):not(.pop):not(.mid) .fvb{background:var(--soft);border:1px solid var(--line);border-radius:6px;color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .gk:hover{background:var(--soft);border-color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .stb.on,.gp:not(.dock):not(.pop):not(.mid) .fvb.on{background:var(--btn);color:var(--btx);border-color:var(--btn)}
+.gp:not(.dock):not(.pop):not(.mid) .gk.on,.gp:not(.dock):not(.pop):not(.mid) .nbk.on{background:var(--soft);color:var(--tx);border-color:var(--tx);box-shadow:0 0 0 1px var(--tx)!important}
+.gp:not(.dock):not(.pop):not(.mid) .cn-cats button.on{background:none;border:0;color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .gph>span{display:none}
+.gp:not(.dock):not(.pop):not(.mid) .gk em{color:var(--mut);border-color:var(--line)}
+.gp:not(.dock):not(.pop):not(.mid) .gl{background:var(--soft);border:1px solid var(--line);border-radius:6px;color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .gl b{background:var(--btn);color:var(--btx)}
+.gp:not(.dock):not(.pop):not(.mid) .gl i{background:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .tgl{color:var(--tx);font-family:Chivo,Inter,system-ui,sans-serif}
+.gp:not(.dock):not(.pop):not(.mid) .tgl i{background:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .tgl i:after{background:var(--btx)}
+.gp:not(.dock):not(.pop):not(.mid) .tgl input:checked+i{background:var(--btn)}
+.gp:not(.dock):not(.pop):not(.mid) .cus{border-color:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sec{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sec h4{color:var(--tx);font:700 15px Chivo,Inter,system-ui,sans-serif}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sec h4 b{color:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-seg button,.gp:not(.dock):not(.pop):not(.mid) .cn-ur button,.gp:not(.dock):not(.pop):not(.mid) .cn-gl button{border-color:var(--line);color:var(--tx);border-radius:5px;background:transparent}
+.gp:not(.dock):not(.pop):not(.mid) .cn-gl button span:last-child{color:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-seg button.on,.gp:not(.dock):not(.pop):not(.mid) .cn-pr button.on{background:var(--btn);color:var(--btx);border-color:var(--btn)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-cats button{color:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-cats button.on{color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-cats button.on .cn-ball,.gp:not(.dock):not(.pop):not(.mid) .cn-pal button.on{outline-color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-st button,.gp:not(.dock):not(.pop):not(.mid) .cn-btn{background:var(--soft);border-color:var(--line);color:var(--tx);border-radius:5px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-st button:active{background:var(--line)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-st input,.gp:not(.dock):not(.pop):not(.mid) .cn-q{background:var(--soft);border-color:var(--line);color:var(--tx);border-radius:5px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-pr button{border-color:var(--line);color:var(--mut);border-radius:5px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-pv{background:var(--soft);border-color:var(--line);border-radius:5px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sw{color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sw i{background:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sw i:after{background:var(--btx)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sw.on i{background:var(--btn)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-d,.gp:not(.dock):not(.pop):not(.mid) .cn-row small,.gp:not(.dock):not(.pop):not(.mid) .cn-info,.gp:not(.dock):not(.pop):not(.mid) .cn-fc small{color:var(--mut)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-info{border-color:var(--line);border-radius:5px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-info b,.gp:not(.dock):not(.pop):not(.mid) .cn-fc b{color:var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-fc{background:var(--soft);border-color:var(--line);border-radius:6px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-fc.on{border-color:var(--tx);box-shadow:0 0 0 1px var(--tx)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-fc .pv{background:#0a0a0a}
+@media(max-width:600px){.gp:not(.dock):not(.pop):not(.mid){padding:64px 8px 8px!important}.gp:not(.dock):not(.pop):not(.mid) .gph h3{font-size:30px!important}}
 </style>
 </head>
 <body>
@@ -1078,6 +1147,7 @@ const gcard=(it,tag)=>`<button class="gk${tool===it.k?' on':''}" data-tl="${it.k
 
 /* ---------- painel genérico (Geometria, Estojo, Folha...) ---------- */
 function closePanel(){const g=$('#gp');if(g)g.remove();document.body.classList.remove('dkon')}
+const PSUB={fontes:'Fontes e autocorreção para a sua escrita.',geo:'Formas, figuras e transformações geométricas.',menu:'Ferramentas, configurações e questões.',caneta:'Escreva com a caneta e a cor que preferir.',tools:'Mover, mão, girar e texto.',banco:'Questões e PDF.'};
 function openPanel(cfg){
   if(window.__cap){window.__cap(cfg);return}
   const old=$('#gp');if(old){const same=old.dataset.k===cfg.key;old.remove();if(same)return}
@@ -1085,6 +1155,8 @@ function openPanel(cfg){
   const g=document.createElement('div');g.id='gp';g.dataset.k=cfg.key;try{g.style.setProperty('--ac',P?dcol(P.disc):'#5aa2ff')}catch(e){}g.className='gp'+(cfg.compact?' cp':'')+(cfg.mid?' mid':'')+(cfg.dock?' dock':'')+(cfg.pop?' pop':'');document.body.classList.remove('dkon');
   g.innerHTML=cfg.pop?`<div class="gps" role="dialog" aria-label="${cfg.title}"><header class="pp-h"><button class="pp-bk" id="gx" aria-label="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h3>${cfg.title}</h3></header><section class="gpm pp-m" id="gm"></section><nav class="pp-n" id="gn"></nav></div>`:cfg.dock?`<div class="gps" role="dialog" aria-label="${cfg.title}"><section class="gpm dk-p" id="gm"></section><nav class="dk-r" id="dkr" aria-label="Ferramentas"></nav></div>`:`<div class="gps" role="dialog" aria-label="${cfg.title}"><div class="gph"><h3>${cfg.title}</h3>${cfg.search?`<input id="gq" type="search" placeholder="${cfg.search}" autocomplete="off">`:'<span style="flex:1"></span>'}<button class="ib" id="gx" title="Fechar">✕</button></div><div class="gpb">${cfg.tabs?'<nav class="gpn" id="gn"></nav>':''}<section class="gpm" id="gm"></section></div></div>`;
   $('#ed').appendChild(g);
+  try{g.dataset.theme=localStorage.getItem('config-tema')||'dark'}catch(e){g.dataset.theme='dark'}
+  {const hh=g.querySelector('.gph h3'),sb=PSUB[cfg.key];if(hh&&sb)hh.dataset.sub=sb}
   if(cfg.dock||cfg.pop){const r=$('#cv').getBoundingClientRect();g.style.setProperty('--dt',Math.max(0,Math.round(r.top))+'px');if(cfg.dock){document.body.classList.add('dkon');const eb=$('#esb');g.style.setProperty('--dl',Math.max(8,Math.min(innerWidth-338,Math.round((eb?eb.getBoundingClientRect().left:12)-6)))+'px')}}
   const st={tab:cfg.tab0?cfg.tab0():cfg.tabs?cfg.tabs[0][0]:null,q:''},gm=g.querySelector('#gm'),nav=g.querySelector('#gn');
   const paint=reset=>{
