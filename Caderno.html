@@ -580,6 +580,9 @@ body .wpad .wph{background:transparent}
 .cn-strip{position:relative;height:40px;border-radius:99px;cursor:ew-resize;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .cn-thumb{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
 .gp:not(.dock):not(.pop):not(.mid) .cn-sw,.gp:not(.dock):not(.pop):not(.mid) .cn-sw.on,.gp:not(.dock):not(.pop):not(.mid) .cn-sw:hover{background:none;border:0;color:var(--tx);border-radius:0}
+.gp:not(.dock):not(.pop):not(.mid)[data-k="geo"] .gps{width:min(720px,calc(100vw - 24px))!important}
+.gp:not(.dock):not(.pop):not(.mid)[data-k="geo"] .gpn{flex-wrap:wrap;overflow:visible}
+.gp:not(.dock):not(.pop):not(.mid)[data-k="geo"] .gn{flex:1 1 30%;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -1361,10 +1364,10 @@ async function wpInsert(txt){
 
 /* ---------- Ferramentas (mover / texto) ---------- */
 function popTools(){
-  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva']];
+  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva'],['wpad','Escreva aqui','Escreva numa caixinha e a letra vira texto alinhado na linha']];
   openPanel({key:'tools',title:'Ferramentas',compact:1,
-    body:()=>`<div class="gg2">${L.map(([k,n,d])=>`<button class="gk${tool===k?' on':''}" data-k4="${k}"><div class="gv wd"><div class="gi">${IC[k]}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,
-    click:e=>{const b=e.target.closest('[data-k4]');if(b){closePanel();setTool(b.dataset.k4)}}})
+    body:()=>`<div class="gg2">${L.map(([k,n,d])=>`<button class="gk${(k==='wpad'?WP.on:tool===k)?' on':''}" data-k4="${k}"><div class="gv wd"><div class="gi">${k==='wpad'?IC.auto:IC[k]}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,
+    click:e=>{const b=e.target.closest('[data-k4]');if(b){closePanel();if(b.dataset.k4==='wpad')wpToggle();else setTool(b.dataset.k4)}}})
 }
 
 /* ---------- Caneta: ferramenta, cor e espessura ---------- */
@@ -1923,15 +1926,12 @@ function popMenu(){
   let T=null,Q=null;window.__cap=c=>{T=c};try{popTools()}finally{window.__cap=null}
   window.__cap=c=>{Q=c};try{popBank()}finally{window.__cap=null}
   openPanel({key:'menu',title:'Menu',compact:1,
-    tabs:[['fer','Ferramentas',IC.tools],['cfg','Configurações',IC.gear],['bq','Questões e PDF',IC.bank]],
+    tabs:[['fer','Ferramentas',IC.tools],['bq','Questões e PDF',IC.bank]],
     body:st=>{
-      if(st.tab==='cfg')return `<div class="gg2">${[['un','Desfazer','Volta o último traço',IC.undo,!undo.length],['re','Refazer','Traz de volta o que foi desfeito',IC.redo,!redo.length],['cl','Limpar a folha','Apaga tudo da folha',IC.clear,false]].map(([k,n,d,ic,off])=>`<button class="gk" data-ma="${k}" ${off?'disabled style="opacity:.4"':''}><div class="gv wd"><div class="gi">${ic}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
       if(st.tab==='bq')return Q.body(st);
       return T.body(st)},
     after:(gm,st)=>{if(st.tab==='bq'&&Q.after)Q.after(gm,st)},
     click:(e,st)=>{
-      const m=e.target.closest('[data-ma]');
-      if(m){if(m.disabled)return;const a=m.dataset.ma;if(a==='un'){doUndo();st.paint()}else if(a==='re'){doRedo();st.paint()}else{closePanel();clearSheet()}return}
       if(st.tab==='bq')return Q.click(e,st);
       if(T.click)T.click(e,st)}})
 }
