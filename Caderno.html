@@ -559,6 +559,26 @@ body .wpad .wph{background:transparent}
 .gp:not(.dock):not(.pop):not(.mid) .cn-fc.on{border-color:var(--tx);box-shadow:0 0 0 1px var(--tx)}
 .gp:not(.dock):not(.pop):not(.mid) .cn-fc .pv{background:#0a0a0a}
 @media(max-width:600px){.gp:not(.dock):not(.pop):not(.mid){padding:64px 8px 8px!important}.gp:not(.dock):not(.pop):not(.mid) .gph h3{font-size:30px!important}}
+
+/* ---- ferramentas da Caneta no modelo novo: prévia, atalhos de espessura, tipo, cor em arco-íris, modo da borracha ---- */
+.gp:not(.dock):not(.pop):not(.mid) .cn-sec h4>span{flex:1}
+.gp:not(.dock):not(.pop):not(.mid) .cn-prev{height:72px;border:1px solid var(--line,#2c2c2c);border-radius:5px;background:var(--soft,#0b0b0b);margin-bottom:12px;overflow:hidden}.gp .cn-prev canvas{display:block;width:100%;height:100%}
+.gp:not(.dock):not(.pop):not(.mid) .cn-pre{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:12px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-pre button{flex-direction:column;justify-content:center;gap:6px;padding:8px 4px;font:600 12.5px Chivo,Inter,system-ui,sans-serif;border:1px solid var(--line,#2c2c2c);background:transparent;color:var(--tx,#fff);border-radius:5px;white-space:normal}
+.gp:not(.dock):not(.pop):not(.mid) .cn-pre button.on{background:transparent;color:var(--tx,#fff);border-color:var(--tx,#fff);box-shadow:0 0 0 1px var(--tx,#fff)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-rg{width:100%;accent-color:var(--tx,#fff);margin:0;padding:0;border:0;background:none;height:auto}
+.gp:not(.dock):not(.pop):not(.mid) .cn-nibs{grid-template-columns:repeat(3,minmax(0,1fr))!important}.gp .cn-nibs button{flex-direction:row!important;padding:11px 6px!important}
+.gp:not(.dock):not(.pop):not(.mid) .cn-cats2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-cats2>button{flex-direction:column;gap:8px;padding:12px 8px;font:600 14px Chivo,Inter,system-ui,sans-serif;border:1px solid var(--line,#2c2c2c);background:transparent;color:var(--tx,#fff);border-radius:6px}
+.gp:not(.dock):not(.pop):not(.mid) .cn-cats2>button.on{background:transparent;color:var(--tx,#fff);border-color:var(--tx,#fff);box-shadow:0 0 0 1px var(--tx,#fff)}
+.cn-ball2{position:relative;flex:none;display:block;width:56px;height:56px;border-radius:50%}
+.cn-ball2::after{content:"";position:absolute;inset:17px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.cn-ball2.nn{box-shadow:0 0 14px 1px var(--c)}
+.gp:not(.dock):not(.pop):not(.mid) .cn-pick{margin-top:10px;padding:14px;border:1px solid var(--line,#2c2c2c);border-radius:6px;background:var(--soft,#0b0b0b)}.gp .cn-pick[hidden]{display:none}
+.gp:not(.dock):not(.pop):not(.mid) .cn-pk{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;color:var(--mut,#999)}
+.cn-psw{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
+.cn-strip{position:relative;height:40px;border-radius:99px;cursor:ew-resize;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.cn-thumb{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
 </style>
 </head>
 <body>
@@ -965,7 +985,7 @@ function thumb(cn){const p=pages.find(x=>x.id===cn.dataset.th),c=cn.getContext('
 let P=null,tool='pen',color='#ffffff',size=3,paper=false,penOnly=false,lab=false,undo=[],redo=[],cur=null,drawing=false,erasing=false,er=false,saveT=null,cv,ctx,CW=0,CH=0,dpr=1,space=false,pan=null,gest=null,sel=null,selDrag=null,gst=null,gcur=null,popFor=null;const ptrs=new Map();
 const TS={pen:3,pencil:.7,hl:17,paint:14,eraser:14},TR={pen:[.5,4,.5],hl:[4,60,1],paint:[4,60,1],eraser:[4,20,1]},PL={pencil:[.5,.6,.7,1,2]},PENK=['pen','pencil','hl','paint','eraser'];let lastPen='pen';
 /* ---------- canetas estilo Samsung Notes: ponta, opacidade, estilo do traço, endireitar ---------- */
-const PSD={pen:{nb:'fount',o:1,st:'',str:0},pencil:{nb:'',o:.9,st:'',str:0},hl:{nb:'round',o:.35,st:'',str:0},paint:{nb:'',o:1,st:'',str:0}};
+const PSD={pen:{nb:'fount',o:1,st:'',str:0},pencil:{nb:'',o:.9,st:'',str:0},hl:{nb:'round',o:.35,st:'',str:1},paint:{nb:'',o:1,st:'',str:0}};
 let PS=JSON.parse(JSON.stringify(PSD)),FAV=[],CUS=[],favSel=-1;
 try{const r=JSON.parse(localStorage.getItem('cad-ps')||'null');if(r)for(const k in PSD)if(r[k])PS[k]=Object.assign({},PSD[k],r[k])}catch(e){}
 try{FAV=JSON.parse(localStorage.getItem('cad-fav')||'[]')||[]}catch(e){}
@@ -1350,9 +1370,36 @@ function popTools(){
 const CPAL={normal:['#2563eb','#ef4444','#22c55e','#f97316','#8b5cf6','#eab308','#ec4899','#06b6d4'],dark:['#0f172a','#7f1d1d','#14532d','#4c1d95','#78350f','#111111','#1e3a8a','#134e4a'],neon:['#39ff14','#ff073a','#00f0ff','#ff00e5','#fff01f','#ff6ec7','#00ffa3','#ff9100']};
 const CNAME={normal:'Normal',dark:'Escuras',neon:'Neon'};
 const CN=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('cad-caneta')||'{}')}catch(e){}
-  const c={cat:CPAL[o.cat]?o.cat:'normal',cc:Object.assign({normal:CPAL.normal[0],dark:CPAL.dark[0],neon:CPAL.neon[0]},o.cc||{}),size:+o.size||3,er:o.er==='all'?'all':'stroke'};return c})();
+  const c={cat:CPAL[o.cat]?o.cat:'normal',cc:Object.assign({normal:CPAL.normal[0],dark:CPAL.dark[0],neon:CPAL.neon[0]},o.cc||{}),size:+o.size||3,er:o.er==='all'?'all':'stroke',em:o.em==='whole'?'whole':'part',hx:Object.assign({normal:.63,dark:.8,neon:.42},o.hx||{})};return c})();
 const cnSave=()=>{try{localStorage.setItem('cad-caneta',JSON.stringify(CN))}catch(e){}};
-function cnApply(){TS.eraser=CN.er==='all'?26:Math.max(8,Math.round(CN.size*1.6));if(tool!=='eraser'&&tool!=='select'){}}
+function cnApply(){}
+const SLC={normal:[85,52],dark:[72,24],neon:[100,58]};
+const cnColorAt=(k,x)=>x<0?'#000000':k==='dark'&&x<.07?'#111111':`hsl(${Math.round(Math.min(1,Math.max(0,x))*340)} ${SLC[k][0]}% ${SLC[k][1]}%)`;
+const cnRainbow=k=>`linear-gradient(90deg,${k==='dark'?'#111 0,#111 6%,':''}${[...Array(13)].map((_,i)=>`hsl(${i*28.3} ${SLC[k][0]}% ${SLC[k][1]}%) ${(k==='dark'?7+i*(93/12):i*100/12).toFixed(1)}%`).join(',')})`;
+const cnRing=k=>`conic-gradient(from 0deg,${[...Array(13)].map((_,i)=>`hsl(${i*28.3} ${SLC[k][0]}% ${SLC[k][1]}%)`).join(',')})`;
+const cnColor=(k=CN.cat)=>cnColorAt(k,CN.hx[k]);
+const CSZ={pen:{k:'pen',min:.5,max:40,pre:[['Ultrafina',1],['Fina',2.5],['Média',5],['Grossa',10],['Título',20]]},hl:{k:'hl',min:4,max:60,pre:[['Fino',10],['Médio',17],['Grosso',30]]},er:{k:'eraser',min:4,max:60,pre:[['Pequena',8],['Média',14],['Grande',28]]}};
+const CTT={pen:['Caneta','Escreva com a caneta e a cor que preferir.'],hl:['Marca-texto','Destaque sem esconder o que está escrito.'],er:['Borracha','Apague só o que você quiser.']};
+const cnTK=()=>tool==='hl'?'hl':tool==='eraser'?'er':'pen';
+const cnToS=(v,z)=>Math.round(Math.sqrt(Math.max(0,(v-z.min)/(z.max-z.min)))*1000),cnFromS=(q,z)=>{const v=z.min+(q/1000)**2*(z.max-z.min);return v<10?Math.round(v*4)/4:Math.round(v*2)/2};
+const cnIco=(t,v)=>t==='er'?`<svg viewBox="0 0 48 24" style="width:70%;height:26px"><circle cx="24" cy="12" r="${Math.max(2.5,Math.min(11,v/2.4)).toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 2.4"/></svg>`:`<svg viewBox="0 0 48 24" style="width:70%;height:26px"><path d="M5 17C11 3 19 3 24 12s13 9 19-5" fill="none" stroke="currentColor" stroke-width="${(t==='hl'?Math.max(3,v*.4):Math.max(.8,Math.min(11,v*.55))).toFixed(2)}" stroke-linecap="${t==='hl'?'butt':'round'}"${t==='hl'?' opacity=".5"':''}/></svg>`;
+function cnPrev(gm){const c=gm.querySelector('#cnpv');if(!c)return;const r=c.parentNode.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),g=c.getContext('2d'),t=cnTK(),z=CSZ[t],v=TS[z.k];
+  if(!r.width)return;c.width=r.width*d;c.height=r.height*d;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);const w=r.width,h=r.height,ink=getComputedStyle(gm).color;
+  if(t==='er'){g.strokeStyle=ink;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.arc(w/2,h/2,Math.min(v,h/2-2),0,7);g.stroke();return}
+  g.lineCap=t==='hl'?'butt':'round';g.lineJoin='round';g.strokeStyle=cnColor();g.lineWidth=Math.min(v,h-8);if(t==='hl')g.globalAlpha=.45;if(t==='pen'&&CN.cat==='neon'){g.shadowColor=cnColor();g.shadowBlur=9}
+  g.beginPath();for(let i=0;i<=60;i++){const q=i/60,x=20+q*(w-40),y=h/2+Math.sin(q*6.3)*h*.2;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+function cnWire(gm,st){
+  const t=cnTK(),z=CSZ[t],rg=gm.querySelector('#cnrg');
+  {const hh=document.querySelector('#gp .gph h3');if(hh&&st.tab==='pen'){hh.textContent=CTT[t][0];hh.dataset.sub=CTT[t][1]}}
+  cnPrev(gm);
+  if(rg){rg.oninput=()=>{TS[z.k]=cnFromS(+rg.value,z);saveTS();const v=TS[z.k];const sv=gm.querySelector('#cnsv');if(sv)sv.textContent=(Math.round(v*100)/100)+' px';
+    gm.querySelectorAll('[data-cnz]').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.cnz-v)<.01));cnPrev(gm)}}
+  const strip=gm.querySelector('#cnstrip');
+  if(strip){const upd=()=>{const k=CN.cat,c=cnColor(k);strip.style.background=cnRainbow(k);const th=gm.querySelector('#cnthumb');th.style.left=Math.max(0,CN.hx[k])*100+'%';th.style.display=CN.hx[k]<0?'none':'';th.style.setProperty('--c',c);
+      gm.querySelector('#cnpsw').style.background=c;gm.querySelector('#cnpt').textContent=(CN.hx[k]<0?'Preto':CNAME[k])+': arraste para o lado para trocar a cor';
+      const b=gm.querySelector(`[data-cnk="${k}"] .cn-ball2`);if(b)b.style.setProperty('--c',c);setColor(c);cnSave();cnPrev(gm)};
+    let on=false;const set=e=>{const r=strip.getBoundingClientRect();CN.hx[CN.cat]=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));upd()};
+    strip.addEventListener('pointerdown',e=>{on=true;strip.setPointerCapture(e.pointerId);set(e)});strip.addEventListener('pointermove',e=>{if(on)set(e)});strip.addEventListener('pointerup',()=>on=false);strip.addEventListener('pointercancel',()=>on=false);upd()}}
 const GFN=["Caveat", "Patrick Hand", "Indie Flower", "Shadows Into Light", "Gloria Hallelujah", "Permanent Marker", "Kalam", "Handlee", "Reenie Beanie", "Covered By Your Grace", "Nanum Pen Script", "Gaegu", "Architects Daughter", "Rock Salt", "Homemade Apple", "Just Another Hand", "Coming Soon", "Schoolbell", "Short Stack", "Walter Turncoat", "Zeyada", "La Belle Aurore", "Loved by the King", "Mansalva", "Nothing You Could Do", "Swanky and Moo Moo", "Cedarville Cursive", "Dekko", "Neucha", "Amatic SC", "Pangolin", "Itim", "Sriracha", "Mali", "Gochi Hand", "Delicious Handrawn", "Dancing Script", "Pacifico", "Satisfy", "Great Vibes", "Sacramento", "Allura", "Parisienne", "Tangerine", "Courgette", "Kaushan Script", "Marck Script", "Yellowtail", "Cookie", "Lobster", "Lobster Two", "Playball", "Alex Brush", "Pinyon Script", "Italianno", "Merienda", "Damion", "Norican", "Niconne", "Mr Dafoe", "Rouge Script", "Arizonia", "Bad Script", "Rancho", "Leckerli One", "Bangers", "Fredoka", "Baloo 2", "Chewy", "Luckiest Guy", "Righteous", "Press Start 2P", "Special Elite", "Rubik", "Anton", "Bebas Neue", "Oswald", "Abril Fatface", "Alfa Slab One", "Archivo Black", "Black Ops One", "Creepster", "Fredericka the Great", "Monoton", "Orbitron", "Russo One", "Staatliches", "Titan One", "Bungee", "Lilita One", "Comfortaa", "Shrikhand", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Inter", "Nunito", "Merriweather", "Playfair Display", "Lora", "PT Serif", "Roboto Slab", "Roboto Mono", "Source Code Pro", "Raleway", "Quicksand", "Josefin Sans"];
 const CHARS_PT='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ.,!?:;-()';
 let _ot=null;
@@ -1375,7 +1422,7 @@ async function ufRemove(id){await ufDel(id);const i=FONTS.findIndex(f=>f.id===id
   try{['cad-font','cad-tfont','cad-sfont','cad-pfont'].forEach(k=>{if(localStorage.getItem(k)===id)localStorage.removeItem(k)});if(curFont===id)curFont='inter';if(titFont===id)titFont='inter';if(subFont===id)subFont='inter';if(topFont===id)topFont='inter'}catch(er){}}
 function popCaneta(){
   cnApply();
-  const feat=()=>{TS.pen=CN.size;TS.hl=Math.max(CN.size*3,14);cnApply();cnSave()};
+  const feat=()=>{cnSave()};
   const body=st=>{
     if(st.tab==='aut')return `<div class="cn-sec"><h4>Escrita automática</h4><p class="cn-d">Escreva à mão e a sua letra vira texto na fonte escolhida.</p>
       <button class="cn-sw${AUTO.txt?' on':''}" data-cnau="txt"><i></i><span>Transformar minha letra na fonte escolhida</span></button>
@@ -1385,18 +1432,19 @@ function popCaneta(){
       let h=`<div class="cn-seg two" style="margin-bottom:14px"><button data-cnfs="own" class="${sub==='own'?'on':''}">Baixados</button><button data-cnfs="gg" class="${sub==='gg'?'on':''}">Modelos do Google</button></div>`;
       if(sub==='gg')return h+`<input class="cn-q" id="cngq" type="search" placeholder="Buscar no Google Fonts…" value="${esc(st.gq||'')}" aria-label="Buscar no Google Fonts"><div id="cngl" class="cn-gl"></div>`;
       return h+`<div class="cn-fh"><input class="cn-q" id="cnfq" type="search" placeholder="Buscar fonte…" value="${esc(st.fq||'')}" aria-label="Buscar fonte"><button class="cn-btn" data-cnimp>+ Importar fonte ou .zip</button></div><div id="cnfl" class="cn-fonts"></div><p id="cnfi" class="cn-info"></p>`}
-    const er=tool==='eraser',un=!undo.length,re=!redo.length;
+    const t=cnTK(),z=CSZ[t],v=TS[z.k],un=!undo.length,re=!redo.length;
     let h=`<div class="cn-ur"><button data-cnu="un" ${un?'disabled':''}>${IC.undo}<span>Desfazer</span></button><button data-cnu="re" ${re?'disabled':''}>${IC.redo}<span>Refazer</span></button></div>`;
     h+=`<div class="cn-sec"><h4>Ferramenta</h4><div class="cn-seg">${[['pen','Caneta'],['hl','Marca-texto'],['eraser','Borracha']].map(([k,n])=>`<button data-cnt="${k}" class="${(tool===k||(k==='pen'&&!['hl','eraser'].includes(tool)))?'on':''}">${IC[k]}<span>${n}</span></button>`).join('')}</div></div>`;
-    if(er)return h+`<div class="cn-sec"><h4>Borracha</h4><div class="cn-seg two"><button data-cne="stroke" class="${CN.er==='stroke'?'on':''}">Apagar aos poucos</button><button data-cne="all" class="${CN.er==='all'?'on':''}">Apagar passando</button></div><div class="cn-row"><button class="cn-danger" data-cnclear>Apagar tudo da folha</button><small>Dá para desfazer depois.</small></div></div>`;
-    h+=`<div class="cn-sec"><h4>Cor</h4><div class="cn-cats">${Object.keys(CPAL).map(k=>`<button data-cnk="${k}" class="${CN.cat===k?'on':''}"><i class="cn-ball${k==='neon'?' nn':''}" style="background:${CN.cc[k]};color:${CN.cc[k]}"></i><span>${CNAME[k]}</span></button>`).join('')}</div>`;
-    if(st.pal)h+=`<div class="cn-pal">${CPAL[CN.cat].map(c=>`<button data-cnc="${c}" class="${CN.cc[CN.cat]===c?'on':''}${CN.cat==='neon'?' nn':''}" style="background:${c};color:${c}" aria-label="Cor ${c}"></button>`).join('')}</div>`;
-    h+=`</div><div class="cn-sec"><h4>Espessura <b id="cnsv">${CN.size}</b></h4>
-      <div class="cn-st"><button data-cnz="-1" aria-label="Diminuir">−</button><input id="cnsn" type="number" min="1" max="40" value="${CN.size}" inputmode="numeric" aria-label="Espessura"><button data-cnz="1" aria-label="Aumentar">+</button></div>
-      <div class="cn-pr">${[1,2,3,5,8,12,20,30,40].map(n=>`<button data-cnz="=${n}" class="${CN.size===n?'on':''}"><i style="height:${Math.max(1,Math.min(n,18))}px"></i><span>${n}</span></button>`).join('')}</div>
-      <div class="cn-pv"><i style="height:${Math.min(CN.size,40)}px;background:${CN.cc[CN.cat]};${CN.cat==='neon'?'box-shadow:0 0 10px '+CN.cc[CN.cat]:''}"></i></div></div>`;
+    h+=`<div class="cn-sec"><h4><span>${t==='er'?'Tamanho da borracha':'Espessura'}</span><b id="cnsv">${Math.round(v*100)/100} px</b></h4><div class="cn-prev"><canvas id="cnpv"></canvas></div>
+      <div class="cn-pre">${z.pre.map(([n,x])=>`<button data-cnz="${x}" class="${Math.abs(x-v)<.01?'on':''}">${cnIco(t,x)}<span>${n}</span></button>`).join('')}</div>
+      <input type="range" class="cn-rg" id="cnrg" min="0" max="1000" step="1" value="${cnToS(v,z)}" aria-label="Espessura"></div>`;
+    if(t==='pen')h+=`<div class="cn-sec"><h4>Tipo de caneta</h4><div class="cn-seg cn-nibs">${NIBS.pen.map(([k,n])=>`<button data-cnn="${k}" class="${PS.pen.nb===k?'on':''}"><span>${n}</span></button>`).join('')}</div></div>`;
+    if(t!=='er'){h+=`<div class="cn-sec"><h4>Cor</h4><div class="cn-cats2">${Object.keys(CPAL).map(k=>`<button data-cnk="${k}" class="${CN.cat===k?'on':''}" aria-label="Cores ${CNAME[k]}"><i class="cn-ball2${k==='neon'?' nn':''}" style="background:${cnRing(k)};--c:${cnColor(k)}"></i><span>${CNAME[k]}</span></button>`).join('')}</div>
+      <div class="cn-pick" id="cnpick"${st.pick?'':' hidden'}><div class="cn-pk"><i class="cn-psw" id="cnpsw"></i><span id="cnpt"></span></div><div class="cn-strip" id="cnstrip"><i class="cn-thumb" id="cnthumb"></i></div></div></div>`}
+    if(t==='hl')h+=`<div class="cn-sec"><h4>Marca-texto</h4><button class="cn-sw${PS.hl.str?' on':''}" data-cnhold><i></i><span>Segurar no fim para fazer linha reta</span></button></div>`;
+    if(t==='er')h+=`<div class="cn-sec"><h4>Modo</h4><div class="cn-seg two"><button data-cne="part" class="${CN.em==='part'?'on':''}">Parte do traço</button><button data-cne="whole" class="${CN.em==='whole'?'on':''}">Traço inteiro</button></div><div class="cn-row"><button class="cn-danger" data-cnclear>Apagar tudo da folha</button><small>Dá para desfazer.</small></div></div>`;
     return h};
-  const useColor=()=>{setColor(CN.cc[CN.cat])};
+  const useColor=()=>{setColor(cnColor())};
   const fontsPaint=(gm,st)=>{const box=gm.querySelector('#cnfl');if(!box)return;const q=nz((st.fq||'').trim()),cur=slotFont(AUTO.mode),L=FONTS.filter(f=>f.user&&(!q||nz(f.name).includes(q)));
     box.innerHTML=L.map(f=>`<div class="cn-fc${f.id===cur?' on':''}" role="button" tabindex="0" data-cnf="${f.id}"><div class="pv" style="font-family:${f.css}">Aa</div><b>${esc(f.name)}</b><small>${f.cov==null?'fonte':f.cov+'% das letras'}</small><button class="x" data-cnfd="${f.id}" aria-label="Remover fonte">×</button></div>`).join('')||`<p class="cn-d" style="grid-column:1/-1;margin:0">${FONTS.some(f=>f.user)?'Nenhuma fonte com esse nome.':'Nenhuma fonte ainda. Importe a sua ou baixe nos Modelos do Google.'}</p>`;
     const s=FONTS.find(f=>f.id===cur&&f.user),info=gm.querySelector('#cnfi');
@@ -1406,18 +1454,19 @@ function popCaneta(){
   openPanel({key:'caneta',title:'Caneta',compact:1,tab0:()=>'pen',
     tabs:[['pen','Caneta',IC.pen],['aut','Escrita automática',IC.auto],['fon','Fontes',IC.font]],body,
     after:(gm,st)=>{
-      const n=gm.querySelector('#cnsn');if(n){n.onchange=()=>{CN.size=Math.max(1,Math.min(40,Math.round(+n.value||1)));feat();st.paint(1)}}
+      cnWire(gm,st);
       if(st.tab==='fon'){fontsPaint(gm,st);gPaint(gm,st);
         const fq=gm.querySelector('#cnfq');if(fq)fq.oninput=()=>{st.fq=fq.value;fontsPaint(gm,st)};
         const gq=gm.querySelector('#cngq');if(gq)gq.oninput=()=>{st.gq=gq.value;gPaint(gm,st)}}},
     click:(e,st)=>{let b;const gm=document.querySelector('#gm');
       if(b=e.target.closest('[data-cnu]')){if(b.disabled)return;b.dataset.cnu==='un'?doUndo():doRedo();st.paint(1);return}
-      if(b=e.target.closest('[data-cnt]')){const k=b.dataset.cnt;setTool(k);if(k!=='eraser'){useColor();feat()}st.pal=false;st.paint(1);return}
-      if(b=e.target.closest('[data-cne]')){CN.er=b.dataset.cne;cnApply();cnSave();st.paint(1);return}
+      if(b=e.target.closest('[data-cnt]')){const k=b.dataset.cnt;setTool(k);if(k!=='eraser'){useColor();feat()}st.pick=false;st.paint(1);return}
+      if(b=e.target.closest('[data-cne]')){CN.em=b.dataset.cne;cnSave();st.paint(1);return}
+      if(b=e.target.closest('[data-cnn]')){PS.pen.nb=b.dataset.cnn;savePS();st.paint(1);return}
+      if(e.target.closest('[data-cnhold]')){PS.hl.str=PS.hl.str?0:1;savePS();st.paint(1);return}
       if(e.target.closest('[data-cnclear]')){closePanel();window.clearSheet&&window.clearSheet();return}
-      if(b=e.target.closest('[data-cnk]')){const k=b.dataset.cnk;st.pal=(CN.cat===k&&st.pal)?false:true;CN.cat=k;useColor();cnSave();st.paint(1);return}
-      if(b=e.target.closest('[data-cnc]')){CN.cc[CN.cat]=b.dataset.cnc;useColor();st.pal=false;cnSave();st.paint(1);return}
-      if(b=e.target.closest('[data-cnz]')){const v=b.dataset.cnz;CN.size=Math.max(1,Math.min(40,v[0]==='='?+v.slice(1):CN.size+(+v)));feat();st.paint(1);return}
+      if(b=e.target.closest('[data-cnk]')){const k=b.dataset.cnk,bl=b.querySelector('.cn-ball2').getBoundingClientRect();if(Math.hypot(e.clientX-bl.left-bl.width/2,e.clientY-bl.top-bl.height/2)<=14){CN.cat=k;CN.hx[k]=-1;st.pick=true}else if(k===CN.cat&&st.pick)st.pick=false;else{CN.cat=k;st.pick=true}useColor();cnSave();st.paint(1);return}
+      if(b=e.target.closest('[data-cnz]')){TS[CSZ[cnTK()].k]=+b.dataset.cnz;saveTS();st.paint(1);return}
       if(b=e.target.closest('[data-cnau]')){const k=b.dataset.cnau;AUTO[k]=!AUTO[k];saveAuto();autoBadge();if(k==='txt')hwReset();st.paint(1);return}
       if(b=e.target.closest('[data-cnfs]')){st.fsub=b.dataset.cnfs;st.paint(1);return}
       if(e.target.closest('[data-cnimp]')){const inp=document.createElement('input');inp.type='file';inp.accept='.ttf,.otf,.woff,.woff2,.zip';inp.multiple=true;
@@ -2198,7 +2247,7 @@ function eraseParts(s,x,y,r){
     return out}
   return null}
 function erase(x,y){const r=TS.eraser/P.cam.z,M=resolve(P.strokes);let changedAny=false;const next=[];
-  for(const s of P.strokes){const parts=(s.t==='pen'||s.t==='text')?eraseParts(s,x,y,r):(hit(s,x,y,r,0,M)?[]:null);
+  for(const s of P.strokes){const parts=((s.t==='pen'||s.t==='text')&&CN.em!=='whole')?eraseParts(s,x,y,r):(hit(s,x,y,r,0,M)?[]:null);
     if(parts===null){next.push(s);continue}changedAny=true;parts.forEach(q=>next.push(q))}
   if(changedAny){if(!er){undo.push(P.strokes.slice());redo=[];er=true}P.strokes=prune(next);sel=null;render();changed()}}
 function pushUndo(){undo.push(P.strokes.slice());if(undo.length>200)undo.shift();redo=[]}
