@@ -579,6 +579,7 @@ body .wpad .wph{background:transparent}
 .cn-psw{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);flex:none}
 .cn-strip{position:relative;height:40px;border-radius:99px;cursor:ew-resize;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .cn-thumb{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+.gp:not(.dock):not(.pop):not(.mid) .cn-sw,.gp:not(.dock):not(.pop):not(.mid) .cn-sw.on,.gp:not(.dock):not(.pop):not(.mid) .cn-sw:hover{background:none;border:0;color:var(--tx);border-radius:0}
 </style>
 </head>
 <body>
@@ -1424,40 +1425,24 @@ function popCaneta(){
   cnApply();
   const feat=()=>{cnSave()};
   const body=st=>{
-    if(st.tab==='aut')return `<div class="cn-sec"><h4>Escrita automática</h4><p class="cn-d">Escreva à mão e a sua letra vira texto na fonte escolhida.</p>
-      <button class="cn-sw${AUTO.txt?' on':''}" data-cnau="txt"><i></i><span>Transformar minha letra na fonte escolhida</span></button>
-      <button class="cn-sw${AUTO.smart?' on':''}" data-cnau="smart"><i></i><span>Autocorreção</span></button>
-      ${AUTO.txt&&!FONTS.some(f=>f.user)?'<p class="cn-d" style="margin-top:12px">Dica: escolha ou baixe uma fonte na aba Fontes.</p>':''}</div>`;
-    if(st.tab==='fon'){const sub=st.fsub||'own';
-      let h=`<div class="cn-seg two" style="margin-bottom:14px"><button data-cnfs="own" class="${sub==='own'?'on':''}">Baixados</button><button data-cnfs="gg" class="${sub==='gg'?'on':''}">Modelos do Google</button></div>`;
-      if(sub==='gg')return h+`<input class="cn-q" id="cngq" type="search" placeholder="Buscar no Google Fonts…" value="${esc(st.gq||'')}" aria-label="Buscar no Google Fonts"><div id="cngl" class="cn-gl"></div>`;
-      return h+`<div class="cn-fh"><input class="cn-q" id="cnfq" type="search" placeholder="Buscar fonte…" value="${esc(st.fq||'')}" aria-label="Buscar fonte"><button class="cn-btn" data-cnimp>+ Importar fonte ou .zip</button></div><div id="cnfl" class="cn-fonts"></div><p id="cnfi" class="cn-info"></p>`}
     const t=cnTK(),z=CSZ[t],v=TS[z.k],un=!undo.length,re=!redo.length;
     let h=`<div class="cn-ur"><button data-cnu="un" ${un?'disabled':''}>${IC.undo}<span>Desfazer</span></button><button data-cnu="re" ${re?'disabled':''}>${IC.redo}<span>Refazer</span></button></div>`;
     h+=`<div class="cn-sec"><h4>Ferramenta</h4><div class="cn-seg">${[['pen','Caneta'],['hl','Marca-texto'],['eraser','Borracha']].map(([k,n])=>`<button data-cnt="${k}" class="${(tool===k||(k==='pen'&&!['hl','eraser'].includes(tool)))?'on':''}">${IC[k]}<span>${n}</span></button>`).join('')}</div></div>`;
     h+=`<div class="cn-sec"><h4><span>${t==='er'?'Tamanho da borracha':'Espessura'}</span><b id="cnsv">${Math.round(v*100)/100} px</b></h4><div class="cn-prev"><canvas id="cnpv"></canvas></div>
       <div class="cn-pre">${z.pre.map(([n,x])=>`<button data-cnz="${x}" class="${Math.abs(x-v)<.01?'on':''}">${cnIco(t,x)}<span>${n}</span></button>`).join('')}</div>
       <input type="range" class="cn-rg" id="cnrg" min="0" max="1000" step="1" value="${cnToS(v,z)}" aria-label="Espessura"></div>`;
-    if(t==='pen')h+=`<div class="cn-sec"><h4>Tipo de caneta</h4><div class="cn-seg cn-nibs">${NIBS.pen.map(([k,n])=>`<button data-cnn="${k}" class="${PS.pen.nb===k?'on':''}"><span>${n}</span></button>`).join('')}</div></div>`;
+    if(t==='pen')h+=`<div class="cn-sec"><h4>Tipo de caneta</h4><div class="cn-seg cn-nibs">${NIBS.pen.filter(([k])=>k==='ball'||k==='fount').map(([k,n])=>`<button data-cnn="${k}" class="${PS.pen.nb===k?'on':''}"><span>${n}</span></button>`).join('')}</div></div>`;
     if(t!=='er'){h+=`<div class="cn-sec"><h4>Cor</h4><div class="cn-cats2">${Object.keys(CPAL).map(k=>`<button data-cnk="${k}" class="${CN.cat===k?'on':''}" aria-label="Cores ${CNAME[k]}"><i class="cn-ball2${k==='neon'?' nn':''}" style="background:${cnRing(k)};--c:${cnColor(k)}"></i><span>${CNAME[k]}</span></button>`).join('')}</div>
       <div class="cn-pick" id="cnpick"${st.pick?'':' hidden'}><div class="cn-pk"><i class="cn-psw" id="cnpsw"></i><span id="cnpt"></span></div><div class="cn-strip" id="cnstrip"><i class="cn-thumb" id="cnthumb"></i></div></div></div>`}
     if(t==='hl')h+=`<div class="cn-sec"><h4>Marca-texto</h4><button class="cn-sw${PS.hl.str?' on':''}" data-cnhold><i></i><span>Segurar no fim para fazer linha reta</span></button></div>`;
     if(t==='er')h+=`<div class="cn-sec"><h4>Modo</h4><div class="cn-seg two"><button data-cne="part" class="${CN.em==='part'?'on':''}">Parte do traço</button><button data-cne="whole" class="${CN.em==='whole'?'on':''}">Traço inteiro</button></div><div class="cn-row"><button class="cn-danger" data-cnclear>Apagar tudo da folha</button><small>Dá para desfazer.</small></div></div>`;
     return h};
   const useColor=()=>{setColor(cnColor())};
-  const fontsPaint=(gm,st)=>{const box=gm.querySelector('#cnfl');if(!box)return;const q=nz((st.fq||'').trim()),cur=slotFont(AUTO.mode),L=FONTS.filter(f=>f.user&&(!q||nz(f.name).includes(q)));
-    box.innerHTML=L.map(f=>`<div class="cn-fc${f.id===cur?' on':''}" role="button" tabindex="0" data-cnf="${f.id}"><div class="pv" style="font-family:${f.css}">Aa</div><b>${esc(f.name)}</b><small>${f.cov==null?'fonte':f.cov+'% das letras'}</small><button class="x" data-cnfd="${f.id}" aria-label="Remover fonte">×</button></div>`).join('')||`<p class="cn-d" style="grid-column:1/-1;margin:0">${FONTS.some(f=>f.user)?'Nenhuma fonte com esse nome.':'Nenhuma fonte ainda. Importe a sua ou baixe nos Modelos do Google.'}</p>`;
-    const s=FONTS.find(f=>f.id===cur&&f.user),info=gm.querySelector('#cnfi');
-    if(info)info.innerHTML=s?`<b style="font-family:${s.css};font-size:21px">Título · Aa Bb Cc · 0123</b><br>${s.cov==null?'Não consegui analisar as letras desta fonte, mas ela será usada normalmente.':'Fonte analisada: ela tem <b>'+s.cov+'%</b> das letras, números e acentos do português.'+(s.miss&&s.miss.length?' Faltam: '+esc(s.miss.join(' ')):'')}`:'Escolha uma fonte: é com ela que a sua letra será reescrita.'};
-  const gPaint=(gm,st)=>{const box=gm.querySelector('#cngl');if(!box)return;const q=nz((st.gq||'').trim());
-    box.innerHTML=GFN.filter(n=>!q||nz(n).includes(q)).map(n=>{const h=FONTS.some(f=>f.user&&f.name===n);return `<button data-cng="${esc(n)}" ${h?'disabled':''}><span>${esc(n)}</span><span>${h?'✓ no app':'Baixar'}</span></button>`}).join('')||'<p class="cn-d">Nenhuma fonte com esse nome.</p>'};
   openPanel({key:'caneta',title:'Caneta',compact:1,tab0:()=>'pen',
-    tabs:[['pen','Caneta',IC.pen],['aut','Escrita automática',IC.auto],['fon','Fontes',IC.font]],body,
+    body,
     after:(gm,st)=>{
       cnWire(gm,st);
-      if(st.tab==='fon'){fontsPaint(gm,st);gPaint(gm,st);
-        const fq=gm.querySelector('#cnfq');if(fq)fq.oninput=()=>{st.fq=fq.value;fontsPaint(gm,st)};
-        const gq=gm.querySelector('#cngq');if(gq)gq.oninput=()=>{st.gq=gq.value;gPaint(gm,st)}}},
+    },
     click:(e,st)=>{let b;const gm=document.querySelector('#gm');
       if(b=e.target.closest('[data-cnu]')){if(b.disabled)return;b.dataset.cnu==='un'?doUndo():doRedo();st.paint(1);return}
       if(b=e.target.closest('[data-cnt]')){const k=b.dataset.cnt;setTool(k);if(k!=='eraser'){useColor();feat()}st.pick=false;st.paint(1);return}
@@ -1466,19 +1451,7 @@ function popCaneta(){
       if(e.target.closest('[data-cnhold]')){PS.hl.str=PS.hl.str?0:1;savePS();st.paint(1);return}
       if(e.target.closest('[data-cnclear]')){closePanel();window.clearSheet&&window.clearSheet();return}
       if(b=e.target.closest('[data-cnk]')){const k=b.dataset.cnk,bl=b.querySelector('.cn-ball2').getBoundingClientRect();if(Math.hypot(e.clientX-bl.left-bl.width/2,e.clientY-bl.top-bl.height/2)<=14){CN.cat=k;CN.hx[k]=-1;st.pick=true}else if(k===CN.cat&&st.pick)st.pick=false;else{CN.cat=k;st.pick=true}useColor();cnSave();st.paint(1);return}
-      if(b=e.target.closest('[data-cnz]')){TS[CSZ[cnTK()].k]=+b.dataset.cnz;saveTS();st.paint(1);return}
-      if(b=e.target.closest('[data-cnau]')){const k=b.dataset.cnau;AUTO[k]=!AUTO[k];saveAuto();autoBadge();if(k==='txt')hwReset();st.paint(1);return}
-      if(b=e.target.closest('[data-cnfs]')){st.fsub=b.dataset.cnfs;st.paint(1);return}
-      if(e.target.closest('[data-cnimp]')){const inp=document.createElement('input');inp.type='file';inp.accept='.ttf,.otf,.woff,.woff2,.zip';inp.multiple=true;
-        inp.onchange=async()=>{let ok=0;for(const f of await zipExpand(inp.files)){if(!/\.(ttf|otf|woff2?)$/i.test(f.name))continue;try{const r=await ufAdd(ufName(f.name),await f.arrayBuffer(),!ok);if(r){ok++;toast(r.cov==null?'Fonte “'+ufName(f.name)+'” importada.':'“'+ufName(f.name)+'” importada: '+r.cov+'% das letras e símbolos comuns.')}else toast('Não consegui abrir “'+f.name+'”.')}catch(x){toast('Não consegui abrir “'+f.name+'”. O arquivo parece estar corrompido.')}}
-          st.paint(1)};inp.click();return}
-      if(b=e.target.closest('[data-cnfd]')){e.stopPropagation();ufRemove(b.dataset.cnfd).then(()=>st.paint(1));return}
-      if(b=e.target.closest('[data-cnf]')){pickAutoFont(b.dataset.cnf);st.paint(1);return}
-      if(b=e.target.closest('[data-cng]')){if(b.disabled)return;const n=b.dataset.cng;b.disabled=true;b.lastChild.textContent='Baixando…';
-        (async()=>{try{const css=await(await fetch('https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+'))).text();
-          const m=css.match(/\/\*\s*latin\s*\*\/\s*@font-face\s*\{[^}]*?url\(([^)]+)\)/)||css.match(/url\(([^)]+)\)/);if(!m)throw 0;
-          const buf=await(await fetch(m[1])).arrayBuffer();if(!await ufAdd(n,buf,true))throw 0;toast('“'+n+'” baixada e escolhida.')}
-          catch(x){toast('Não consegui baixar essa fonte. Confira a internet.')}st.paint(1)})();return}}})
+      if(b=e.target.closest('[data-cnz]')){TS[CSZ[cnTK()].k]=+b.dataset.cnz;saveTS();st.paint(1);return}}})
 }
 /* ---------- Folha: modelos, cor e espessura ---------- */
 const PAPERS=[['blank','Sem pauta','Folha limpa'],['lined2','Pauta estreita','Linhas juntas'],['lined','Com pauta','Linhas para escrever'],['lined3','Pauta larga','Linhas espaçadas'],['grid2','Quadriculado pequeno','Malha fina'],['grid','Quadriculado','Malha para figuras'],['grid3','Quadriculado grande','Malha larga'],['dot1','Pontilhado fino','Pontos próximos'],['dot2','Pontilhado','Pontos médios'],['dot3','Pontilhado grande','Pontos afastados'],['check','Lista','Linhas com caixinhas'],['margin','Pauta com margem','Linha de margem'],['legal','Pauta ofício','Margem dupla'],['table','Tabela','Linhas e colunas'],['cart','Plano cartesiano','Eixos x e y numerados']];
@@ -1640,36 +1613,53 @@ function pickAutoFont(id){const f=FMAP.get(id);if(!f)return;const g=f.g;
   const o=sel!=null&&P&&P.strokes[sel];
   if(o&&o.t==='text'&&g!=='tx'){pushUndo();P.strokes[sel]={...o,f:id};render();changed()}}
 function popFonts(){
-  const GN=[['ti','Título'],['sb','Subtítulo'],['tp','Tópico'],['tx','Texto']];
-  openPanel({key:'fontes',title:'Escrita automática',search:'Buscar fonte…',
-    tabs:[['fon','Fontes',IC.font],['aut','Autocorreção',IC.auto]],
+  const fontsPaint=(gm,st)=>{const box=gm.querySelector('#cnfl');if(!box)return;const q=nz((st.fq||'').trim()),cur=slotFont(AUTO.mode),L=FONTS.filter(f=>f.user&&(!q||nz(f.name).includes(q)));
+    box.innerHTML=L.map(f=>`<div class="cn-fc${f.id===cur?' on':''}" role="button" tabindex="0" data-cnf="${f.id}"><div class="pv" style="font-family:${f.css}">Aa</div><b>${esc(f.name)}</b><small>${f.cov==null?'fonte':f.cov+'% das letras'}</small><button class="x" data-cnfd="${f.id}" aria-label="Remover fonte">×</button></div>`).join('')||`<p class="cn-d" style="grid-column:1/-1;margin:0">${FONTS.some(f=>f.user)?'Nenhuma fonte com esse nome.':'Nenhuma fonte ainda. Importe a sua ou baixe nos Modelos do Google.'}</p>`;
+    const s=FONTS.find(f=>f.id===cur&&f.user),info=gm.querySelector('#cnfi');
+    if(info)info.innerHTML=s?`<b style="font-family:${s.css};font-size:21px">Título · Aa Bb Cc · 0123</b><br>${s.cov==null?'Não consegui analisar as letras desta fonte, mas ela será usada normalmente.':'Fonte analisada: ela tem <b>'+s.cov+'%</b> das letras, números e acentos do português.'+(s.miss&&s.miss.length?' Faltam: '+esc(s.miss.join(' ')):'')}`:'Escolha uma fonte: é com ela que a sua letra será reescrita.'};
+  const gPaint=(gm,st)=>{const box=gm.querySelector('#cngl');if(!box)return;const q=nz((st.gq||'').trim());
+    box.innerHTML=GFN.filter(n=>!q||nz(n).includes(q)).map(n=>{const h=FONTS.some(f=>f.user&&f.name===n);return `<button data-cng="${esc(n)}" ${h?'disabled':''}><span>${esc(n)}</span><span>${h?'✓ no app':'Baixar'}</span></button>`}).join('')||'<p class="cn-d">Nenhuma fonte com esse nome.</p>'};
+  openPanel({key:'fontes',title:'Escrita automática',tab0:()=>'aut',
+    tabs:[['aut','Escrita automática',IC.auto],['fon','Fontes',IC.font]],
     body:st=>{
-      const q=nz(st.q.trim());
-      if(st.tab==='aut'&&!q){
-        return `<button class="gl${WP.on?' on':''}" data-wpt><b>✎</b><span>Escreva aqui: sua letra vira texto alinhado</span><i></i></button>
-<button class="gl${AUTO.txt?' on':''}" data-au="txt" style="margin-top:12px"><b>Aa</b><span>Palavra escrita vira fonte</span><i></i></button>
-<button class="gl${AUTO.caps?' on':''}" data-au="caps" style="margin-top:12px"><b>AB</b><span>Todo título em MAIÚSCULAS</span><i></i></button>
-<button class="gl${AUTO.shp?' on':''}" data-au="shp" style="margin-top:12px"><b>／</b><span>Retas e figuras ficam perfeitas</span><i></i></button>
-<button class="gl${AUTO.align?' on':''}" data-au="align" style="margin-top:12px"><b>↔</b><span>Alinhar e espaçar a escrita (mesma linha e altura)</span><i></i></button>
-<button class="gl${AUTO.smart?' on':''}" data-au="smart" style="margin-top:12px"><b>✓</b><span>Correção inteligente de palavras</span><i></i></button>
-<button class="gl" data-diag="1" style="margin-top:12px"><b>?</b><span>Testar o reconhecimento</span></button>
-<div class="gt2"><h3>Pausa antes de corrigir</h3></div><div class="szr"><input type="range" id="adl" min="300" max="2500" step="100" value="${AUTO.delay}"><b id="adv" style="min-width:56px">${(AUTO.delay/1000).toFixed(1).replace('.',',')} s</b></div>`}
-      const cur=slotFont(AUTO.mode),list=FONTS.filter(f=>!q||nz(f.name).includes(q));
-      let h=`<button class="gl" data-uf="1"><b>＋</b><span>Importar fonte do aparelho (.ttf, .otf, .woff2)</span></button>`;
-      GN.forEach(([k,n])=>{const L=list.filter(f=>f.g===k);if(!L.length)return;
-        h+=`<div class="gh" style="margin-top:14px">${n}</div><div class="gg2">${L.map(f=>`<button class="gk${f.id===cur?' on':''}" data-ft="${f.id}"><div class="gv"><span class="fa" style="font-family:${f.css}">Aa</span></div><b>${esc(f.name)}</b><small style="font-family:${f.css};font-size:17px;color:#fff;line-height:1.25;word-break:break-word">${esc(f.ex)}</small></button>`).join('')}</div>`});
-      if(!list.length)h+='<div class="empty">Nenhuma fonte encontrada.</div>';
-      return h},
-    after:gm=>{const sl=gm.querySelector('#adl');if(sl)sl.oninput=e=>{AUTO.delay=+e.target.value;saveAuto();gm.querySelector('#adv').textContent=(AUTO.delay/1000).toFixed(1).replace('.',',')+' s'}},
+      if(st.tab==='aut')return `<div class="cn-sec"><h4>Escrita automática</h4><p class="cn-d">Escreva à mão e a sua letra vira texto na fonte escolhida.</p>
+        <button class="cn-sw${AUTO.txt?' on':''}" data-cnau="txt"><i></i><span>Transformar minha letra na fonte escolhida</span></button>
+        <button class="cn-sw${AUTO.smart?' on':''}" data-cnau="smart"><i></i><span>Autocorreção</span></button>
+        ${AUTO.txt&&!FONTS.some(f=>f.user)?'<p class="cn-d" style="margin-top:12px">Dica: escolha ou baixe uma fonte na aba Fontes.</p>':''}</div>
+        <div class="cn-sec"><h4>Mais opções</h4>
+        <button class="cn-sw${WP.on?' on':''}" data-wpt><i></i><span>Escreva aqui: sua letra vira texto alinhado</span></button>
+        <button class="cn-sw${AUTO.align?' on':''}" data-cnau="align"><i></i><span>Alinhar e espaçar a escrita (mesma linha e altura)</span></button>
+        <button class="cn-sw${AUTO.caps?' on':''}" data-cnau="caps"><i></i><span>Todo título em MAIÚSCULAS</span></button>
+        <button class="cn-sw${AUTO.shp?' on':''}" data-cnau="shp"><i></i><span>Retas e figuras ficam perfeitas</span></button>
+        <h4 style="margin-top:16px"><span>Pausa antes de corrigir</span><b id="adv">${(AUTO.delay/1000).toFixed(1).replace('.',',')} s</b></h4>
+        <input type="range" class="cn-rg" id="adl" min="300" max="2500" step="100" value="${AUTO.delay}" aria-label="Pausa antes de corrigir">
+        <div class="cn-row"><button class="cn-btn" data-diag>Testar o reconhecimento</button></div></div>`;
+      if(st.tab==='fon'){const sub=st.fsub||'own';
+      let h=`<div class="cn-seg two" style="margin-bottom:14px"><button data-cnfs="own" class="${sub==='own'?'on':''}">Baixados</button><button data-cnfs="gg" class="${sub==='gg'?'on':''}">Modelos do Google</button></div>`;
+      if(sub==='gg')return h+`<input class="cn-q" id="cngq" type="search" placeholder="Buscar no Google Fonts…" value="${esc(st.gq||'')}" aria-label="Buscar no Google Fonts"><div id="cngl" class="cn-gl"></div>`;
+      return h+`<div class="cn-fh"><input class="cn-q" id="cnfq" type="search" placeholder="Buscar fonte…" value="${esc(st.fq||'')}" aria-label="Buscar fonte"><button class="cn-btn" data-cnimp>+ Importar fonte ou .zip</button></div><div id="cnfl" class="cn-fonts"></div><p id="cnfi" class="cn-info"></p>`}
+      return ''},
+    after:(gm,st)=>{
+      const sl=gm.querySelector('#adl');if(sl)sl.oninput=e=>{AUTO.delay=+e.target.value;saveAuto();gm.querySelector('#adv').textContent=(AUTO.delay/1000).toFixed(1).replace('.',',')+' s'};
+      if(st.tab==='fon'){fontsPaint(gm,st);gPaint(gm,st);
+        const fq=gm.querySelector('#cnfq');if(fq)fq.oninput=()=>{st.fq=fq.value;fontsPaint(gm,st)};
+        const gq=gm.querySelector('#cngq');if(gq)gq.oninput=()=>{st.gq=gq.value;gPaint(gm,st)}}},
     click:(e,st)=>{let b;
-      if(e.target.closest('[data-uf]')){popImportFonts();return}
       if(e.target.closest('[data-diag]')){hwDiag();return}
-      if(e.target.closest('[data-wpt]')){wpToggle();st.paint();return}
-      if(b=e.target.closest('[data-au]')){const k=b.dataset.au;AUTO[k]=!AUTO[k];saveAuto();autoBadge();if(k==='txt')hwReset();st.paint();return}
-      if(b=e.target.closest('[data-ft]')){pickAutoFont(b.dataset.ft);st.paint()}}})
+      if(e.target.closest('[data-wpt]')){wpToggle();st.paint(1);return}
+      if(b=e.target.closest('[data-cnau]')){const k=b.dataset.cnau;AUTO[k]=!AUTO[k];saveAuto();autoBadge();if(k==='txt')hwReset();st.paint(1);return}
+      if(b=e.target.closest('[data-cnfs]')){st.fsub=b.dataset.cnfs;st.paint(1);return}
+      if(e.target.closest('[data-cnimp]')){const inp=document.createElement('input');inp.type='file';inp.accept='.ttf,.otf,.woff,.woff2,.zip';inp.multiple=true;
+        inp.onchange=async()=>{let ok=0;for(const f of await zipExpand(inp.files)){if(!/\.(ttf|otf|woff2?)$/i.test(f.name))continue;try{const r=await ufAdd(ufName(f.name),await f.arrayBuffer(),!ok);if(r){ok++;toast(r.cov==null?'Fonte “'+ufName(f.name)+'” importada.':'“'+ufName(f.name)+'” importada: '+r.cov+'% das letras e símbolos comuns.')}else toast('Não consegui abrir “'+f.name+'”.')}catch(x){toast('Não consegui abrir “'+f.name+'”. O arquivo parece estar corrompido.')}}
+          st.paint(1)};inp.click();return}
+      if(b=e.target.closest('[data-cnfd]')){e.stopPropagation();ufRemove(b.dataset.cnfd).then(()=>st.paint(1));return}
+      if(b=e.target.closest('[data-cnf]')){pickAutoFont(b.dataset.cnf);st.paint(1);return}
+      if(b=e.target.closest('[data-cng]')){if(b.disabled)return;const n=b.dataset.cng;b.disabled=true;b.lastChild.textContent='Baixando…';
+        (async()=>{try{const css=await(await fetch('https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+'))).text();
+          const m=css.match(/\/\*\s*latin\s*\*\/\s*@font-face\s*\{[^}]*?url\(([^)]+)\)/)||css.match(/url\(([^)]+)\)/);if(!m)throw 0;
+          const buf=await(await fetch(m[1])).arrayBuffer();if(!await ufAdd(n,buf,true))throw 0;toast('“'+n+'” baixada e escolhida.')}
+          catch(x){toast('Não consegui baixar essa fonte. Confira a internet.')}st.paint(1)})();return}}})
 }
-
-/* ---------- importar fontes do aparelho (.ttf .otf .woff .woff2) ---------- */
 const UFDB=()=>new Promise(res=>{try{const r=indexedDB.open('caderno-ufonts',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 const ufAll=async()=>{const d=await UFDB();if(!d)return[];return new Promise(res=>{try{const q=d.transaction('k').objectStore('k').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})};
 const ufPut=async v=>{const d=await UFDB();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('k','readwrite');t.objectStore('k').put(v);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})};
