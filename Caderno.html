@@ -184,7 +184,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .dk-sec{margin:14px 0 2px;font:600 11px Inter,system-ui,sans-serif;color:#6d6d73;letter-spacing:.08em;text-transform:uppercase}
 body.dkon #zc{right:calc(min(284px,100vw) + 14px)}
 /* ---------- área "Escreva aqui": escrita à mão que vira texto alinhado na folha ---------- */
-.wpad{position:absolute;left:12px;right:12px;bottom:12px;height:196px;z-index:30;background:#f7f7f8;border:1px solid #d9d9dd;color:#111;border-radius:18px;box-shadow:0 8px 30px #0006;display:flex;flex-direction:column;overflow:hidden}
+.wpad{position:absolute;left:12px;right:12px;bottom:12px;height:var(--wph,196px);z-index:30;background:#f7f7f8;border:1px solid #d9d9dd;color:#111;border-radius:18px;box-shadow:0 8px 30px #0006;display:flex;flex-direction:column;overflow:hidden}
 body.dkon .wpad{right:calc(min(284px,100vw) + 12px)}
 .wph{height:42px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #e1e1e5}
 .wph .sp{flex:1}.wph .st{font:600 12px Inter,system-ui,sans-serif;color:#6d6d73;padding-left:6px}
@@ -196,13 +196,13 @@ body.dkon .wpad{right:calc(min(284px,100vw) + 12px)}
 .wpa .bl{position:absolute;left:14px;right:14px;top:68%;border-top:1px solid #dcdce0;pointer-events:none}
 .wcur{position:absolute;z-index:25;border:2px solid #3b82f6;border-radius:2px;cursor:move;touch-action:none;background:rgba(59,130,246,.07)}
 .wcur::after{content:"";position:absolute;right:1px;bottom:1px;border:6px solid transparent;border-right-color:#3b82f6;border-bottom-color:#3b82f6;pointer-events:none}
-body.wpon #zc{bottom:calc(196px + 26px)}
+body.wpon #zc{bottom:calc(var(--wph,196px) + 26px)}
 @media(max-width:640px){
  .gp.dock{left:0}
  .gp.dock .gps{top:auto;left:0;right:0;width:100%;height:min(58vh,470px);flex-direction:column-reverse;border-left:0;border-top:1px solid #d9d9dd;border-radius:18px 18px 0 0}
  .dk-r{width:auto;flex-direction:row;align-items:center;box-shadow:inset 0 -1px 0 #e1e1e5;padding:4px 8px;justify-content:center;overflow-x:auto}
  .dk-r button{width:44px}.dk-r hr{width:0;height:24px;border-top:0;border-left:1px solid #dcdce0;margin:0 4px}
- .wpad{height:150px}body.wpon #zc{bottom:calc(150px + 26px)}
+ .wpad{height:var(--wph,150px)}body.wpon #zc{bottom:calc(var(--wph,150px) + 26px)}
  body.dkon #zc{right:14px;bottom:calc(min(58vh,470px) + 14px)}
  body.dkon .wpad{right:12px;bottom:calc(min(58vh,470px) + 8px)}body.wpon.dkon #zc{bottom:calc(min(58vh,470px) + 150px + 26px)}}
 .gph{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ln);flex:none}
@@ -583,6 +583,10 @@ body .wpad .wph{background:transparent}
 .gp:not(.dock):not(.pop):not(.mid)[data-k="geo"] .gps{width:min(720px,calc(100vw - 24px))!important}
 .gp:not(.dock):not(.pop):not(.mid)[data-k="geo"] .gpn{flex-wrap:wrap;overflow:visible}
 .gp:not(.dock):not(.pop):not(.mid)[data-k="geo"] .gn{flex:1 1 30%;padding:8px 10px}
+.wpg{position:absolute;left:0;right:0;top:0;height:12px;cursor:ns-resize;touch-action:none;z-index:3}
+.wpg::after{content:"";position:absolute;left:50%;top:4px;width:44px;height:4px;margin-left:-22px;border-radius:4px;background:#c4c4ca}
+.wph button.wpf{width:34px;font:700 13px/1 Inter,system-ui,sans-serif}.wph button.wpf small{font-size:10px}
+.wcur .wcr{position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;cursor:nwse-resize;touch-action:none}
 </style>
 </head>
 <body>
@@ -1311,12 +1315,15 @@ function wpRedraw(){const cn=$('#wpc');if(!cn)return;const c=cn.getContext('2d')
   WP.strokes.concat(WP.pen?[WP.pen]:[]).forEach(s=>wpInk(s,0));
   const ph=$('#wph');if(ph)ph.hidden=!!(WP.strokes.length||WP.pen)}
 /* so desenha o pedaco novo do traco (nao redesenha tudo a cada movimento) */
-function wpInk(s,i0){const cn=$('#wpc');if(!cn)return;const c=cn.getContext('2d');c.lineCap='round';c.lineJoin='round';c.strokeStyle='#1c1c1e';c.lineWidth=3;c.beginPath();
-  const a=Math.max(0,i0-1);c.moveTo(s.xs[a],s.ys[a]);for(let i=a+1;i<s.xs.length;i++)c.lineTo(s.xs[i],s.ys[i]);if(s.xs.length===1)c.lineTo(s.xs[0]+.1,s.ys[0]);c.stroke();
-  const ph=$('#wph');if(ph)ph.hidden=true}
+function wpInk(s,i0){const cn=$('#wpc');if(!cn)return;const c=cn.getContext('2d');c.lineCap='round';c.lineJoin='round';c.strokeStyle='#1c1c1e';c.lineWidth=3.2;c.beginPath();
+  const xs=s.xs,ys=s.ys,n=xs.length;
+  if(n<2){c.moveTo(xs[0],ys[0]);c.lineTo(xs[0]+.1,ys[0])}
+  else{const a=Math.max(1,i0-1),mx=i=>(xs[i-1]+xs[i])/2,my=i=>(ys[i-1]+ys[i])/2;c.moveTo(a===1?xs[0]:mx(a),a===1?ys[0]:my(a));
+    for(let i=a;i<n;i++){const last=i===n-1;c.quadraticCurveTo(xs[i],ys[i],last?xs[i]:mx(i+1),last?ys[i]:my(i+1))}}
+  c.stroke();const ph=$('#wph');if(ph)ph.hidden=true}
 function wpBuild(){const st=$('#stage');if(!st||$('#wpad'))return;
   const d=document.createElement('div');d.className='wpad';d.id='wpad';
-  d.innerHTML=`<div class="wph"><span class="st" id="wpst"></span><span class="sp"></span><button id="wpb" title="Apagar o último trecho escrito" aria-label="Apagar o último trecho">‹</button><button id="wpsp" title="Espaço" aria-label="Espaço">›</button><button id="wpn" title="Nova linha" aria-label="Nova linha">↵</button><button id="wpx" title="Fechar a área de escrita" aria-label="Fechar">✕</button></div><div class="wpa" id="wpa"><div class="bl"></div><canvas id="wpc"></canvas><div class="ph" id="wph">Escreva aqui para que sua escrita à mão fique perfeitamente alinhada acima</div></div>`;
+  d.innerHTML=`<div class="wpg" id="wpg" title="Arraste para aumentar ou diminuir a área de escrita"></div><div class="wph"><span class="st" id="wpst"></span><span class="sp"></span><button class="wpf" id="wpm" title="Letra menor" aria-label="Letra menor">A<small>−</small></button><button class="wpf" id="wpp" title="Letra maior" aria-label="Letra maior">A<small>+</small></button><button id="wpb" title="Apagar o último trecho escrito" aria-label="Apagar o último trecho">‹</button><button id="wpsp" title="Espaço" aria-label="Espaço">›</button><button id="wpn" title="Nova linha" aria-label="Nova linha">↵</button><button id="wpx" title="Fechar a área de escrita" aria-label="Fechar">✕</button></div><div class="wpa" id="wpa"><div class="bl"></div><canvas id="wpc"></canvas><div class="ph" id="wph">Escreva aqui para que sua escrita à mão fique perfeitamente alinhada acima</div></div>`;
   st.appendChild(d);WP.el=d;const m=document.createElement('div');m.className='wcur';m.id='wcur';st.appendChild(m);
   const cn=d.querySelector('#wpc');
   const pt=e=>{const r=cn.getBoundingClientRect();WP.pen.xs.push(+(e.clientX-r.left).toFixed(1));WP.pen.ys.push(+(e.clientY-r.top).toFixed(1));WP.pen.ts.push(Math.round(performance.now()-WP.pen.t0))};
@@ -1324,6 +1331,13 @@ function wpBuild(){const st=$('#stage');if(!st||$('#wpad'))return;
   cn.onpointermove=e=>{if(!WP.pen)return;const n0=WP.pen.xs.length;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(pt);wpInk(WP.pen,n0)};
   cn.onpointerup=cn.onpointercancel=e=>{if(!WP.pen)return;WP.strokes.push(WP.pen);WP.pen=null;WP.t=setTimeout(wpCommit,wpDelay())};
   new ResizeObserver(wpRedraw).observe(cn);
+  {const h0=+localStorage.getItem('cad-wph');if(h0>=110)document.body.style.setProperty('--wph',h0+'px')}
+  const wpScale=k=>{AUTO.scale=Math.max(.4,Math.min(3,AUTO.scale*k));saveAuto();wpMark();toast('Tamanho da letra: '+Math.round(AUTO.scale*100)+'%')};
+  d.querySelector('#wpm').onclick=()=>wpScale(1/1.12);d.querySelector('#wpp').onclick=()=>wpScale(1.12);
+  {const g=d.querySelector('#wpg');let r=null;
+   g.onpointerdown=e=>{e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(x){}r={y:e.clientY,h:d.getBoundingClientRect().height}};
+   g.onpointermove=e=>{if(!r)return;const h=Math.round(Math.max(110,Math.min(Math.min(innerHeight*.7,520),r.h+(r.y-e.clientY))));document.body.style.setProperty('--wph',h+'px')};
+   g.onpointerup=g.onpointercancel=()=>{if(!r)return;r=null;try{localStorage.setItem('cad-wph',String(Math.round(d.getBoundingClientRect().height)))}catch(x){}}}
   d.querySelector('#wpx').onclick=()=>wpToggle(false);
   d.querySelector('#wpn').onclick=()=>{if(!P)return;const c=wpCur(),{fs}=wpFont();c.x=c.x0;c.y+=fs*1.45;wpMark()};
   d.querySelector('#wpsp').onclick=()=>{if(!P)return;const c=wpCur(),{f,fs}=wpFont();MC.font=fs+'px '+fontCSS(f);c.x+=MC.measureText(' ').width||fs*.28;wpMark()};
@@ -1331,6 +1345,11 @@ function wpBuild(){const st=$('#stage');if(!st||$('#wpad'))return;
   m.onpointerdown=e=>{e.preventDefault();try{m.setPointerCapture(e.pointerId)}catch(x){}const c=wpCur(),r=st.getBoundingClientRect(),z=P.cam.z;m._d={ox:(e.clientX-r.left-P.cam.x)/z-c.x,oy:(e.clientY-r.top-P.cam.y)/z-c.y}};
   m.onpointermove=e=>{if(!m._d)return;const c=wpCur(),r=st.getBoundingClientRect(),z=P.cam.z;c.x=(e.clientX-r.left-P.cam.x)/z-m._d.ox;c.y=(e.clientY-r.top-P.cam.y)/z-m._d.oy;c.x0=c.x;wpMark()};
   m.onpointerup=m.onpointercancel=()=>{m._d=null};
+  m.innerHTML='<i class="wcr"></i>';
+  {const h=m.querySelector('.wcr');let r=null;
+   h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();try{h.setPointerCapture(e.pointerId)}catch(x){}r={y:e.clientY,hh:m.getBoundingClientRect().height,s:AUTO.scale}};
+   h.onpointermove=e=>{if(!r)return;AUTO.scale=Math.max(.4,Math.min(3,r.s*Math.max(.2,(r.hh+e.clientY-r.y)/r.hh)));wpMark()};
+   h.onpointerup=h.onpointercancel=()=>{if(!r)return;r=null;saveAuto();toast('Tamanho da letra: '+Math.round(AUTO.scale*100)+'%')}}
   wpRedraw();wpMark()}
 function wpToggle(on){WP.on=on==null?!WP.on:!!on;document.body.classList.toggle('wpon',WP.on);try{localStorage.setItem('cad-wpad',WP.on?'1':'0')}catch(e){}
   if(WP.on){if(!$('#ed').hidden&&P){wpBuild();const c=wpCur(),z=P.cam.z,sx=c.x*z+P.cam.x,sy=c.y*z+P.cam.y;if(sx<0||sy<0||sx>CW-60||sy>CH-80){c.x=(-P.cam.x+40)/z;c.y=(-P.cam.y+40)/z;c.x0=c.x}}if(!WP.raf)WP.raf=requestAnimationFrame(wpTick)}
@@ -1354,11 +1373,11 @@ async function wpInsert(txt){
   if(P!==page)return;learnWords(txt,1);txt=applySty(txt,AUTO.sty.tx==='cap'||AUTO.sty.tx==='low'?AUTO.sty.tx:'for');
   const c=wpCur(),before={x:c.x,y:c.y,x0:c.x0},z=page.cam.z,right=(CW-0-24-page.cam.x)/z,lh=fs*1.45;
   MC.font=fs+'px '+fontCSS(f);const sp=MC.measureText(' ').width||fs*.28,wd=s=>MC.measureText(s).width,objs=[];
-  let x=c.x,y=c.y,line='',lx=x;if(x>c.x0)x+=sp,lx=x;
+  let x=c.x,y=c.y,line='',lx=x;
   const flush=()=>{if(!line)return;objs.push({t:'text',x:lx,y,s:line,c:color,w:fs,f});x=lx+wd(line);line=''};
   txt.split(/\s+/).filter(Boolean).forEach(w=>{const t=line?line+' '+w:w;if(line&&lx+wd(t)>right){flush();x=c.x0;y+=lh;lx=x;line=w}else line=t});
   flush();if(!objs.length)return;
-  pushUndo();page.strokes.push(...objs);c.x=x;c.y=y;
+  pushUndo();page.strokes.push(...objs);c.x=x+sp;c.y=y;
   WP.hist.push({page,objs,before});if(WP.hist.length>40)WP.hist.shift();
   render();changed();wpMark()}
 
