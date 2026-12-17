@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="pt-BR"><head><script src="scope.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>if(new URLSearchParams(location.search).get("embedded")==="1")document.documentElement.setAttribute("data-embedded","1");</script>
 <title>Diário de Estudos</title>
@@ -877,7 +877,7 @@ function friendlyError(e){
  return m;
 }
 window.__editDisplayName=async function(){
- const current=String(window.__displayName||'Raphael');
+ const current=String(window.__displayName||(window.__defName?window.__defName():'Raphael'));
  if(document.getElementById('name-edit-overlay'))return;
  const overlay=document.createElement('div');overlay.id='name-edit-overlay';overlay.className='name-edit-overlay';
  overlay.innerHTML=`<section class="name-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="name-edit-title"><h2 id="name-edit-title">Editar seu nome</h2><p>Personalize como você aparece na central de aplicativos.</p><form id="name-edit-form"><label for="name-edit-input">Como quer ser chamado?</label><input id="name-edit-input" class="name-edit-input" type="text" maxlength="60" autocomplete="nickname" placeholder="Digite seu nome" value="${esc(current)}" required><div id="name-edit-error" class="name-edit-error" role="status"></div><div class="name-edit-actions"><button type="button" class="name-edit-cancel">Cancelar</button><button type="submit" class="name-edit-save">Salvar nome</button></div></form></section>`;
@@ -909,7 +909,7 @@ function startDeviceRealtime(owner){
 }
 async function activate(user){
  if(!user||!user.id)return;
- window.__displayName=(user.user_metadata&&String(user.user_metadata.full_name||user.user_metadata.name||user.user_metadata.display_name||user.user_metadata.nickname||'').trim())||'Raphael';
+ window.__displayName=(user.user_metadata&&String(user.user_metadata.full_name||user.user_metadata.name||user.user_metadata.display_name||user.user_metadata.nickname||'').trim())||(window.__defName?window.__defName():'Raphael');
  if(activeUid===user.id&&ready){showApp(user.email);return}
  clearTimeout(saveTimer);queuedState=null;
  activeUid=user.id;window.__activeUserId=null;ready=false;submit.disabled=true;message('Carregando seus estudos...');

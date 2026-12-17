@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<head><script src="scope.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Banco de Questões</title>
@@ -54,9 +54,20 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
   const clean=data.filter(item=>!removedProofIds.has(String(field==="id"?item&&item.id:item&&item.prova||"").trim().toUpperCase()));
   return source.slice(0,start)+JSON.stringify(clean)+source.slice(end);
  }
+ /* outras contas: o banco interno (iframe srcdoc) também precisa do isolamento por conta */
+ let __scopeTxt=null;
+ async function withScope(source){
+  if(!window.__ACCT||window.__ACCT.owner||source.includes('/*scope-inj*/'))return source;
+  try{if(__scopeTxt===null)__scopeTxt=await (await fetch('scope.js',{cache:'no-store'})).text()}catch(e){__scopeTxt=''}
+  const tag='<script>/*scope-inj*/window.__ACCT='+JSON.stringify(window.__ACCT)+';'+__scopeTxt.replace(/<\/script/gi,'<\\/script')+'<\/script>';
+  return /<head[^>]*>/i.test(source)?source.replace(/<head[^>]*>/i,m=>m+tag):tag+source;
+ }
  function filterExcludedProofsInHtml(source){
   source=filterEmbeddedArray(source,"const PROVAS=","id");
-  return filterEmbeddedArray(source,"const Q=","prova");
+  source=filterEmbeddedArray(source,"const Q=","prova");
+  /* outras contas começam sem as provas e questões de exemplo do dono */
+  if(window.__ACCT&&!window.__ACCT.owner&&!source.includes('const __Q0=[')){source=source.replace('const PROVAS=[','const PROVAS=[];const __P0=[').replace('const Q=[','const Q=[];const __Q0=[')}
+  return source;
  }
  function sanitizeBankObject(value){
   if(!value||typeof value!=="object")return value;
@@ -78,7 +89,7 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
   try{
    let html;
    const cached=await readProcessedBank();
-   if(cached){html=filterExcludedProofsInHtml(cached);if(html!==cached)await writeProcessedBank(html);bank.addEventListener('load',installBridge,{once:true});bank.srcdoc=html;return}
+   if(cached){html=filterExcludedProofsInHtml(cached);if(html!==cached)await writeProcessedBank(html);bank.addEventListener('load',installBridge,{once:true});bank.srcdoc=await withScope(html);return}
    const source=new URL('4.0/banco-de-questoes-leve.html?v=20261207leve2',location.href);
    const response=await fetch(source,{cache:'force-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
@@ -536,7 +547,7 @@ window.addEventListener("message",function(event){
    html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+new URL('.',location.href).href+'">');
    bank.addEventListener('load',installBridge,{once:true});
    writeProcessedBank(html).catch(error=>console.warn('Cache local do banco não disponível:',error));
-   bank.srcdoc=html;
+   bank.srcdoc=await withScope(html);
   }catch(error){
    console.error('Falha ao aplicar correções do Importar PDF:',error);
    bank.srcdoc='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><body style="margin:0;padding:24px;background:#080808;color:#fff;font:14px system-ui">Não foi possível carregar o Banco de Questões com as correções do Importar PDF. Atualize a página e tente novamente.</body></html>';
