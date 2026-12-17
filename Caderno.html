@@ -1000,7 +1000,7 @@ const TS={pen:3,pencil:.7,hl:17,paint:14,eraser:14},TR={pen:[.5,4,.5],hl:[4,60,1
 /* ---------- canetas estilo Samsung Notes: ponta, opacidade, estilo do traço, endireitar ---------- */
 const PSD={pen:{nb:'fount',o:1,st:'',str:0},pencil:{nb:'',o:.9,st:'',str:0},hl:{nb:'round',o:.35,st:'',str:1},paint:{nb:'',o:1,st:'',str:0}};
 let PS=JSON.parse(JSON.stringify(PSD)),FAV=[],CUS=[],favSel=-1;
-try{const r=JSON.parse(localStorage.getItem('cad-ps')||'null');if(r)for(const k in PSD)if(r[k])PS[k]=Object.assign({},PSD[k],r[k])}catch(e){}
+try{const r=JSON.parse(localStorage.getItem('cad-ps')||'null');if(r)for(const k in PSD)if(r[k])PS[k]=Object.assign({},PSD[k],r[k]);PS.pen.o=1;PS.pencil.o=PSD.pencil.o}catch(e){}
 try{FAV=JSON.parse(localStorage.getItem('cad-fav')||'[]')||[]}catch(e){}
 try{CUS=JSON.parse(localStorage.getItem('cad-cus')||'[]')||[]}catch(e){}
 const savePS=()=>{try{localStorage.setItem('cad-ps',JSON.stringify(PS))}catch(e){}},saveFAV=()=>{try{localStorage.setItem('cad-fav',JSON.stringify(FAV))}catch(e){}},saveCUS=()=>{try{localStorage.setItem('cad-cus',JSON.stringify(CUS))}catch(e){}};
@@ -1090,7 +1090,7 @@ function edit(p,isNew){
   <div class="tb" id="tb"><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="mnb" data-pop title="Menu: ferramentas, configurações, questões e PDF">${IC.menu}</button><button class="ib" id="tlb" hidden data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
   <button class="ib" id="fgb" data-pop title="Geometria">${IC.geo}</button><span class="sep"></span>
   <button class="ib" id="fb" hidden data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button>
-  <button class="ib" id="cfg" hidden data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" hidden data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><button class="ib" id="cnb" data-pop title="Caneta: ferramenta, cor e espessura">${IC.pen}</button><span style="flex:1"></span><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
+  <button class="ib" id="cfg" hidden data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" hidden data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><button class="ib" id="cnb" data-pop title="Caneta: ferramenta, cor e espessura">${IC.pen}</button><span style="flex:1"></span><button class="ib" id="fsb" title="Tela cheia">${IC.fs}</button><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
   <div class="stage" id="stage"><canvas id="cv"></canvas><div id="ring"></div><div id="hint" hidden></div><button id="fin" class="on big" hidden>✓ Concluir polígono</button><button id="addpg" class="on big" hidden>+ Nova folha</button><button id="rs">${IC.down} Barras</button><div id="selbar" hidden><button id="sdash" title="Alternar linha tracejada / contínua">Tracejado</button><button id="sd">${IC.trash} Excluir seleção</button></div>
   <div id="zc"><button id="zo" title="Diminuir zoom">−</button><button id="zm" title="Voltar a 100%">100%</button><button id="zi" title="Aumentar zoom">+</button><span class="zs"></span><button id="zf" title="Enquadrar tudo que está na folha">${IC.fit} Ajustar</button></div></div>`;
   cv=$('#cv');ctx=cv.getContext('2d');chip();fmt();setTool(tool);setColor(color);autoBadge();hwReset();$('#pp').classList.toggle('on',paper);
@@ -1102,7 +1102,7 @@ function edit(p,isNew){
   $('#pp').onclick=e=>{paper=!paper;e.currentTarget.classList.toggle('on',paper);render()};
   $('#po').onclick=e=>{penOnly=!penOnly;e.currentTarget.classList.toggle('on',penOnly)};
   
-  $('#fs').onclick=fsc;
+  $('#fs').onclick=fsc;$('#fsb').onclick=fsc;fsSync();
   $('#tcfg').onclick=e=>popOpen(e.currentTarget,'',d=>{const mk=()=>`<h4>Opções da folha</h4><div class="lst"><button data-z="pp" class="${paper?'on':''}">${IC.eye}<span>Ver papel</span></button><button data-z="po" class="${penOnly?'on':''}">${IC.pen}<span>Só caneta</span></button><button data-z="fs">${IC.fs}<span>Tela cheia</span></button></div>`;d.innerHTML=mk();d.onclick=ev=>{const b=ev.target.closest('[data-z]');if(!b)return;$('#'+b.dataset.z).click();d.innerHTML=mk()}});
   $('#fo').onclick=()=>{ed.classList.add('fo');setTimeout(layout,30)};$('#rs').onclick=()=>{ed.classList.remove('fo');setTimeout(layout,30)};
   window.clearSheet=()=>confirmBox('Limpar toda a folha?','Limpar',()=>{pushUndo();P.strokes=[];sel=null;gst=null;selBar();render();changed()});
@@ -1402,10 +1402,10 @@ async function wpInsert(txt){
 
 /* ---------- Ferramentas (mover / texto) ---------- */
 function popTools(){
-  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva'],['wpad','Escreva aqui','Escreva numa caixinha e a letra vira texto alinhado na linha']];
+  const L=[['select','Mover','Move figuras, pontos e traços já desenhados'],['hand','Mão','Arrasta a folha para ver outra parte'],['turn','Girar','Gira uma figura: arraste em volta dela (toque rápido gira 90°)'],['text','Texto','Toque na folha e escreva'],['wpad','Escreva aqui','Escreva numa caixinha e a letra vira texto alinhado na linha'],['full','Tela cheia','Estude sem distrações: o caderno ocupa a tela toda']];
   openPanel({key:'tools',title:'Ferramentas',compact:1,
-    body:()=>`<div class="gg2">${L.map(([k,n,d])=>`<button class="gk${(k==='wpad'?WP.on:tool===k)?' on':''}" data-k4="${k}"><div class="gv wd"><div class="gi">${k==='wpad'?IC.auto:IC[k]}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,
-    click:e=>{const b=e.target.closest('[data-k4]');if(b){closePanel();if(b.dataset.k4==='wpad')wpToggle();else setTool(b.dataset.k4)}}})
+    body:()=>`<div class="gg2">${L.map(([k,n,d])=>`<button class="gk${(k==='wpad'?WP.on:k==='full'?fsOn():tool===k)?' on':''}" data-k4="${k}"><div class="gv wd"><div class="gi">${k==='wpad'?IC.auto:k==='full'?IC.fs:IC[k]}</div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,
+    click:e=>{const b=e.target.closest('[data-k4]');if(b){closePanel();if(b.dataset.k4==='wpad')wpToggle();else if(b.dataset.k4==='full')fsc();else setTool(b.dataset.k4)}}})
 }
 
 /* ---------- Caneta: ferramenta, cor e espessura ---------- */
@@ -2045,7 +2045,11 @@ function gSolid(k){
     addAll([t,G(k==='s_cil'?'cyl':'cone',ids,{src:'circ',h,dir:'up'})])})
 }
 
-async function fsc(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Este visualizador bloqueou a tela cheia. Use F11 no navegador, ou o botão de recolher barras.')}}
+const fsTop=()=>{try{return window.top.document}catch(e){return document}};
+const fsOn=()=>!!(fsTop().fullscreenElement||document.fullscreenElement);
+async function fsc(){try{if(fsOn()){await (fsTop().fullscreenElement?fsTop():document).exitFullscreen()}else{const el=(window.frameElement&&window.parent===window.top)?window.frameElement:document.documentElement;await el.requestFullscreen()}}catch(e){toast('Este aparelho bloqueou a tela cheia. No computador use F11; no iPhone, adicione o app à tela inicial.')}}
+function fsSync(){const b=document.querySelector('#fsb');if(b)b.classList.toggle('on',fsOn());setTimeout(()=>{try{layout()}catch(e){}},120)}
+document.addEventListener('fullscreenchange',fsSync);try{fsTop().addEventListener('fullscreenchange',fsSync)}catch(e){}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}
 function askNum(t,l,d,cb){const m=modal(`<h3>${t}</h3><label>${l}</label><input id="an" type="number" step="any" value="${d}"><div class="act"><span style="flex:1"></span><button id="a1">Cancelar</button><button class="on" id="a2">OK</button></div>`);const i=m.querySelector('#an'),ok=()=>{const v=parseFloat(i.value);if(isNaN(v))return;m.remove();cb(v)};m.querySelector('#a1').onclick=()=>m.remove();m.querySelector('#a2').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>{i.focus();i.select()})}
 function layout(){const s=$('#stage');if(!s||$('#ed').hidden||!cv)return;CW=s.clientWidth;CH=s.clientHeight;if(!CW)return;dpr=Math.max(2,Math.min(3,devicePixelRatio||1));cv.style.width=CW+'px';cv.style.height=CH+'px';cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);if(!P.cam.z)fitView();else render()}
