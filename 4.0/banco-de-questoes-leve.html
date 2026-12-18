@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stats{display:flex;gap:20px;align-items:center}
 .stat{text-align:right;line-height:1.1}.stat strong{display:block;font-size:20px;font-weight:800}.stat span{font-size:12px;color:var(--mute)}
 .ico{border:1px solid var(--line);background:none;border-radius:999px;width:36px;height:36px}
-.hero{padding:40px 24px 28px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}.hero .hl{min-width:0;flex:1 1 420px}.hero .hs{margin-left:auto;flex:0 0 auto;margin-top:-18px;flex-wrap:wrap;justify-content:flex-end}
+.hero{padding:40px 24px 28px;border-bottom:1px solid var(--line);position:relative}.hero .hl{min-width:0}.hero .hs{position:absolute;top:14px;right:24px;margin:0;flex-wrap:wrap;justify-content:flex-end}@media (max-width:1000px){.hero{display:flex;flex-direction:column}.hero .hs{position:static;order:-1;width:100%;margin:0 0 14px}}
 .hero h1{margin:0;font-size:clamp(36px,7vw,84px);line-height:.95;font-weight:800;letter-spacing:-.04em}
 .hero p{margin:14px 0 0;color:var(--mute);max-width:56ch}
 .wrap{display:grid;grid-template-columns:340px 1fr;min-height:60vh}
