@@ -262,7 +262,7 @@ const MAPA_MC={"Física|Introdução à Física|Grandezas e medidas|Algarismos s
 const MAPA_BASE=JSON.stringify(TREE);
 function mapaAdd(d,m,t,c){TREE[d]=TREE[d]||{};TREE[d][m]=TREE[d][m]||{};TREE[d][m][t]=TREE[d][m][t]||[];if(c&&!TREE[d][m][t].includes(c))TREE[d][m][t].push(c)}
 function mapaOk(d,m,t,c){const a=TREE[d]&&TREE[d][m]&&TREE[d][m][t];return Array.isArray(a)&&(!c||a.includes(c))}
-const MAPA_V=2,mapaN=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\([^)]*\)/g," ").replace(/\bprimeir[oa]s?\b/g,"1").replace(/\bsegund[oa]s?\b/g,"2").replace(/\bterceir[oa]s?\b/g,"3").replace(/[^a-z0-9 ]+/g," ").trim();
+const MAPA_V=3,MAPA_DISCS=Object.keys(TREE),mapaN=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\([^)]*\)/g," ").replace(/\bprimeir[oa]s?\b/g,"1").replace(/\bsegund[oa]s?\b/g,"2").replace(/\bterceir[oa]s?\b/g,"3").replace(/[^a-z0-9 ]+/g," ").trim();
 const mapaTc=new Map();
 function mapaT(s){let r=mapaTc.get(s);if(!r){r=new Set(mapaN(s).split(" ").filter(w=>w.length>2||/^\d$/.test(w)).map(w=>w.length>4&&/(oes|aes)$/.test(w)?w.slice(0,-3)+"ao":w.length>3&&w.endsWith("s")?w.slice(0,-1):w));mapaTc.set(s,r)}return r}
 function mapaS(A,B){if(!A.size||!B.size)return 0;let i=0;A.forEach(w=>{if(B.has(w))i++});if(!i)return 0;const n=Math.min(A.size,B.size);let s=i/(A.size+B.size-i);if(i===n)s=Math.max(s,n>=2?0.78:0.7);return s}
@@ -276,7 +276,7 @@ function mapaIdx(){
  for(const d in TREE){const L=MAPA_IDX[d]=[];for(const m in TREE[d]){if(m==="A classificar")continue;for(const t in TREE[d][m]){const tt=mapaT(t);L.push({m,t,c:"",tt,ct:null});for(const c of TREE[d][m][t])L.push({m,t,c,tt,ct:mapaT(c)})}}}
  return MAPA_IDX;
 }
-function mapaFuzzy(d,m,t,c){
+function mapaFuzzy(d,m,t,c,th){
  const L=mapaIdx()[d];if(!L)return null;
  const C=c?mapaT(c):null,T=t?mapaT(t):null,M=m?mapaT(m):null;let best=null,bs=0;
  for(const e of L){
@@ -285,7 +285,7 @@ function mapaFuzzy(d,m,t,c){
   else sc=Math.max(C?mapaS(C,e.tt)*0.95:0,T?mapaS(T,e.tt):0,M?mapaS(M,e.tt)*0.8:0);
   if(sc>bs){bs=sc;best=e}
  }
- if(!best||bs<0.6)return null;
+ if(!best||bs<(th||0.6))return null;
  if(!best.c&&c)best=Object.assign({},best,{c:mapaBest(c,TREE[d][best.m][best.t])});
  return [best.m,best.t,best.c];
 }
@@ -295,22 +295,23 @@ function mapaDest(d,m,t,c){
  if(r)return [r[0],r[1],r[2]];
  const x=MAPA_MT[k];
  if(x){const cs=(TREE[d]&&TREE[d][x[0]]&&TREE[d][x[0]][x[1]])||[];return [x[0],x[1],c?mapaBest(c,cs):""]}
- const f=mapaFuzzy(d,m,t,c);if(f)return f;
- return ["A classificar",t?m+" › "+t:m,c||""];
+ const f=mapaFuzzy(d,m,t,c)||mapaFuzzy(d,m,t,c,0.4)||mapaFuzzy(d,m,t,c,0.28);if(f)return f;
+ return ["","",""];
 }
 function mapaMig(q){
  if(q.o?(q.m!=="A classificar"||q.mv===MAPA_V):(!q.d||mapaOk(q.d,q.m,q.t,q.c)))return false;
- const o=q.o||[q.d,q.m,q.t,q.c||""],d=mapaDisc(o[0]),r=mapaDest(d,o[1],o[2],o[3]);
+ const o=q.o||[q.d,q.m,q.t,q.c||""],d=mapaDisc(o[0]);
+ if(!MAPA_DISCS.includes(d)){if(q.o&&q.m==="A classificar"){q.d=o[0];q.m=o[1];q.t=o[2];q.c=o[3];q.mv=MAPA_V;return true}return false}
+ const r=mapaDest(d,o[1],o[2],o[3]);
  if(!q.o)q.o=o;
  q.mv=MAPA_V;q.d=d;q.m=r[0];q.t=r[1];q.c=r[2];
- if(r[0]==="A classificar")mapaAdd(q.d,q.m,q.t,q.c);
  return true;
 }
 function mapaTuple(a){
  const d=a[0],m=a[1],t=a[2],c=a[3]||"";if(!d||!m||!t)return null;
  if(m==="A classificar")return null;
- if(mapaOk(d,m,t,c))return null;
- const r=mapaDest(mapaDisc(d),m,t,c);return r[0]==="A classificar"?[d,r[0],r[1],r[2]]:null;
+ const dd=mapaDisc(d);if(!MAPA_DISCS.includes(dd))return a;
+ return null;
 }
 Q.forEach(mapaMig);
 const K=["banca","disc","mat","top","cont","dif"];
@@ -633,7 +634,7 @@ function merge(x,persist){
  x.Q.forEach(q=>{if(mapaMig(q))ch=true});
  const nt=[],add=b=>{if(b&&!nt.some(y=>y.join()===b.join()))nt.push(b)};
  x.TREE.forEach(a=>{const b=mapaTuple(a);if(a[1]!=="A classificar"&&(!b||b.join()!==a.join()))ch=true;add(b)});
- x.Q.forEach(q=>{if(q.m==="A classificar")add([q.d,q.m,q.t,q.c||""])});
+ x.Q.forEach(q=>{if(q.m&&q.t&&!MAPA_DISCS.includes(mapaDisc(q.d)))add([q.d,q.m,q.t,q.c||""])});
  x.TREE.splice(0,x.TREE.length,...nt);
  x.TREE.forEach(a=>{addTree(...a);if(persist&&!X.TREE.some(b=>b.join()===a.join()))X.TREE.push(a)});
  if(!persist&&ch)setTimeout(()=>{try{save()}catch(e){}},0);
