@@ -256,7 +256,8 @@ const setTema=(t,save=true)=>{root.dataset.theme=t;if(save)try{localStorage.setI
 setTema(tema||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'),false);
 $('#bTema').onclick=()=>setTema(root.dataset.theme==='dark'?'light':'dark');
 /* acompanha o tema do aplicativo */
-addEventListener('storage',e=>{if((e.key==='app-theme-evolucao'||e.key==='config-tema')&&(e.newValue==='light'||e.newValue==='dark'))setTema(e.newValue,false)});
+addEventListener('storage',e=>{if(e.key==='aulas:foco'){try{render()}catch(x){}return}
+ if((e.key==='app-theme-evolucao'||e.key==='config-tema')&&(e.newValue==='light'||e.newValue==='dark'))setTema(e.newValue,false)});
 addEventListener('message',e=>{const d=e.data;if(e.origin===location.origin&&d&&d.type==='app-theme-change'&&(d.theme==='light'||d.theme==='dark'))setTema(d.theme,false)});
 
 /* armazenamento: IndexedDB, com memória como reserva */
@@ -276,12 +277,18 @@ const P=(c,a)=>prog[pk(c,a)]||{};
 /* biblioteca */
 /* resumo para a aba Trilha: quais aulas caem em cada semana e se já foram assistidas */
 function publicar(){try{const r={cursos:cursos.map(c=>({id:c.id,dis:c.dis,mat:c.mat,top:c.top,con:c.con,aulas:c.aulas.map(a=>({nome:a.nome,sem:a.sem??c.sem??'',ok:P(c,a).ok?1:0}))}))};const v=JSON.stringify(r);if(localStorage.getItem('aulas:resumo')!==v)localStorage.setItem('aulas:resumo',v)}catch(e){}}
+let foco=null;function lerFoco(){try{foco=JSON.parse(localStorage.getItem('aulas:foco'))||null}catch(e){foco=null}if(foco&&(!foco.sem||Date.now()-(foco.ts||0)>600000))foco=null}
+const semDe=(c,a)=>+(a.sem??c.sem??'');
+const mesma=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
 function render(){
- publicar();const lib=$('#lib');lib.innerHTML='';
- if(!cursos.length){lib.innerHTML='<section><p class="d">Nenhuma pasta ainda. Clique em “Adicionar pasta”.</p></section>'}
+ publicar();lerFoco();const lib=$('#lib');lib.innerHTML='';
+ if(foco){const b=document.createElement('div');b.className='reco';b.innerHTML='<span></span><button>Mostrar todas as aulas</button>';b.querySelector('span').textContent='Semana '+String(foco.sem).padStart(2,'0')+(foco.dis?' · '+foco.dis:'');b.querySelector('button').onclick=()=>{try{localStorage.removeItem('aulas:foco')}catch(e){}render()};lib.append(b)}
+ if(!cursos.length){lib.insertAdjacentHTML('beforeend','<section><p class="d">Nenhuma pasta ainda. Clique em “Adicionar pasta”.</p></section>')}
  const porDis={};cursos.forEach(c=>(porDis[c.dis]??=[]).push(c));
  Object.keys(porDis).sort((a,b)=>a.localeCompare(b,'pt')).forEach(dis=>{
-  const cs=porDis[dis].sort((a,b)=>(a.mat+a.top+a.con).localeCompare(b.mat+b.top+b.con,'pt',{numeric:true}));
+  if(foco&&foco.dis&&!mesma(dis,foco.dis))return;
+  const cs=porDis[dis].filter(c=>!foco||c.aulas.some(a=>semDe(c,a)===foco.sem)).sort((a,b)=>(a.mat+a.top+a.con).localeCompare(b.mat+b.top+b.con,'pt',{numeric:true}));
+  if(!cs.length)return;
   const tot=cs.reduce((n,c)=>n+c.aulas.length,0),ok=cs.reduce((n,c)=>n+c.aulas.filter(a=>P(c,a).ok).length,0);
   const d=document.createElement('details');d.className='dc';d.open=!atual||atual.c.dis===dis;
   d.innerHTML=`<summary><div class="sh"><b></b><span class="pill">${ok}/${tot} assistidas</span></div><div class="pb"><i style="width:${tot?ok/tot*100:0}%"></i></div></summary>`;
@@ -291,7 +298,7 @@ function render(){
    g.innerHTML='<h4><span></span><span style="display:flex;gap:6px"><button>＋ Vídeo</button><button>Editar</button></span></h4>';
    g.querySelector('span').textContent=[c.mat,c.top,c.con].filter(Boolean).join(' › ')||'Todas as aulas';
    const bs=g.querySelectorAll('h4 button');bs[0].onclick=()=>addVideos(c);bs[1].onclick=()=>abrirDlg(c);
-   c.aulas.forEach(a=>g.append(item(c,a)));d.append(g)});
+   c.aulas.filter(a=>!foco||semDe(c,a)===foco.sem).forEach(a=>g.append(item(c,a)));d.append(g)});
   lib.append(d)});
  proximas();marcaBtn();
 }
