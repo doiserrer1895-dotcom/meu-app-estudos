@@ -149,6 +149,7 @@ tfoot td.ok,tfoot td.late,tfoot td.now{background:var(--btn);border-width:2px}tf
  <div class="card hero"><div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="pr" id="pr" cx="60" cy="60" r="52" style="stroke-dashoffset:326.7"/></svg><div><span class="d" id="pct"></span><span class="sm">do edital</span></div></div>
   <div><div class="stats" id="stats"></div><div class="tl" id="tl"></div></div></div>
  <nav class="tabs" id="tabs"><button data-v="w">Programação</button><button data-v="m">Mapa semanal</button></nav>
+ <div id="inibar"></div>
  <section id="vw"></section>
  <section id="vm" hidden><div class="card mapc"><div class="row" style="flex-wrap:wrap"><div><h3 style="margin:0;font-size:20px">Mapa semanal</h3><span class="sm">Acompanhe o que cada semana reúne.</span></div><div class="seg"><button data-m="qa">Qtde + Acum.</button><button data-m="q">Só Qtde</button><button data-m="a">Só Acum.</button></div></div><div class="tbw"><table id="tb"></table></div><div class="lg"><span><i style="background:color-mix(in srgb,var(--tx) 25%,transparent)"></i>Semana atual</span><span><i style="background:var(--tx)"></i>Concluído</span><span><i style="background:var(--late);border-color:var(--late)"></i>Em atraso</span></div></div></section>
  <div class="card pl"><div class="row" style="flex-wrap:wrap"><div><h3>Planejar</h3><span class="sm">O que cada semana reúne.</span></div></div>
@@ -180,8 +181,8 @@ function videoaulas(w){let r=null;try{r=JSON.parse(localStorage.getItem("aulas:r
 const chk=(k,t,a,on,c="")=>`<label class="chk ${c}"><input type="checkbox" ${a}="${k}"${on?" checked":""}><span>${t}</span></label>`;
 let aberta=0,aba="w",tela=null,ultimo=null;
 function info(w){const cs=cards(w),t=cs.reduce((a,c)=>a+c.q,0),d=cs.reduce((a,c)=>a+(c.v?c.dn:S.done[c.id]?c.q:0),0),x=day((w-1)*7),y=day((w-1)*7+6);
- x.setHours(0,0,0,0);y.setHours(23,59,59,999);const n=new Date(),st=t&&d===t?"ok":t&&n>y?"late":n>=x?"now":"fut";
- return{w,cs,t,d,st,datas:br(x)+" a "+br(y),label:{ok:"Concluída",late:"Em atraso",now:"Semana atual",fut:"Planejada"}[st]}}
+ x.setHours(0,0,0,0);y.setHours(23,59,59,999);const n=new Date(),st=t&&d===t?"ok":!S.started?"fut":t&&n>y?"late":n>=x?"now":"fut";
+ return{w,cs,t,d,st,datas:S.started?br(x)+" a "+br(y):"Sem data",label:{ok:"Concluída",late:"Em atraso",now:"Semana atual",fut:"Planejada"}[st]}}
 function week(W){const i=W[aberta-1],r=REVISAO[aberta]||[];
  return`<div class="nav"><button class="gh" data-open="0">Todas as semanas</button><button class="gh" data-open="${aberta-1}"${aberta===1?" disabled":""}>Semana anterior</button><button class="gh" data-open="${aberta<W.length?aberta+1:0}"${aberta===W.length?" disabled":""}>Próxima semana</button></div>
  <article class="card wk ${i.st}"><div class="row"><div><h2 class="d">Semana ${pad(aberta)}</h2><span class="sm">${i.datas} · ${i.d} de ${i.t} itens</span></div><span class="tag">${i.label}</span></div>
@@ -191,12 +192,13 @@ function week(W){const i=W[aberta-1],r=REVISAO[aberta]||[];
  <section><h3>Revisão</h3>${r.length?r.map((t,j)=>chk("r"+aberta+"-"+j,t,"data-t",S.done["r"+aberta+"-"+j])).join(""):'<p class="none">Sem revisão programada para esta semana.</p>'}</section></div></article>`}
 function paint(){
  if(aberta>QTD.length)aberta=0;
- const W=QTD.map((_,x)=>info(x+1)),sum=f=>W.reduce((a,i)=>a+f(i),0),tot=sum(i=>i.t),feito=sum(i=>i.d),atraso=sum(i=>i.st==="late"?i.t-i.d:0),cur=W.find(i=>{const a=day((i.w-1)*7),b=day(i.w*7);a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Date.now()>=a&&Date.now()<b});
+ const W=QTD.map((_,x)=>info(x+1)),sum=f=>W.reduce((a,i)=>a+f(i),0),tot=sum(i=>i.t),feito=sum(i=>i.d),atraso=sum(i=>i.st==="late"?i.t-i.d:0),cur=!S.started?null:W.find(i=>{const a=day((i.w-1)*7),b=day(i.w*7);a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Date.now()>=a&&Date.now()<b});
  $("#pr").style.strokeDashoffset=326.7*(1-(tot?feito/tot:0));$("#pct").textContent=Math.round(tot?feito/tot*100:0)+"%";
  $("#stats").innerHTML=[["Concluídos",feito,"de "+tot+" itens"],["Faltam",tot-feito,"itens"],["Em atraso",atraso,"itens",atraso?"late":""],["Semana atual",cur?pad(cur.w):"—","de "+pad(W.length)]].map(([n,v,u,c])=>`<div class="st ${c||""}">${n}<span class="d">${v}</span>${u}</div>`).join("");
  $("#tl").innerHTML=W.map(i=>`<button class="${i.st}" data-open="${i.w}"><i style="--p:${(i.t?i.d/i.t*100:0)}%"></i>Sem. ${pad(i.w)}</button>`).join("");
+ $("#inibar").innerHTML=W.length&&!S.started?'<div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap"><div><h3 style="margin:0">Trilha ainda não iniciada</h3><span class="sm">As datas só começam a contar quando você clicar em Iniciar trilha. Até lá nada fica em atraso.</span></div><button class="gh" id="ini">Iniciar trilha hoje</button></div></div>':"";
  const vazio='<div class="card"><p class="none">Nenhuma semana ainda. Na aba Aulas, edite o conteúdo e escolha a semana de cada videoaula: a trilha começa a contar a partir daí.</p><button class="gh" data-aulas="1">Abrir aulas</button></div>';
- $("#vw").innerHTML=!W.length?vazio:aberta?week(W):`<label class="date">Início da trilha<input type="date" id="start" value="${S.start}"></label><div class="grid">${W.map((i,k)=>`<button class="card wc ${i.st}" data-open="${i.w}" style="--k:${k}"><span class="row"><span class="d">Semana ${pad(i.w)}</span><span class="tag">${i.label}</span></span><span class="sm">${i.datas}</span><span class="mini">${i.cs.length?i.cs.map(c=>`<span class="mr"><span class="row">${esc(c.m)}<b>${c.q}</b></span>${c.tp&&c.tp.length?`<small class="sm">${esc(c.tp.join(" · "))}</small>`:""}</span>`).join(""):'<span class="sm">Nada adicionado ainda</span>'}</span><span class="bar"><i style="width:${(i.t?i.d/i.t*100:0)}%"></i></span><span class="row sm"><span>${i.d} de ${i.t} itens${videoaulas(i.w).length?" · "+videoaulas(i.w).length+" videoaulas":""}</span><span>Abrir aulas</span></span></button>`).join("")}</div>`;
+ $("#vw").innerHTML=!W.length?vazio:aberta?week(W):`${S.started?`<label class="date">Início da trilha<input type="date" id="start" value="${S.start}"></label>`:""}<div class="grid">${W.map((i,k)=>`<button class="card wc ${i.st}" data-open="${i.w}" style="--k:${k}"><span class="row"><span class="d">Semana ${pad(i.w)}</span><span class="tag">${i.label}</span></span><span class="sm">${i.datas}</span><span class="mini">${i.cs.length?i.cs.map(c=>`<span class="mr"><span class="row">${esc(c.m)}<b>${c.q}</b></span>${c.tp&&c.tp.length?`<small class="sm">${esc(c.tp.join(" · "))}</small>`:""}</span>`).join(""):'<span class="sm">Nada adicionado ainda</span>'}</span><span class="bar"><i style="width:${(i.t?i.d/i.t*100:0)}%"></i></span><span class="row sm"><span>${i.d} de ${i.t} itens${videoaulas(i.w).length?" · "+videoaulas(i.w).length+" videoaulas":""}</span><span>Abrir aulas</span></span></button>`).join("")}</div>`;
  map(W);
  $("#vw").classList.toggle("enter",tela!==aberta);tela=aberta;
  if(ultimo){const el=$(ultimo);if(el){el.parentElement.classList.add("pop");el.focus({preventScroll:true})}ultimo=null}
@@ -215,6 +217,7 @@ function map(W){
 addEventListener("storage",e=>{if(e.key==="aulas:resumo"){dados();paint();planner()}});
 function view(v){aba=v;const pl=$(".pl");if(pl)pl.style.display=nSemanas()&&v==="w"?"":"none";$("#vw").hidden=v!=="w";$("#vm").hidden=v!=="m";$$("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))}
 document.addEventListener("click",e=>{const b=e.target.closest("button,td[data-open]");if(!b)return;const d=b.dataset;
+ if(b.id==="ini"){S.started=1;S.start=hoje;save();paint();planner();return}
  if(d.aulas){try{if(+d.sem)localStorage.setItem("aulas:foco",JSON.stringify({sem:+d.sem,dis:d.dis||"",ts:Date.now()}));else localStorage.removeItem("aulas:foco")}catch(x){}try{parent.postMessage({type:"app-open-page",page:"aulas"},location.origin)}catch(x){}return}
  if(d.v){if(d.v==="w"&&aba==="w"){aberta=0;paint()}view(d.v)}else if(d.open!==undefined){aberta=+d.open;view("w");paint();$("#tabs").scrollIntoView({behavior:"smooth"})}else if(d.m){S.mode=d.m;save();paint()}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset,v=t.checked;
@@ -234,7 +237,7 @@ const nSemanas=()=>Math.max(0,maxSem(),...S.plan.items.map(x=>x.w||0));
 function dados(){
  QTD.length=0;for(const k in AULAS)delete AULAS[k];
  for(let w=1,N=nSemanas();w<=N;w++)QTD.push(MAT.map((_,m)=>{const l=doCard(w,m);if(l.length)AULAS[w+"-"+m]=l.map(x=>esc(x.t));return l.reduce((a,x)=>a+x.q,0)}));
- if(QTD.length&&!S.created){S.created=1;S.start=hoje;save()}else if(!QTD.length&&S.created){S.created=0;save()}
+ if(!QTD.length&&S.started){S.started=0;save()}
 }
 function planner(sel){
  const N=nSemanas(),pl=$(".pl");if(pl)pl.style.display=N&&aba==="w"?"":"none";
@@ -242,7 +245,7 @@ function planner(sel){
  const w=Math.min(sel||+$("#pw").value||1,N);
  $("#pw").innerHTML=QTD.map((_,i)=>`<option value="${i+1}">Semana ${pad(i+1)}</option>`).join("");$("#pw").value=w;
  const its=S.plan.items.filter(x=>x.w===w).sort((a,b)=>a.d-b.d||a.id-b.id);
- $("#days").innerHTML=`<div class="day"><b>${br(day((w-1)*7))} <span class="sm">a ${br(day((w-1)*7+6))}</span></b>${its.map(x=>`<div class="it">${esc(x.t)}<small>${MAT[x.m]} · ${x.q} ${x.q>1?"itens":"item"}</small><button data-del="${x.id}">Excluir</button></div>`).join("")||'<p class="sm">Nada planejado nesta semana ainda.</p>'}</div>`;
+ $("#days").innerHTML=`<div class="day"><b>${S.started?br(day((w-1)*7))+` <span class="sm">a ${br(day((w-1)*7+6))}</span>`:"Semana "+pad(w)}</b>${its.map(x=>`<div class="it">${esc(x.t)}<small>${MAT[x.m]} · ${x.q} ${x.q>1?"itens":"item"}</small><button data-del="${x.id}">Excluir</button></div>`).join("")||'<p class="sm">Nada planejado nesta semana ainda.</p>'}</div>`;
 }
 function mudou(w){dados();save();paint();planner(w)}
 $("#days").onclick=e=>{const id=+e.target.dataset.del;if(!id)return;
