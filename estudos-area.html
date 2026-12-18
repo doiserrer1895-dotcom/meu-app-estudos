@@ -1172,6 +1172,7 @@ window.__cloudSave=function(state){
  clearTimeout(saveTimer);saveTimer=setTimeout(flushCloudSave,800);
  return true;
 };
+window.__sharedBank={client:()=>client,uid:()=>activeUid,ready:()=>!!(client&&ready&&activeUid)};
 window.__saveQuestionBankCloud=function(data){
  if(!data||!Array.isArray(data.Q)||!data.Q.length)return Promise.resolve(false);
  queuedQuestionBank=data;

@@ -683,10 +683,10 @@ function saved(){
  const el=$("ims2");if(!el)return;
  el.innerHTML=X.PROVAS.length?`<div class="sv"><b>Importações salvas neste navegador</b>${X.PROVAS.map(p=>`<div><span>${esc(p.nome)} · ${p.n} questões</span><button class="idb" data-rm="${esc(p.id)}">Remover</button></div>`).join("")}<button class="idb" id="imex">Exportar tudo (.json)</button></div>`:"";
  el.onclick=e=>{const r=e.target.closest("[data-rm]");
-  if(r){const id=r.dataset.rm,ks=new Set();X.Q.filter(q=>q.prova===id).forEach(q=>{ks.add(q.i);if(q.x)ks.add(q.x)});
+  if(r){const id=r.dataset.rm,ks=new Set(),qids=X.Q.filter(q=>q.prova===id).map(q=>q.id);X.Q.filter(q=>q.prova===id).forEach(q=>{ks.add(q.i);if(q.x)ks.add(q.x)});
    X.Q=X.Q.filter(q=>q.prova!==id);X.PROVAS=X.PROVAS.filter(p=>p.id!==id);
    Q.splice(0,Q.length,...Q.filter(q=>q.prova!==id));PROVAS.splice(0,PROVAS.length,...PROVAS.filter(p=>p.id!==id));
-   ks.forEach(k=>{delete IMG[k];delete X.IMG[k]});Object.keys(ans).forEach(k=>delete ans[k]);save();render();saved();toast("Prova removida")}
+   try{window.__bqCloudRemove&&window.__bqCloudRemove(id,qids,[...ks])}catch(e){}ks.forEach(k=>{delete IMG[k];delete X.IMG[k]});Object.keys(ans).forEach(k=>delete ans[k]);save();render();saved();toast("Prova removida")}
   if(e.target.id==="imex"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(X)],{type:"application/json"}));a.download="banco-importacoes.json";a.click()}};
 }
 function prog(v,msg){$("imb").innerHTML=`<div class="pgw"><b>${esc(msg)}</b><div class="ipb"><i style="width:${Math.round(v*100)}%"></i></div><small>Mantenha esta aba aberta até terminar.</small></div>`}
@@ -758,6 +758,92 @@ function commit(){
 $("imp").onclick=open;
 idb("readonly").then(x=>{if(x&&x.Q){X=Object.assign(X,x);merge({Q:x.Q,IMG:x.IMG,PROVAS:x.PROVAS,TREE:x.TREE},false);render()}}).catch(()=>{});
 window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom,merge,save};
+/* ---------- nuvem compartilhada (Supabase): o que cada conta importa aparece para as outras ---------- */
+{
+ const BK="question-images",LK="bq:cloud:v2:";
+ let busy=false,timer=null,sig="",fails=0,uidNow=null;
+ const host=()=>{let w=window;for(let i=0;i<6;i++){try{if(w.__sharedBank&&w.__sharedBank.ready())return w.__sharedBank}catch(e){}if(w.parent===w)break;w=w.parent}return null};
+ const lget=u=>{try{return JSON.parse(localStorage.getItem(LK+u))||{}}catch(e){return {}}};
+ const lset=(u,o)=>{try{localStorage.setItem(LK+u,JSON.stringify(o))}catch(e){}};
+ const hs=t=>{let x=5381;for(let i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return (x>>>0).toString(36)+t.length};
+ const safe=k=>String(k).replace(/[^A-Za-z0-9._-]/g,c=>"_"+c.charCodeAt(0).toString(16));
+ const path=(u,k)=>u+"/"+safe(k)+".jpg";
+ const isData=v=>typeof v==="string"&&v.startsWith("data:");
+ const toBlob=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc)),cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);cv.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",0.8)};im.onerror=()=>rej(new Error("img"));im.src=src});
+ async function all(c,tb,cols){const out=[];for(let a=0;;a+=1000){const r=await c.from(tb).select(cols).order("id").range(a,a+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)break}return out}
+ async function pull(h,c,rows,provas){
+  const have=new Set(Q.map(q=>q.id)),nq=[],paths=[],pk={};
+  rows.forEach(r=>{if(have.has(r.id)||!r.data)return;nq.push(r.data);Object.entries(r.img_paths||{}).forEach(([k,p])=>{paths.push(p);pk[p]=k})});
+  if(!nq.length)return 0;
+  const IM={};
+  for(let a=0;a<paths.length;a+=100){const r=await c.storage.from(BK).createSignedUrls(paths.slice(a,a+100),86400);if(r.error)throw r.error;(r.data||[]).forEach(x=>{if(x&&x.signedUrl&&pk[x.path])IM[pk[x.path]]=x.signedUrl})}
+  const ids=new Set(nq.map(q=>q.prova)),pv=provas.filter(p=>p.data&&ids.has(p.data.id)).map(p=>p.data);
+  nq.forEach(q=>{if(!pv.some(p=>p.id===q.prova)&&q.prova&&!PROVAS.some(p=>p.id===q.prova))pv.push({id:q.prova,b:q.b||"",ano:0,nome:q.prova,n:nq.filter(y=>y.prova===q.prova).length})});
+  merge({Q:nq,IMG:IM,PROVAS:pv,TREE:[]},false);render();
+  return nq.length;
+ }
+ async function push(h,c,uid,rows){
+  const st=lget(uid),byId={};rows.forEach(r=>byId[r.id]=r);
+  const todo=[];
+  (X.Q||[]).forEach(q=>{const k=hs(JSON.stringify(q)),r=byId[q.id];
+   if(st[q.id]===k)return;
+   if(r&&r.owner!==uid){st[q.id]=k;return}
+   if(r&&hs(JSON.stringify(r.data))===k){st[q.id]=k;return}
+   todo.push({q,k,r})});
+  lset(uid,st);
+  if(!todo.length)return 0;
+  const done=new Set();let n=0;
+  for(let a=0;a<todo.length;a+=4){
+   const grp=todo.slice(a,a+4);
+   await Promise.all(grp.map(async({q,k,r})=>{
+    const ip={};
+    for(const key of [q.i,q.x].filter(Boolean)){
+     const src=(X.IMG||{})[key];
+     if(r&&r.img_paths&&r.img_paths[key]){ip[key]=r.img_paths[key];continue}
+     if(!isData(src)){continue}
+     const p=path(uid,key);ip[key]=p;
+     if(done.has(p))continue;
+     const b=await toBlob(src);
+     const u=await c.storage.from(BK).upload(p,b,{contentType:"image/jpeg",upsert:true});
+     if(u.error)throw u.error;
+     done.add(p)}
+    const res=r?await c.from("shared_questions").update({data:q,img_paths:ip,updated_at:new Date().toISOString()}).eq("id",q.id):await c.from("shared_questions").upsert({id:q.id,owner:uid,data:q,img_paths:ip},{onConflict:"id",ignoreDuplicates:true});
+    if(res.error)throw res.error;
+    st[q.id]=k;n++}));
+   lset(uid,st);
+   if(todo.length>8&&(a/4)%10===0)toast("Enviando para a nuvem: "+Math.min(a+4,todo.length)+" de "+todo.length)}
+  const mine=(X.PROVAS||[]).filter(p=>{const sk="p:"+p.id,k=hs(JSON.stringify(p));return st[sk]!==k});
+  for(const p of mine){const r=await c.from("shared_provas").upsert({id:p.id,owner:uid,data:p},{onConflict:"id",ignoreDuplicates:true});if(r.error)throw r.error;st["p:"+p.id]=hs(JSON.stringify(p))}
+  lset(uid,st);
+  if(todo.length>8)toast("Banco sincronizado com a nuvem");
+  return n;
+ }
+ async function sync(){
+  if(busy)return;const h=host();if(!h)return;busy=true;
+  try{
+   const c=h.client(),uid=h.uid();uidNow=uid;
+   const [rows,provas]=await Promise.all([all(c,"shared_questions","id,owner,data,img_paths"),all(c,"shared_provas","id,owner,data")]);
+   await pull(h,c,rows,provas);
+   await push(h,c,uid,rows);
+   fails=0;
+  }catch(e){fails++;console.warn("Banco compartilhado:",e&&e.message||e)}
+  busy=false;
+ }
+ const later=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
+ window.__bqCloudRemove=async(prova,qids,keys)=>{
+  const h=host();if(!h)return;try{
+   const c=h.client(),uid=h.uid(),st=lget(uid);
+   if(qids.length)await c.from("shared_questions").delete().in("id",qids);
+   await c.from("shared_provas").delete().eq("id",prova);
+   const ps=keys.map(k=>path(uid,k));if(ps.length)await c.storage.from(BK).remove(ps);
+   qids.forEach(i=>delete st[i]);delete st["p:"+prova];lset(uid,st);
+  }catch(e){console.warn("Remoção na nuvem:",e&&e.message||e)}
+ };
+ setTimeout(sync,3000);
+ setInterval(()=>{const g=(X.Q||[]).length+":"+(X.PROVAS||[]).length;if(g!==sig){const first=sig==="";sig=g;if(!first)later(2500)}},4000);
+ setInterval(()=>{if(!document.hidden)sync()},180000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)later(800)});
+}
 /* Backup e restauração das questões importadas (guardadas só neste navegador). */
 {
  const isData=v=>typeof v==="string"&&v.startsWith("data:");
