@@ -761,7 +761,8 @@ window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom,merge,save};
 /* ---------- nuvem compartilhada (Supabase): o que cada conta importa aparece para as outras ---------- */
 {
  const BK="question-images",LK="bq:cloud:v2:";
- let busy=false,timer=null,sig="",fails=0,uidNow=null;
+ let busy=false,busyAt=0,timer=null,sig="",fails=0,uidNow=null;const skip=new Set();
+ const tmo=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||"tempo esgotado")),ms))]);
  const host=()=>{let w=window;for(let i=0;i<6;i++){try{if(w.__sharedBank&&w.__sharedBank.ready())return w.__sharedBank}catch(e){}if(w.parent===w)break;w=w.parent}return null};
  const lget=u=>{try{return JSON.parse(localStorage.getItem(LK+u))||{}}catch(e){return {}}};
  const lset=(u,o)=>{try{localStorage.setItem(LK+u,JSON.stringify(o))}catch(e){}};
@@ -792,10 +793,10 @@ window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom,merge,save};
    todo.push({q,k,r})});
   lset(uid,st);
   if(!todo.length)return 0;
-  const done=new Set();let n=0;
+  const done=new Set(),bad=[];let n=0;
   for(let a=0;a<todo.length;a+=4){
-   const grp=todo.slice(a,a+4);
-   await Promise.all(grp.map(async({q,k,r})=>{
+   const grp=todo.slice(a,a+4).filter(it=>!skip.has(it.q.id));
+   await Promise.all(grp.map(async({q,k,r})=>{try{
     const ip={};
     for(const key of [q.i,q.x].filter(Boolean)){
      const src=(X.IMG||{})[key];
@@ -803,23 +804,24 @@ window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom,merge,save};
      if(!isData(src)){continue}
      const p=path(uid,key);ip[key]=p;
      if(done.has(p))continue;
-     const b=await toBlob(src);
-     const u=await c.storage.from(BK).upload(p,b,{contentType:"image/jpeg",upsert:true});
+     const b=await tmo(toBlob(src),20000,"imagem não abriu");
+     const u=await tmo(c.storage.from(BK).upload(p,b,{contentType:"image/jpeg",upsert:true}),90000,"envio demorou");
      if(u.error)throw u.error;
      done.add(p)}
     const res=r?await c.from("shared_questions").update({data:q,img_paths:ip,updated_at:new Date().toISOString()}).eq("id",q.id):await c.from("shared_questions").upsert({id:q.id,owner:uid,data:q,img_paths:ip},{onConflict:"id",ignoreDuplicates:true});
     if(res.error)throw res.error;
-    st[q.id]=k;n++}));
+    st[q.id]=k;n++}catch(e){skip.add(q.id);bad.push([q.id,(e&&(e.message||e.error_description))||String(e)])}}));
    lset(uid,st);
    if(todo.length>8&&(a/4)%10===0)toast("Enviando para a nuvem: "+Math.min(a+4,todo.length)+" de "+todo.length)}
   const mine=(X.PROVAS||[]).filter(p=>{const sk="p:"+p.id,k=hs(JSON.stringify(p));return st[sk]!==k});
   for(const p of mine){const r=await c.from("shared_provas").upsert({id:p.id,owner:uid,data:p},{onConflict:"id",ignoreDuplicates:true});if(r.error)throw r.error;st["p:"+p.id]=hs(JSON.stringify(p))}
   lset(uid,st);
-  if(todo.length>8)toast("Banco sincronizado com a nuvem");
+  if(bad.length){console.warn("Banco compartilhado: não enviou",bad);toast("Não consegui enviar "+bad.length+" questão(ões): "+bad[0][0]+" – "+bad[0][1])}
+  else if(todo.length>8)toast("Banco sincronizado com a nuvem");
   return n;
  }
  async function sync(){
-  if(busy)return;const h=host();if(!h)return;busy=true;
+  if(busy&&Date.now()-busyAt<300000)return;const h=host();if(!h)return;busy=true;busyAt=Date.now();
   try{
    const c=h.client(),uid=h.uid();uidNow=uid;
    const [rows,provas]=await Promise.all([all(c,"shared_questions","id,owner,data,img_paths"),all(c,"shared_provas","id,owner,data")]);
