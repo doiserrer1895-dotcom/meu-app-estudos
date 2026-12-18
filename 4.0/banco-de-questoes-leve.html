@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stats{display:flex;gap:20px;align-items:center}
 .stat{text-align:right;line-height:1.1}.stat strong{display:block;font-size:20px;font-weight:800}.stat span{font-size:12px;color:var(--mute)}
 .ico{border:1px solid var(--line);background:none;border-radius:999px;width:36px;height:36px}
-.hero{padding:40px 24px 28px;border-bottom:1px solid var(--line)}
+.hero{padding:40px 24px 28px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}.hero .hl{min-width:0;flex:1 1 420px}.hero .hs{margin-left:auto;flex:0 0 auto;margin-top:-18px;flex-wrap:wrap;justify-content:flex-end}
 .hero h1{margin:0;font-size:clamp(36px,7vw,84px);line-height:.95;font-weight:800;letter-spacing:-.04em}
 .hero p{margin:14px 0 0;color:var(--mute);max-width:56ch}
 .wrap{display:grid;grid-template-columns:340px 1fr;min-height:60vh}
@@ -178,7 +178,7 @@ button,.chip,.opt,.tb{touch-action:manipulation}
  .stats{width:100%;justify-content:space-between;gap:8px}
  .stat strong{font-size:16px}.stat span{font-size:10px}
  .ico{width:32px;height:32px}.ico.imp{padding:0 10px;font-size:12px}
- .hero{padding:16px 12px 14px}
+ .hero{padding:16px 12px 14px}.hero .hs{margin:0;width:100%;justify-content:space-between;order:-1}
  .hero h1{font-size:clamp(26px,8.5vw,36px);line-height:1}
  .hero p{font-size:13px;margin-top:8px}
  .marq{display:none}
@@ -217,19 +217,16 @@ button,.chip,.opt,.tb{touch-action:manipulation}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="crumb"><span>Estudos</span><span>/</span><b>Banco de Questões</b></div>
-  <div class="stats">
+<div class="prog"><i id="pg"></i></div>
+<section class="hero">
+  <div class="hl"><h1>Banco de<br>Questões</h1>
+  <p>Filtre por banca, disciplina, matéria, tópico e conteúdo específico. Cada escolha afunila a próxima, até chegar na questão certa.</p></div>
+  <div class="stats hs">
     <div class="stat"><strong id="sStreak">0</strong><span>sequência</span></div>
     <div class="stat"><strong id="sAns">0</strong><span>respondidas</span></div>
     <div class="stat"><strong id="sAcc">0%</strong><span>de acerto</span></div>
-    <button class="ico imp" id="imp" title="Importar prova em PDF">⇪ Importar PDF</button><button class="ico imp" id="bkx" title="Baixar um backup de todas as suas questões importadas">⇩ Backup</button><button class="ico imp" id="bkr" title="Restaurar questões de um arquivo de backup">⇧ Restaurar</button><button class="ico" id="theme" aria-label="Alternar tema">◐</button>
+    <button class="ico imp" id="imp" title="Importar prova em PDF">⇪ Importar PDF</button><button class="ico" id="theme" aria-label="Alternar tema">◐</button>
   </div>
-</header>
-<div class="prog"><i id="pg"></i></div>
-<section class="hero">
-  <h1>Banco de<br>Questões</h1>
-  <p>Filtre por banca, disciplina, matéria, tópico e conteúdo específico. Cada escolha afunila a próxima, até chegar na questão certa.</p>
 </section>
 <div class="marq"><div id="mq"></div></div>
 <section class="dist"><div class="dh"><b id="dTot"></b><span>questões no banco, por disciplina</span></div><div class="dbar" id="dbar"></div><div class="dleg" id="dleg"></div></section>
@@ -889,11 +886,11 @@ window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom,merge,save};
   };
   r.readAsText(file);
  }
- $("bkx").addEventListener("click",download);
+ {const bx=$("bkx");if(bx)bx.addEventListener("click",download)}
  const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";inp.hidden=true;
  inp.addEventListener("change",()=>{if(inp.files[0])restore(inp.files[0]);inp.value=""});
  document.body.appendChild(inp);
- $("bkr").addEventListener("click",()=>inp.click());
+ {const br=$("bkr");if(br)br.addEventListener("click",()=>inp.click())}
 }
 })();
 </script>
