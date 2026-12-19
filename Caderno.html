@@ -1503,7 +1503,7 @@ function popCaneta(){
 }
 /* ---------- Ferramenta Folha: modelos de papel (do arquivo Folha.html) ---------- */
 const MMPX=794/210;
-const FL=[['blank','Em branco (sem pauta)'],['f_lined','Pautada'],['f_lined_l','Pautada larga'],['f_grid','Quadriculada'],['f_grid_l','Quadriculada grande'],['mm','Milimetrada'],['cart2','Plano cartesiano (com malha)'],['iso','Isométrica'],['enem','Folha de redação (Enem)']];
+const FL=[['blank','Em branco (sem pauta)'],['f_lined_l','Pautada larga'],['f_grid','Quadriculada'],['cart2','Plano cartesiano (com malha)'],['enem','Folha de redação (Enem)']];
 const FLB=new Set(FL.map(x=>x[0]).filter(k=>k!=='blank'));
 const flA4=()=>!!P&&(P.fmt==='a4'||P.fmt==='a4p');
 const flMarginX=()=>flA4()?-A4W/2+25*MMPX:0;
