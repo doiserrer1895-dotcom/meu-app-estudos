@@ -186,6 +186,14 @@ body.dkon #zc{right:calc(min(284px,100vw) + 14px)}
 /* ---------- área "Escreva aqui": escrita à mão que vira texto alinhado na folha ---------- */
 .wpad{position:absolute;left:12px;right:12px;bottom:12px;height:var(--wph,196px);z-index:30;background:#f7f7f8;border:1px solid #d9d9dd;color:#111;border-radius:18px;box-shadow:0 8px 30px #0006;display:flex;flex-direction:column;overflow:hidden}
 body.dkon .wpad{right:calc(min(284px,100vw) + 12px)}
+.wbx{position:absolute;z-index:29;box-sizing:border-box;border:1.5px dashed #3b82f6;background:rgba(59,130,246,.07);border-radius:6px;pointer-events:none}
+.wbx .wbp{position:absolute;inset:0;display:grid;place-items:center;padding:6px;text-align:center;font:600 13px Inter,system-ui,sans-serif;color:#3b82f6;opacity:.85;overflow:hidden}
+.wbx .wbt{position:absolute;left:-2px;bottom:100%;margin-bottom:5px;display:flex;align-items:center;gap:4px;pointer-events:auto;background:rgba(20,20,24,.94);color:#fff;border:1px solid #3a3a40;border-radius:12px;padding:3px 4px;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 16px #0007}
+.wbx.below .wbt{bottom:auto;top:100%;margin:5px 0 0}
+.wbx .wbt b{padding:5px 8px;cursor:grab;touch-action:none;user-select:none}
+.wbx .wbt button{width:30px;height:28px;border-radius:9px;background:transparent;color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
+.wbx .wbt button:hover{background:#2e2e34}
+.wbx .wbr{position:absolute;right:-11px;bottom:-11px;width:24px;height:24px;border-radius:50%;background:#3b82f6;border:2px solid #fff;pointer-events:auto;cursor:nwse-resize;touch-action:none;box-shadow:0 2px 8px #0006}
 .wph{height:42px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #e1e1e5}
 .wph .sp{flex:1}.wph .st{font:600 12px Inter,system-ui,sans-serif;color:#6d6d73;padding-left:6px}
 .wph button{width:38px;height:32px;border-radius:10px;border:0;background:transparent;color:#333;font:500 20px/1 system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -1323,7 +1331,7 @@ function wpFont(){const f=slotFont('tx',1)||curFont,k=(FMAP.get(f)||{k:1}).k||1;
 function wpCur(){let c=WP.cur.get(P);if(!c){const x=(-P.cam.x+40)/P.cam.z,y=(-P.cam.y+40)/P.cam.z;c={x,y,x0:x};WP.cur.set(P,c)}return c}
 function wpMark(){const m=$('#wcur');if(!m)return;if(!P||$('#ed').hidden){m.style.display='none';return}
   const c=wpCur(),z=P.cam.z,{fs}=wpFont();m.style.display='block';m.style.left=(c.x*z+P.cam.x)+'px';m.style.top=(c.y*z+P.cam.y)+'px';m.style.height=(fs*1.3*z)+'px';m.style.width=Math.max(150,fs*5*z)+'px'}
-function wpTick(){if(!WP.on){WP.raf=0;return}if(!WP.el||!WP.el.isConnected){WP.el=null;wpBuild()}
+function wpTick(){if(!WP.on||WP.mode==='box'){WP.raf=0;return}if(!WP.el||!WP.el.isConnected){WP.el=null;wpBuild()}
   if(P&&WP.el){const c=WP.cur.get(P),k=P.cam.x+','+P.cam.y+','+P.cam.z+','+(c?c.x+','+c.y:'')+','+$('#ed').hidden+','+AUTO.scale+','+paper;if(k!==WP.k){WP.k=k;wpMark();wpTheme()}}
   WP.raf=requestAnimationFrame(wpTick)}
 const wpDelay=()=>Math.min(AUTO.delay||900,650);
@@ -1373,7 +1381,12 @@ function wpBuild(){const st=$('#stage');if(!st||$('#wpad'))return;
    h.onpointermove=e=>{if(!r)return;AUTO.scale=Math.max(.4,Math.min(3,r.s*Math.max(.2,(r.hh+e.clientY-r.y)/r.hh)));wpMark()};
    h.onpointerup=h.onpointercancel=()=>{if(!r)return;r=null;saveAuto();toast('Tamanho da letra: '+Math.round(AUTO.scale*100)+'%')}}
   wpTheme();wpRedraw();wpMark()}
-function wpToggle(on){WP.on=on==null?!WP.on:!!on;document.body.classList.toggle('wpon',WP.on);try{localStorage.setItem('cad-wpad',WP.on?'1':'0')}catch(e){}
+function wpToggle(on){WP.on=on==null?!WP.on:!!on;try{localStorage.setItem('cad-wpad',WP.on?'1':'0')}catch(e){}
+  if(WP.mode==='box'){document.body.classList.remove('wpon');
+    if(WP.on){if(!$('#ed').hidden&&P)wbBuild();if(!PENK.slice(0,2).includes(tool))setTool(PENK.slice(0,2).includes(lastPen)?lastPen:'pen');if(!WB.raf)WB.raf=requestAnimationFrame(wbTick)}
+    else wbOff();
+    const rb=document.querySelector('#dkr [data-wp]');if(rb)rb.classList.toggle('on',WP.on);return}
+  document.body.classList.toggle('wpon',WP.on);
   if(WP.on){if(!$('#ed').hidden&&P){wpBuild();const c=wpCur(),z=P.cam.z,sx=c.x*z+P.cam.x,sy=c.y*z+P.cam.y;if(sx<0||sy<0||sx>CW-60||sy>CH-80){c.x=(-P.cam.x+40)/z;c.y=(-P.cam.y+40)/z;c.x0=c.x}}if(!WP.raf)WP.raf=requestAnimationFrame(wpTick)}
   else{clearTimeout(WP.t);WP.strokes=[];WP.pen=null;const a=$('#wpad'),b=$('#wcur');if(a)a.remove();if(b)b.remove()}
   const rl=document.querySelector('#dkr [data-wp]');if(rl)rl.classList.toggle('on',WP.on)}
@@ -1406,6 +1419,78 @@ async function wpInsert(txt){
   pushUndo();page.strokes.push(...objs);c.x=x+sp;c.y=y;wpFollow(page,c);
   WP.hist.push({page,objs,before});if(WP.hist.length>40)WP.hist.shift();
   render();changed();wpMark()}
+
+/* ---------- Escreva aqui em QUADRADO: escreva em qualquer parte da folha, o texto corrigido entra no quadrado ---------- */
+WP.mode=(()=>{try{return localStorage.getItem('cad-wpmode')==='pad'?'pad':'box'}catch(e){return'box'}})();
+const WB={g:[],t:0,last:0,busy:0,raf:0,page:null,boxes:new Map(),k:'',warn:0};
+function wpSetMode(m){const was=WP.on;if(was)wpToggle(false);WP.mode=m==='pad'?'pad':'box';try{localStorage.setItem('cad-wpmode',WP.mode)}catch(e){}if(was)wpToggle(true)}
+function wbGet(page){let b=WB.boxes.get(page);if(!b){let sz={w:380,h:130};try{const j=JSON.parse(localStorage.getItem('cad-wbsz')||'null');if(j&&j.w>=60&&j.h>=40)sz=j}catch(e){}
+  const z=page.cam.z;b={id:uid(),x:(-page.cam.x+60)/z,y:(-page.cam.y+90)/z,w:sz.w,h:sz.h,txt:'',cap:false,col:'#ffffff'};WB.boxes.set(page,b)}return b}
+function wbSync(page,b){const tg=page.strokes.filter(s=>s.bx===b.id);b.txt=tg.length?(tg[0].bxt||b.txt):'';b.cap=/[.!?]\s*$/.test(b.txt)}
+function wbBuild(){const st=$('#stage');if(!st||$('#wbx')||!P)return;
+  const d=document.createElement('div');d.className='wbx';d.id='wbx';
+  d.innerHTML='<div class="wbt"><b id="wbm" title="Arraste para mover o quadrado">✥ Escreva aqui</b><button id="wbn" title="Fixar este texto e abrir um quadrado novo ao lado" aria-label="Novo quadrado">＋</button><button id="wbc" title="Limpar o texto do quadrado" aria-label="Limpar">⌫</button><button id="wbq" title="Fechar o Escreva aqui" aria-label="Fechar">✕</button></div><div class="wbp" id="wbph">Escreva em qualquer parte da folha e o texto entra aqui</div><i class="wbr" id="wbr" title="Arraste para aumentar ou diminuir (a letra acompanha o tamanho)"></i>';
+  st.appendChild(d);
+  const rect=()=>st.getBoundingClientRect(),cur=()=>wbGet(P);
+  const live=b=>{wbLayout(P,b);render();wbMark()};
+  const drag=(h,start,move,end)=>{let r=null;h.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();e.stopPropagation();try{h.setPointerCapture(e.pointerId)}catch(x){}const b=cur();wbSync(P,b);if(b.txt)pushUndo();r=start(e,b)};
+    h.onpointermove=e=>{if(!r)return;const b=cur(),R=rect(),z=P.cam.z;move(r,b,(e.clientX-R.left-P.cam.x)/z,(e.clientY-R.top-P.cam.y)/z)};
+    h.onpointerup=h.onpointercancel=()=>{if(!r)return;r=null;end(cur())}};
+  drag(d.querySelector('#wbm'),(e,b)=>{const R=rect(),z=P.cam.z;return{ox:(e.clientX-R.left-P.cam.x)/z-b.x,oy:(e.clientY-R.top-P.cam.y)/z-b.y}},(r,b,x,y)=>{b.x=x-r.ox;b.y=y-r.oy;live(b)},b=>{changed()});
+  drag(d.querySelector('#wbr'),(e,b)=>({}),(r,b,x,y)=>{b.w=Math.max(60,Math.min(2000,x-b.x));b.h=Math.max(40,Math.min(1600,y-b.y));live(b)},b=>{try{localStorage.setItem('cad-wbsz',JSON.stringify({w:Math.round(b.w),h:Math.round(b.h)}))}catch(e){}changed()});
+  d.querySelector('#wbn').onclick=()=>{const b=cur();wbSync(P,b);if(!b.txt){toast('Escreva algo no quadrado primeiro.');return}b.id=uid();b.txt='';b.cap=false;b.x+=b.w+16;if((b.x+b.w)*P.cam.z+P.cam.x>CW){b.x-=b.w+16;b.y+=b.h+16}wbMark();toast('Texto fixado. Quadrado novo pronto.')};
+  d.querySelector('#wbc').onclick=()=>{const b=cur();wbSync(P,b);if(!b.txt)return;pushUndo();P.strokes=P.strokes.filter(s=>s.bx!==b.id);b.txt='';b.cap=false;render();changed();wbMark()};
+  d.querySelector('#wbq').onclick=()=>wpToggle(false);
+  wbMark()}
+function wbOff(){clearTimeout(WB.t);WB.g=[];WB.raf=0;const a=$('#wbx');if(a)a.remove()}
+function wbMark(){const m=$('#wbx');if(!m)return;if(!P||$('#ed').hidden){m.style.display='none';return}
+  const b=wbGet(P),z=P.cam.z,l=b.x*z+P.cam.x,t=b.y*z+P.cam.y;m.style.display='block';m.style.left=l+'px';m.style.top=t+'px';m.style.width=b.w*z+'px';m.style.height=b.h*z+'px';m.classList.toggle('below',t<44);
+  const ph=m.querySelector('#wbph');if(ph)ph.hidden=!!(b.txt||WB.g.length)}
+function wbTick(){if(!WP.on||WP.mode!=='box'){WB.raf=0;return}
+  if(P&&!$('#ed').hidden){if(!$('#wbx'))wbBuild();const b=wbGet(P),k=P.cam.x+','+P.cam.y+','+P.cam.z+','+b.x+','+b.y+','+b.w+','+b.h+','+WB.g.length+','+(b.txt?1:0);if(k!==WB.k){WB.k=k;wbMark()}}
+  else{const m=$('#wbx');if(m)m.style.display='none'}
+  WB.raf=requestAnimationFrame(wbTick)}
+/* acha o maior tamanho de letra que cabe no quadrado (o quadrado manda no tamanho da letra) */
+function wbLayout(page,b){
+  page.strokes=page.strokes.filter(s=>s.bx!==b.id);if(!b.txt)return;
+  const f=wpFont().f,css=fontCSS(f),words=b.txt.split(/\s+/).filter(Boolean),pad=Math.max(4,Math.min(12,b.h*.07)),W=Math.max(20,b.w-pad*2),H=Math.max(14,b.h-pad*2);
+  const fit=fs=>{MC.font=fs+'px '+css;MC.textBaseline='top';const lh=fs*1.4,lines=[];let ln='';
+    for(const w of words){const t=ln?ln+' '+w:w;if(ln&&MC.measureText(t).width>W){lines.push(ln);ln=w}else ln=t}
+    if(ln)lines.push(ln);return{fs,lh,lines,ok:lines.length*lh<=H+.5&&lines.every(l=>MC.measureText(l).width<=W+.5)}};
+  let lo=8,hi=Math.max(9,Math.min(H/1.25,180)),best=fit(lo);
+  for(let i=0;i<16;i++){const mid=(lo+hi)/2,r=fit(mid);if(r.ok){lo=mid;best=r}else hi=mid}
+  const r=best.ok?best:fit(8);
+  r.lines.forEach((line,i)=>page.strokes.push({t:'text',x:b.x+pad,y:b.y+pad+i*r.lh,s:line,c:b.col,w:r.fs,f,bx:b.id,bxt:b.txt}))}
+function wbAdd(s){WB.page=P;WB.g.push(s);WB.last=Date.now();clearTimeout(WB.t);WB.t=setTimeout(wbRun,wpDelay());wbMark()}
+async function wbRun(){
+  if(drawing||ptrs.size||WB.busy||Date.now()-WB.last<wpDelay()-30){WB.t=setTimeout(wbRun,200);return}
+  const page=WB.page,g=WB.g.filter(s=>P===page&&P.strokes.includes(s));WB.g=[];if(!g.length){wbMark();return}
+  WB.busy=1;try{for(const ln of hwLines(g))await wbOne(ln,page)}catch(e){}WB.busy=0;wbMark();if(WB.g.length)WB.t=setTimeout(wbRun,wpDelay())}
+async function wbOne(ln,page){
+  if(!WP.on||WP.mode!=='box')return;
+  const bb=ln.reduce((r,s)=>{const b=bnds(s);return[Math.min(r[0],b[0]),Math.min(r[1],b[1]),Math.max(r[2],b[2]),Math.max(r[3],b[3])]},[1e9,1e9,-1e9,-1e9]);
+  const W=bb[2]-bb[0],H=bb[3]-bb[1],z=page.cam.z,rw=W*z,rh=H*z;
+  if(hwShape(ln))return;
+  let txt='';
+  if(ln.length<=2&&rw<16&&rh<16)txt='.';else if(ln.length===1&&rw<18&&rh>=rw*1.5&&rh<46)txt=',';
+  if(!txt){
+    if(W<6||H<6)return;
+    const mk=k=>{let t=0;return ln.map(s=>{const xs=[],ys=[],ts=[];s.pts.forEach(q=>{xs.push(Math.round(((q[0]-bb[0])*k+10)*10)/10);ys.push(Math.round(((q[1]-bb[1])*k+10)*10)/10);ts.push(t);t+=12});t+=250;return[xs,ys,ts]})};
+    const ks=[110,170].map(h=>Math.max(.3,Math.min(5,h/H)));
+    const rs=await Promise.all(ks.map(k=>hwRecog(mk(k),W*k+20,H*k+20)));
+    const lsts=rs.filter(x=>x.c).map(x=>x.c),err=(rs.find(x=>x.err)||{}).err||'';
+    if(lsts.length)txt=smartText(lsts);
+    if(!txt){try{const o=await hwOcr(ln,bb);if(o)txt=smartText(o)}catch(e){}}
+    if(!txt){if(Date.now()-WB.warn>8000){WB.warn=Date.now();toast('Não consegui ler o que você escreveu'+(err?': '+err:'')+'. Tente escrever de novo.')}return}}
+  await wbApply(ln,txt,page)}
+async function wbApply(ln,txt,page){
+  if(P!==page||!WP.on)return;const b=wbGet(page);wbSync(page,b);const f=wpFont().f;
+  loadFont(f);try{await document.fonts.load('40px '+fontCSS(f),txt)}catch(e){}
+  if(P!==page)return;ln=ln.filter(s=>page.strokes.includes(s));if(!ln.length)return;
+  learnWords(txt,1);txt=applySty(txt,AUTO.sty.tx==='cap'||AUTO.sty.tx==='low'?AUTO.sty.tx:'for');
+  const lead=/^[,.;:!?)\]»”]/.test(txt);if(b.cap&&!lead)txt=txt.replace(/^\p{Ll}/u,m=>m.toLocaleUpperCase('pt-BR'));
+  b.cap=/[.!?]\s*$/.test(txt);b.col=ln[0].c||b.col;b.txt=b.txt?(lead?b.txt+txt:b.txt+' '+txt):txt;
+  pushUndo();const set=new Set(ln);page.strokes=page.strokes.filter(s=>!set.has(s));wbLayout(page,b);render();changed();wbMark()}
 
 /* ---------- Ferramentas (mover / texto) ---------- */
 function popTools(){
@@ -1729,6 +1814,7 @@ function popFonts(){
         ${AUTO.txt&&!FONTS.some(f=>f.user)?'<p class="cn-d" style="margin-top:12px">Dica: escolha ou baixe uma fonte na aba Fontes.</p>':''}</div>
         <div class="cn-sec"><h4>Mais opções</h4>
         <button class="cn-sw${WP.on?' on':''}" data-wpt><i></i><span>Escreva aqui: sua letra vira texto alinhado</span></button>
+        <button class="cn-sw${WP.mode==='box'?' on':''}" data-wpm><i></i><span>Escreva aqui em quadrado: escreva em qualquer parte e o texto entra no quadrado</span></button>
         <button class="cn-sw${AUTO.align?' on':''}" data-cnau="align"><i></i><span>Alinhar e espaçar a escrita (mesma linha e altura)</span></button>
         <button class="cn-sw${AUTO.caps?' on':''}" data-cnau="caps"><i></i><span>Todo título em MAIÚSCULAS</span></button>
         <button class="cn-sw${AUTO.shp?' on':''}" data-cnau="shp"><i></i><span>Retas e figuras ficam perfeitas</span></button>
@@ -1748,6 +1834,7 @@ function popFonts(){
     click:(e,st)=>{let b;
       if(e.target.closest('[data-diag]')){hwDiag();return}
       if(e.target.closest('[data-wpt]')){wpToggle();st.paint(1);return}
+      if(e.target.closest('[data-wpm]')){wpSetMode(WP.mode==='box'?'pad':'box');st.paint(1);return}
       if(b=e.target.closest('[data-cnau]')){const k=b.dataset.cnau;AUTO[k]=!AUTO[k];saveAuto();autoBadge();if(k==='txt')hwReset();st.paint(1);return}
       if(b=e.target.closest('[data-cnfs]')){st.fsub=b.dataset.cnfs;st.paint(1);return}
       if(e.target.closest('[data-cnimp]')){const inp=document.createElement('input');inp.type='file';inp.accept='.ttf,.otf,.woff,.woff2,.zip';inp.multiple=true;
@@ -2259,7 +2346,8 @@ function up(e){
   lastRaw=null;
   if(AUTO.shp&&s.t==='pen'&&(s.m==='pen'||s.m==='pencil')){const r=snapShape(s);if(r)s=r}
   pushUndo();P.strokes.push(s);
-  if(AUTO.txt&&s.t==='pen'&&(s.m==='pen'||s.m==='pencil'))hwAdd(s);
+  if(WP.on&&WP.mode==='box'&&s.t==='pen'&&(s.m==='pen'||s.m==='pencil'))wbAdd(s);
+  else if(AUTO.txt&&s.t==='pen'&&(s.m==='pen'||s.m==='pencil'))hwAdd(s);
   render();changed();
 }
 function wheel(e){e.preventDefault();const c=P.cam;

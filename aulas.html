@@ -33,6 +33,9 @@ button{font:600 14px 'Chivo',sans-serif;cursor:pointer;color:inherit;background:
 /* player */
 .stage{position:relative;background:#000;aspect-ratio:16/9;color:#fff;user-select:none;overflow:hidden}
 .stage:fullscreen{aspect-ratio:auto;width:100vw;height:100vh}
+.stage.pip::after{content:"Reproduzindo na janela flutuante";position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#9a9aa0;font:600 15px system-ui,sans-serif;pointer-events:none}
+.stage.pip .ctl,.stage.pip .big{z-index:2}
+#bPip.on{color:var(--acc,#fff);background:rgba(255,255,255,.16)}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .vazio{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;padding:20px;color:#aaa}
 .vazio .bt{justify-self:center;color:#000;background:#f2f2ee;border-color:#f2f2ee}
@@ -175,6 +178,7 @@ dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
     <span class="sp"></span>
     <button class="velb" id="bVel" aria-label="Velocidade">1x</button>
     <button class="ib" id="bNext2" aria-label="Próxima aula"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h3v14h-3z"/></svg></button>
+    <button class="ib" id="bPip" aria-label="Minimizar em janela flutuante (P)" title="Minimizar: janela flutuante (P)"></button>
     <button class="ib" id="bFull" aria-label="Tela cheia (F)"></button>
    </div>
   </div>
@@ -504,6 +508,17 @@ $('#bNext').onclick=irProx;$('#bNext2').onclick=irProx;
 const temVideo=()=>{if(!v.src){toast('Escolha uma aula na biblioteca.');return false}return true};
 const play=()=>{if(temVideo())v.paused?v.play():v.pause()};
 const ui=()=>{$('#bPlay').innerHTML=v.paused?I.play:I.pause;stage.classList.toggle('tocando',!v.paused);$('#bMute').innerHTML=v.muted||!v.volume?I.mute:I.vol;$('#bFull').innerHTML=document.fullscreenElement?I.sair:I.full;const p=(v.muted?0:v.volume)*100;$('#vol').style.setProperty('--p',p+'%')};
+I.pip='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="5.5" rx="1" fill="currentColor" stroke="none"/></svg>';
+$('#bPip').innerHTML=I.pip;
+async function mini(){
+ if(!temVideo())return;
+ if(!document.pictureInPictureEnabled||v.disablePictureInPicture){toast('Seu navegador não permite a janela flutuante.');return}
+ try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await v.requestPictureInPicture()}
+ catch(e){toast('Não consegui minimizar agora. Clique no vídeo e tente de novo.')}
+}
+$('#bPip').onclick=mini;
+v.addEventListener('enterpictureinpicture',()=>{stage.classList.add('pip');$('#bPip').classList.add('on')});
+v.addEventListener('leavepictureinpicture',()=>{stage.classList.remove('pip');$('#bPip').classList.remove('on')});
 ui();
 $('#bPlay').onclick=play;$('#big').onclick=play;v.onclick=play;
 v.onplay=ui;v.onpause=()=>{ui();salvar()};v.onvolumechange=ui;
@@ -568,7 +583,7 @@ async function nImagens(files){const ed=$('#nEd');if(!ed.isContentEditable){toas
 addEventListener('pagehide',flushNota);
 addEventListener('beforeunload',salvar);document.addEventListener('visibilitychange',()=>{salvar();flushNota()});
 addEventListener('keydown',e=>{if(e.target.closest('input,select,dialog,[contenteditable="true"]')||e.ctrlKey||e.metaKey)return;
- const k=e.key.toLowerCase();if(k===' '||k==='k'){e.preventDefault();play()}else if(k==='arrowright'||k==='l')pular(10);else if(k==='arrowleft'||k==='j')pular(-10);else if(k==='f')full();else if(k==='m')$('#bMute').click();else if(k==='n')irProx()});
+ const k=e.key.toLowerCase();if(k===' '||k==='k'){e.preventDefault();play()}else if(k==='arrowright'||k==='l')pular(10);else if(k==='arrowleft'||k==='j')pular(-10);else if(k==='f')full();else if(k==='p')mini();else if(k==='m')$('#bMute').click();else if(k==='n')irProx()});
 carregar();
 </script>
 </body>
