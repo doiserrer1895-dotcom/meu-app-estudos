@@ -193,7 +193,6 @@ body.dkon .wpad{right:calc(min(284px,100vw) + 12px)}
 .wbx .wbt b{padding:5px 8px;cursor:grab;touch-action:none;user-select:none}
 .wbx .wbt button{width:30px;height:28px;border-radius:9px;background:transparent;color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
 .wbx .wbt button:hover{background:#2e2e34}
-.wbx .wbt #wba{width:auto;min-width:38px;padding:0 6px;font-size:11px}.wbx .wbt small{font-size:10px;margin-left:1px}
 .wbx .wbr{position:absolute;right:-11px;bottom:-11px;width:24px;height:24px;border-radius:50%;background:#3b82f6;border:2px solid #fff;pointer-events:auto;cursor:nwse-resize;touch-action:none;box-shadow:0 2px 8px #0006}
 .wph{height:42px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #e1e1e5}
 .wph .sp{flex:1}.wph .st{font:600 12px Inter,system-ui,sans-serif;color:#6d6d73;padding-left:6px}
@@ -577,7 +576,7 @@ body .wpad .wph{background:transparent}
 
 /* ---- ferramentas da Caneta no modelo novo: prévia, atalhos de espessura, tipo, cor em arco-íris, modo da borracha ---- */
 .gp:not(.dock):not(.pop):not(.mid) .cn-sec h4>span{flex:1}
-.gp:not(.dock):not(.pop):not(.mid) .cn-prev{height:72px;border:1px solid var(--line,#2c2c2c);border-radius:5px;background:var(--soft,#0b0b0b);margin-bottom:12px;overflow:hidden}.gp .cn-prev canvas{display:block;width:100%;height:100%}
+.gp:not(.dock):not(.pop):not(.mid) .cn-prev{height:96px;border:1px solid var(--line,#2c2c2c);border-radius:5px;background:var(--soft,#0b0b0b);margin-bottom:12px;overflow:hidden}.gp .cn-prev canvas{display:block;width:100%;height:100%}
 .gp:not(.dock):not(.pop):not(.mid) .cn-pre{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:12px}
 .gp:not(.dock):not(.pop):not(.mid) .cn-pre button{flex-direction:column;justify-content:center;gap:6px;padding:8px 4px;font:600 12.5px Chivo,Inter,system-ui,sans-serif;border:1px solid var(--line,#2c2c2c);background:transparent;color:var(--tx,#fff);border-radius:5px;white-space:normal}
 .gp:not(.dock):not(.pop):not(.mid) .cn-pre button.on{background:transparent;color:var(--tx,#fff);border-color:var(--tx,#fff);box-shadow:0 0 0 1px var(--tx,#fff)}
@@ -1035,8 +1034,8 @@ function fountGeo(s,p,w){
   const sm=(a,r)=>a.map((_,i)=>{let t=0,c=0;for(let j=Math.max(0,i-r);j<=Math.min(a.length-1,i+r);j++){t+=a[j];c++}return t/c});
   const d=[0];for(let i=1;i<n;i++)d.push(Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));d[0]=d[1]||0;
   const v=sm(d,3),n0=Math.max(2,Math.round(n*.14)),k=.3+1.4*PSENS;
-  let wd=p.map((q,i)=>{const pf=Math.max(.45,Math.min(1.8,1+(pr(q)-avg)*2.2*PSENS)),vr=v[i]/(w*1.6),sf=1.35-.95*Math.min(1,vr/6),sa=Math.max(.35,Math.min(1.6,1+(sf-1)*k)),
-    ti=Math.min(1,(i+1)/n0,(n-i)/(n0*1.2)),tp=.2+.8*Math.pow(ti,.7);return Math.max(w*.16,w*pf*sa*tp)});
+  let wd=p.map((q,i)=>{const pf=Math.max(.35,Math.min(2.4,1+(pr(q)-avg)*3*PSENS)),vr=v[i]/(w*1.6),sf=1.6-1.2*Math.min(1,vr/5),sa=Math.max(.3,Math.min(2,1+(sf-1)*k)),
+    ti=Math.min(1,(i+1)/n0,(n-i)/(n0*1.2)),tp=.1+.9*Math.pow(ti,.65);return Math.max(w*.12,w*pf*sa*tp)});
   wd=sm(wd,2);let X=p.map(q=>q[0]),Y=p.map(q=>q[1]),R=wd.map(x=>x/2);
   for(let it=0;it<2&&X.length>2;it++){const nx=[X[0]],ny=[Y[0]],nr=[R[0]];for(let i=0;i<X.length-1;i++){nx.push(.75*X[i]+.25*X[i+1],.25*X[i]+.75*X[i+1]);ny.push(.75*Y[i]+.25*Y[i+1],.25*Y[i]+.75*Y[i+1]);nr.push(.75*R[i]+.25*R[i+1],.25*R[i]+.75*R[i+1])}nx.push(X[X.length-1]);ny.push(Y[Y.length-1]);nr.push(R[R.length-1]);X=nx;Y=ny;R=nr}
   const g=[];let i=0,carry=0;g.push(X[0],Y[0],R[0]);
@@ -1445,11 +1444,11 @@ WP.mode=(()=>{try{return localStorage.getItem('cad-wpmode')==='pad'?'pad':'box'}
 const WB={g:[],t:0,last:0,busy:0,raf:0,page:null,boxes:new Map(),k:'',warn:0};
 function wpSetMode(m){const was=WP.on;if(was)wpToggle(false);WP.mode=m==='pad'?'pad':'box';try{localStorage.setItem('cad-wpmode',WP.mode)}catch(e){}if(was)wpToggle(true)}
 function wbGet(page){let b=WB.boxes.get(page);if(!b){let sz={w:380,h:130};try{const j=JSON.parse(localStorage.getItem('cad-wbsz')||'null');if(j&&j.w>=60&&j.h>=40)sz=j}catch(e){}
-  const z=page.cam.z;let fs=null;try{const v=parseFloat(localStorage.getItem('cad-wbfs'));if(v>=8)fs=v}catch(e){}b={id:uid(),x:(-page.cam.x+60)/z,y:(-page.cam.y+90)/z,w:sz.w,h:sz.h,txt:'',cap:false,col:'#ffffff',fs};WB.boxes.set(page,b)}return b}
+  const z=page.cam.z;b={id:uid(),x:(-page.cam.x+60)/z,y:(-page.cam.y+90)/z,w:sz.w,h:sz.h,txt:'',cap:false,col:'#ffffff'};WB.boxes.set(page,b)}return b}
 function wbSync(page,b){const tg=page.strokes.filter(s=>s.bx===b.id);b.txt=tg.length?(tg[0].bxt||b.txt):'';b.cap=/[.!?]\s*$/.test(b.txt)}
 function wbBuild(){const st=$('#stage');if(!st||$('#wbx')||!P)return;
   const d=document.createElement('div');d.className='wbx';d.id='wbx';
-  d.innerHTML='<div class="wbt"><b id="wbm" title="Arraste para mover o quadrado">✥ Escreva aqui</b><button id="wbs1" title="Letra menor" aria-label="Letra menor">A<small>−</small></button><button id="wba" title="Tamanho da letra: automático pelo tamanho do quadrado (toque para voltar ao automático)">Auto</button><button id="wbs2" title="Letra maior" aria-label="Letra maior">A<small>+</small></button><button id="wbn" title="Fixar este texto e abrir um quadrado novo ao lado" aria-label="Novo quadrado">＋</button><button id="wbc" title="Limpar o texto do quadrado" aria-label="Limpar">⌫</button><button id="wbq" title="Fechar o Escreva aqui" aria-label="Fechar">✕</button></div><div class="wbp" id="wbph">Escreva em qualquer parte da folha e o texto entra aqui</div><i class="wbr" id="wbr" title="Arraste para aumentar ou diminuir (a letra acompanha o tamanho)"></i>';
+  d.innerHTML='<div class="wbt"><b id="wbm" title="Arraste para mover o quadrado">✥ Escreva aqui</b><button id="wbn" title="Fixar este texto e abrir um quadrado novo ao lado" aria-label="Novo quadrado">＋</button><button id="wbc" title="Limpar o texto do quadrado" aria-label="Limpar">⌫</button><button id="wbq" title="Fechar o Escreva aqui" aria-label="Fechar">✕</button></div><div class="wbp" id="wbph">Escreva em qualquer parte da folha e o texto entra aqui</div><i class="wbr" id="wbr" title="Arraste para aumentar ou diminuir (a letra acompanha o tamanho)"></i>';
   st.appendChild(d);
   const rect=()=>st.getBoundingClientRect(),cur=()=>wbGet(P);
   const live=b=>{wbLayout(P,b);render();wbMark()};
@@ -1461,16 +1460,13 @@ function wbBuild(){const st=$('#stage');if(!st||$('#wbx')||!P)return;
   d.querySelector('#wbn').onclick=()=>{const b=cur();wbSync(P,b);if(!b.txt){toast('Escreva algo no quadrado primeiro.');return}b.id=uid();b.txt='';b.cap=false;b.x+=b.w+16;if((b.x+b.w)*P.cam.z+P.cam.x>CW){b.x-=b.w+16;b.y+=b.h+16}wbMark();toast('Texto fixado. Quadrado novo pronto.')};
   d.querySelector('#wbc').onclick=()=>{const b=cur();wbSync(P,b);if(!b.txt)return;pushUndo();P.strokes=P.strokes.filter(s=>s.bx!==b.id);b.txt='';b.cap=false;render();changed();wbMark()};
   d.querySelector('#wbq').onclick=()=>wpToggle(false);
-  const fsStep=k=>{const b=cur();wbSync(P,b);const o=P.strokes.find(x=>x.bx===b.id),base=b.fs||(o?o.w:wpFont().fs);if(b.txt)pushUndo();b.fs=Math.max(8,Math.min(300,base*k));try{localStorage.setItem('cad-wbfs',String(b.fs))}catch(e){}if(b.txt){wbLayout(P,b);render();changed()}wbMark();toast('Letra: '+Math.round(b.fs)+' px')};
-  d.querySelector('#wbs1').onclick=()=>fsStep(1/1.12);d.querySelector('#wbs2').onclick=()=>fsStep(1.12);
-  d.querySelector('#wba').onclick=()=>{const b=cur();wbSync(P,b);if(b.txt)pushUndo();b.fs=null;try{localStorage.setItem('cad-wbfs','')}catch(e){}if(b.txt){wbLayout(P,b);render();changed()}wbMark();toast('Letra automática pelo tamanho do quadrado')};
   wbMark()}
 function wbOff(){clearTimeout(WB.t);WB.g=[];WB.raf=0;const a=$('#wbx');if(a)a.remove()}
 function wbMark(){const m=$('#wbx');if(!m)return;if(!P||$('#ed').hidden){m.style.display='none';return}
-  const b=wbGet(P),z=P.cam.z,l=b.x*z+P.cam.x,t=b.y*z+P.cam.y;m.style.display='block';m.style.left=l+'px';m.style.top=t+'px';m.style.width=b.w*z+'px';m.style.height=b.h*z+'px';m.classList.toggle('below',t<44);const ba=m.querySelector('#wba');if(ba)ba.textContent=b.fs?String(Math.round(b.fs)):'Auto';
+  const b=wbGet(P),z=P.cam.z,l=b.x*z+P.cam.x,t=b.y*z+P.cam.y;m.style.display='block';m.style.left=l+'px';m.style.top=t+'px';m.style.width=b.w*z+'px';m.style.height=b.h*z+'px';m.classList.toggle('below',t<44);
   const ph=m.querySelector('#wbph');if(ph)ph.hidden=!!(b.txt||WB.g.length)}
 function wbTick(){if(!WP.on||WP.mode!=='box'){WB.raf=0;return}
-  if(P&&!$('#ed').hidden){if(!$('#wbx'))wbBuild();const b=wbGet(P),fid=wpFont().f;if(WB.f!==undefined&&WB.f!==fid){WB.f=fid;wbSync(P,b);if(b.txt){loadFont(fid);document.fonts.load('40px '+fontCSS(fid),b.txt).catch(()=>{}).then(()=>{if(P&&b.txt){wbLayout(P,b);render();changed();wbMark()}})}}WB.f=fid;const k=P.cam.x+','+P.cam.y+','+P.cam.z+','+b.x+','+b.y+','+b.w+','+b.h+','+WB.g.length+','+(b.txt?1:0)+','+(b.fs||0);if(k!==WB.k){WB.k=k;wbMark()}}
+  if(P&&!$('#ed').hidden){if(!$('#wbx'))wbBuild();const b=wbGet(P),fid=wpFont().f;if(WB.f!==undefined&&WB.f!==fid){WB.f=fid;wbSync(P,b);if(b.txt){loadFont(fid);document.fonts.load('40px '+fontCSS(fid),b.txt).catch(()=>{}).then(()=>{if(P&&b.txt){wbLayout(P,b);render();changed();wbMark()}})}}WB.f=fid;const k=P.cam.x+','+P.cam.y+','+P.cam.z+','+b.x+','+b.y+','+b.w+','+b.h+','+WB.g.length+','+(b.txt?1:0);if(k!==WB.k){WB.k=k;wbMark()}}
   else{const m=$('#wbx');if(m)m.style.display='none'}
   WB.raf=requestAnimationFrame(wbTick)}
 /* acha o maior tamanho de letra que cabe no quadrado (o quadrado manda no tamanho da letra) */
@@ -1480,11 +1476,12 @@ function wbLayout(page,b){
   const fit=fs=>{MC.font=fs+'px '+css;MC.textBaseline='top';const lh=fs*1.4,lines=[];let ln='';
     for(const w of words){const t=ln?ln+' '+w:w;if(ln&&MC.measureText(t).width>W){lines.push(ln);ln=w}else ln=t}
     if(ln)lines.push(ln);return{fs,lh,lines,ok:lines.length*lh<=H+.5&&lines.every(l=>MC.measureText(l).width<=W+.5)}};
-  let r;
-  if(b.fs){r=fit(b.fs);const need=r.lines.length*r.lh+pad*2;if(need>b.h)b.h=need}
-  else{let lo=8,hi=Math.max(9,Math.min(H/1.25,180)),best=fit(lo);
-    for(let i=0;i<16;i++){const mid=(lo+hi)/2,q=fit(mid);if(q.ok){lo=mid;best=q}else hi=mid}
-    r=best.ok?best:fit(8)}
+  const kf=Math.max(.8,Math.min(1.4,(FMAP.get(f)||{k:1}).k||1));
+  /* tamanho natural: cerca de 3 linhas no quadrado (muda com o tamanho dele e com a fonte); so encolhe se o texto todo nao couber */
+  const top=Math.max(14,Math.min(180,H/3.2*kf));
+  let r=fit(top);
+  if(!r.ok){let lo=12,hi=top,best=fit(lo);if(best.ok){for(let i=0;i<16;i++){const mid=(lo+hi)/2,q=fit(mid);if(q.ok){lo=mid;best=q}else hi=mid}}r=best;
+    if(!r.ok){const need=r.lines.length*r.lh+pad*2;if(need>b.h)b.h=need}}
   r.lines.forEach((line,i)=>page.strokes.push({t:'text',x:b.x+pad,y:b.y+pad+i*r.lh,s:line,c:b.col,w:r.fs,f,bx:b.id,bxt:b.txt}))}
 function wbAdd(s){WB.page=P;WB.g.push(s);WB.last=Date.now();clearTimeout(WB.t);WB.t=setTimeout(wbRun,wpDelay());wbMark()}
 async function wbRun(){
@@ -1545,8 +1542,8 @@ const cnIco=(t,v)=>t==='er'?`<svg viewBox="0 0 48 24" style="width:70%;height:26
 function cnPrev(gm){const c=gm.querySelector('#cnpv');if(!c)return;const r=c.parentNode.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),g=c.getContext('2d'),t=cnTK(),z=CSZ[t],v=TS[z.k];
   if(!r.width)return;c.width=r.width*d;c.height=r.height*d;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);const w=r.width,h=r.height,ink=getComputedStyle(gm).color;
   if(t==='er'){g.strokeStyle=ink;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.arc(w/2,h/2,Math.min(v,h/2-2),0,7);g.stroke();return}
-  if(t==='pen'){const pts=[];for(let i=0;i<=70;i++){const q=i/70;pts.push([+(22+q*(w-44)).toFixed(1),+(h/2+Math.sin(q*5.2)*h*.24).toFixed(1),+(.45+.55*Math.sin(Math.PI*Math.min(1,q*1.15))).toFixed(2)])}pts[0][2]=1;
-    const sp={t:'pen',m:'pen',c:cnColor(),w:Math.min(v,h/3),pts,nb:PS.pen.nb};if(CN.cat==='neon')sp.gl=1;drawS(g,sp,false,null);return}
+  if(t==='pen'){const pts=[];for(let i=0;i<=80;i++){const q=i/80;pts.push([+(24+q*(w-48)).toFixed(1),+(h*.66-h*.34*Math.pow(q,1.5)+Math.sin(q*Math.PI)*h*.14).toFixed(1),+(.2+.8*Math.pow(Math.sin(Math.PI*Math.min(1,q*1.3)),1.2)).toFixed(2)])}pts[0][2]=1;
+    const sp={t:'pen',m:'pen',c:cnColor(),w:Math.min(Math.max(v,PS.pen.nb==='fount'?4:v),h/3),pts,nb:PS.pen.nb};if(CN.cat==='neon')sp.gl=1;drawS(g,sp,false,null);return}
   g.lineCap=t==='hl'?'butt':'round';g.lineJoin='round';g.strokeStyle=cnColor();g.lineWidth=Math.min(v,h-8);if(t==='hl')g.globalAlpha=.45;if(t==='pen'&&CN.cat==='neon'){g.shadowColor=cnColor();g.shadowBlur=9}
   g.beginPath();for(let i=0;i<=60;i++){const q=i/60,x=20+q*(w-40),y=h/2+Math.sin(q*6.3)*h*.2;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
 function cnWire(gm,st){
