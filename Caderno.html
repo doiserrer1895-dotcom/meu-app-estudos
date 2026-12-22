@@ -1265,7 +1265,7 @@ const pk0=cn=>{const r=Math.max(2,Math.ceil(devicePixelRatio||1));return r};
 
 /* ---------- Geometria analítica embutida ---------- */
 var GA={on:false,pid:null,prev:null,th:null,nar:null};
-function gaPE(){try{cv.style.pointerEvents=GA.on&&tool==='hand'?'none':''}catch(e){}}
+function gaPE(){try{cv.style.pointerEvents=GA.on?'none':''}catch(e){}}
 function gaSync(){const f=$('#gaf');if(!f)return;
   const th=paper?'light':'dark';
   if(GA.th!==th){GA.th=th;try{f.contentWindow.postMessage({gaTheme:th},'*')}catch(e){}}
@@ -1289,7 +1289,7 @@ function gaOff(skip){
   gaPE();if(!skip)render()}
 function gaWheel(e){const f=$('#gaf');if(!f||!f.contentWindow)return;const[sx,sy]=rel(e);
   try{f.contentWindow.postMessage({gaWheel:{x:sx,y:sy,dx:e.deltaX,dy:e.deltaY,ctrl:e.ctrlKey}},'*')}catch(er){}}
-const GEOH={pl:['Geometria plana','Figuras, retas, círculos, polígonos, transformações e medidas'],an:['Geometria analítica','Plano cartesiano interativo: escreva e desenhe por cima do gráfico'],es:['Geometria espacial','Sólidos 3D']};
+const GEOH={pl:['Geometria plana','Figuras, retas, círculos, polígonos, transformações e medidas'],an:['Geometria analítica','Plano cartesiano interativo para estudar a reta'],es:['Geometria espacial','Sólidos 3D']};
 function geoHead(id){const g=document.querySelector('#gp[data-k="geo"] .gph');if(!g)return;const h=g.querySelector('h3'),t=GEOH[id]||GEOH.pl;if(h)h.textContent=t[0];g.dataset.sub=t[1]}
 /* ---------- Geometria ---------- */
 const GEOG=[{id:'pl',n:'Geometria plana',ids:['planas','retas','circ','pol','trf','med']},{id:'an',n:'Analítica',ids:[]},{id:'es',n:'Espacial',ids:['sol']}];
@@ -1300,7 +1300,7 @@ function popGeo(){
     tabs:st=>CAT.filter(c=>grp(st).ids.includes(c.id)).map(c=>[c.id,c.n,c.ic]),
     tab0:()=>{if(KINDS.has(tool)||isG())CAT.forEach(c=>c.modes.forEach(m=>{if(m.items.some(it=>it.k===tool)){geoTab=c.id;geoM[c.id]=m.id}}));return geoTab},
     body:st=>{
-      if(grp(st).id==='an'&&!nz(st.q.trim()))return `<div class="cn-info"><b>Geometria analítica ativa</b><br>O gráfico fica atrás da folha. Use a mão para mover e dar zoom nele, e as canetas para escrever por cima. As configurações ficam no painel à direita.</div><button class="gl on" data-gax><b>✕</b><span>Sair da geometria analítica</span><i></i></button>`;
+      if(grp(st).id==='an'&&!nz(st.q.trim()))return `<div class="cn-info"><b>Geometria analítica ativa</b><br>Arraste a reta, os pontos e o fundo do gráfico, e use a roda do mouse para dar zoom. As configurações ficam no painel à direita.</div><button class="gl on" data-gax><b>✕</b><span>Sair da geometria analítica</span><i></i></button>`;
       const ql=nz(st.q.trim()),c=CAT.find(x=>x.id===st.tab&&grp(st).ids.includes(x.id))||CAT.find(x=>grp(st).ids.includes(x.id))||CAT[0];geoTab=c.id;
       let h=`<button class="gl${lab?' on':''}" data-lab><b>A·B</b><span>Mostrar pontos e letras nas figuras</span><i></i></button>`;
       if(ql){const res=[],seen=new Set();
@@ -2290,7 +2290,7 @@ function render(){
   if(!P||!cv||!cv.width||!CW)return;const c=P.cam,z=c.z;
   const a4=P.fmt==='a4'||P.fmt==='a4p',NP=nPg();
   ctx.setTransform(1,0,0,1,0,0);if(GA.on&&P.id!==GA.pid)gaOff(1);
-  if(GA.on){ctx.clearRect(0,0,cv.width,cv.height);gaSync()}else{ctx.fillStyle=a4?(paper?'#d2d2d2':'#000'):(paper?'#fff':'#000');ctx.fillRect(0,0,cv.width,cv.height)}
+  if(GA.on){ctx.clearRect(0,0,cv.width,cv.height);gaSync();{const ab=$('#addpg');if(ab)ab.hidden=true;const fn=$('#fin');if(fn)fn.hidden=true}return}else{ctx.fillStyle=a4?(paper?'#d2d2d2':'#000'):(paper?'#fff':'#000');ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(dpr*z,0,0,dpr*z,dpr*c.x,dpr*c.y);const x0=-c.x/z,y0=-c.y/z,M=resolve(P.strokes);
   if(GA.on){}else if(a4){for(let i=0;i<NP;i++){const px=-A4W/2,off=i*PITCH,py=-A4H/2+off;if(py>y0+CH/z||py+A4H<y0)continue;
     ctx.fillStyle=paper?'#fff':'#000';ctx.fillRect(px,py,A4W,A4H);
