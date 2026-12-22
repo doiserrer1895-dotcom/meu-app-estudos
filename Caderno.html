@@ -1267,8 +1267,6 @@ const pk0=cn=>{const r=Math.max(2,Math.ceil(devicePixelRatio||1));return r};
 var GA={on:false,pid:null,prev:null,th:null,nar:null};
 function gaPE(){try{cv.style.pointerEvents=GA.on?'none':''}catch(e){}}
 function gaSync(){const f=$('#gaf');if(!f)return;
-  const th=paper?'light':'dark';
-  if(GA.th!==th){GA.th=th;try{f.contentWindow.postMessage({gaTheme:th},'*')}catch(e){}}
   const nar=CW<=860;
   if(GA.nar!==nar){GA.nar=nar;cv.style.clipPath=nar?'inset(0 0 52% 0)':'inset(0 410px 0 0)'}}
 function gaOn(){
@@ -1277,8 +1275,7 @@ function gaOn(){
   P.cam.x=0;P.cam.y=0;P.cam.z=1;
   const stg=$('#stage');stg.classList.add('ga');
   let f=$('#gaf');GA.th=null;GA.nar=null;
-  if(!f){const th=paper?'light':'dark';f=document.createElement('iframe');f.id='gaf';f.title='Geometria analítica';f.src='geometria-analitica.html?embedded=1&t='+th;stg.insertBefore(f,cv);GA.th=th}
-  const x=$('#gax');if(x)x.hidden=false;
+  if(!f){f=document.createElement('iframe');f.id='gaf';f.title='Geometria analítica';f.src='geometria-analitica.html';stg.insertBefore(f,cv)}
   gaPE();render()}
 function gaOff(skip){
   if(!GA.on)return;
