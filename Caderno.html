@@ -1300,18 +1300,18 @@ function gaOff(skip){
 function geoBar(mode){const on=GA.on&&GA.mode===mode,nm=mode==='an'?'o gráfico':'o construtor';
   return on?`<div class="an-bar"><button class="gl on" data-gav><b>▶</b><span>Ver ${nm}</span></button><button class="gl" data-gax><b>✕</b><span>Sair</span></button></div>`
   :`<button class="gl on" data-gat="${mode}"><b>▶</b><span>Abrir ${mode==='an'?'o gráfico interativo':'o construtor interativo'}</span></button>`}
-const GEOH={pl:['Geometria plana','Construtor interativo e ferramentas para desenhar na folha'],an:['Geometria analítica','Toque em Analítica para abrir o gráfico'],es:['Geometria espacial','Sólidos 3D']};
-function geoHead(id){const g=document.querySelector('#gp[data-k="geo"] .gph');if(!g)return;const h=g.querySelector('h3'),t=GEOH[id]||GEOH.pl;if(h)h.textContent=t[0];g.dataset.sub=t[1];const q=g.querySelector('#gq');if(q){q.style.display=id==='an'?'none':'';q.placeholder='Buscar: triângulo, cubo, reflexão…'}}
+const GEOH={pl:['Geometria plana','Toque em Geometria plana para abrir o construtor'],an:['Geometria analítica','Toque em Analítica para abrir o gráfico'],es:['Geometria espacial','Sólidos 3D']};
+function geoHead(id){const g=document.querySelector('#gp[data-k="geo"] .gph');if(!g)return;const h=g.querySelector('h3'),t=GEOH[id]||GEOH.pl;if(h)h.textContent=t[0];g.dataset.sub=t[1];const q=g.querySelector('#gq');if(q){q.style.display=(id==='an'||id==='pl')?'none':'';q.placeholder='Buscar: triângulo, cubo, reflexão…'}}
 /* ---------- Geometria ---------- */
 const GEOG=[{id:'pl',n:'Geometria plana',ids:['planas','retas','circ','pol','trf','med']},{id:'an',n:'Analítica',ids:[]},{id:'es',n:'Espacial',ids:['sol']}];
 function popGeo(){
   const grp=st=>{if(!st.grp)st.grp=GA.on?GA.mode:(GEOG.find(g=>g.ids.includes(st.tab))||GEOG[0]).id;return GEOG.find(g=>g.id===st.grp)};
   openPanel({key:'geo',title:'Geometria',search:'Buscar: triângulo, cubo, reflexão…',
     top:st=>{geoHead(grp(st).id);return `<div class="cn-seg gseg">${GEOG.map(g=>`<button data-gg="${g.id}" class="${g.id===st.grp?'on':''}">${g.n}</button>`).join('')}</div>`},
-    tabs:st=>grp(st).id==='an'?[]:CAT.filter(c=>grp(st).ids.includes(c.id)).map(c=>[c.id,c.n,c.ic]),
+    tabs:st=>(grp(st).id==='an'||grp(st).id==='pl')?[]:CAT.filter(c=>grp(st).ids.includes(c.id)).map(c=>[c.id,c.n,c.ic]),
     tab0:()=>{if(KINDS.has(tool)||isG())CAT.forEach(c=>c.modes.forEach(m=>{if(m.items.some(it=>it.k===tool)){geoTab=c.id;geoM[c.id]=m.id}}));return geoTab},
     body:st=>{
-      if(grp(st).id==='an')return '';
+      if(grp(st).id==='an'||grp(st).id==='pl')return '';
       const ql=nz(st.q.trim()),c=CAT.find(x=>x.id===st.tab&&grp(st).ids.includes(x.id))||CAT.find(x=>grp(st).ids.includes(x.id))||CAT[0];geoTab=c.id;
       let h=geoBar('pl')+`<button class="gl${lab?' on':''}" data-lab><b>A·B</b><span>Mostrar pontos e letras nas figuras</span><i></i></button>`;
       if(ql){const res=[],seen=new Set();
