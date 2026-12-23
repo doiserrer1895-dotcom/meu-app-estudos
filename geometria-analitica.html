@@ -382,7 +382,7 @@ fig({id:'con',name:'Cônicas',desc:'Elipse, parábola e hipérbole com focos e e
  draw:function(P,M,C,o){var a=C.a,b=C.b,p=a/2,i,u,A=[],B=[],R=(W+H)/V.s;
   if(C.k==='e')for(i=0;i<=120;i++){u=i/120*TAU;A.push(PT(a*Math.cos(u),b*Math.sin(u)))}
   else if(C.k==='h')for(i=0;i<=80;i++){u=-2.8+i*5.6/80;A.push(PT(a*Math.cosh(u),b*Math.sinh(u)));B.push(PT(-a*Math.cosh(u),b*Math.sinh(u)))}
-  else for(i=0;i<=100;i++){u=-7+i*14/100;A.push(PT(p*u*u,2*p*u))}
+  else{var hy=H/(2*V.s)*1.15+1e-9,u0=(V.wy-hy)/(2*p),u1=(V.wy+hy)/(2*p);for(i=0;i<=400;i++){u=u0+i*(u1-u0)/400;A.push(PT(p*u*u,2*p*u))}}
   ctx.lineCap='round';[A,B].forEach(function(z){if(z.length){path(z,C.k==='e');ctx.strokeStyle=pal.acc;ctx.lineWidth=3.2*st.lw;ctx.stroke()}});
   if(o.dir){if(C.k==='h'){farLine(O0,PT(a,b),pal.teal,1.4,true);farLine(O0,PT(a,-b),pal.teal,1.4,true)}if(C.k==='p')farLine(PT(-p,0),PT(-p,1),pal.teal,1.8,true)}
   var Q=this.qp(M,C),F=this.fc(C);if(C.k==='h'){var rc=[PT(a,b),PT(-a,b),PT(-a,-b),PT(a,-b)];path(rc,true);ctx.strokeStyle=pal.mut;ctx.lineWidth=1.2;dash(true);ctx.stroke();dash(false);dotW(PT(a,0),pal.text,4);dotW(PT(-a,0),pal.text,4);tagW(PT(a/2,0),'a = '+a,pal.text,0,16);tagW(PT(a,b/2),'b = '+b,pal.text,24,0)}
