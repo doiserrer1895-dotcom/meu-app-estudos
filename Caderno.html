@@ -1390,7 +1390,7 @@ function popGeo(){
       if(e.target.closest('[data-gax]')){gaOff();st.paint(1);return}
       if(e.target.closest('[data-gav]')){closePanel();return}
       if(t=e.target.closest('[data-gat]')){gaOn(t.dataset.gat);st.paint();return}
-      if(t=e.target.closest('[data-gg]')){st.grp=t.dataset.gg;const g=GEOG.find(x=>x.id===st.grp);if(st.grp==='an'){gaOn('an');st.tab=ganTab;st.q='';{const qi=document.querySelector('#gq');if(qi)qi.value=''}st.paint(1);return}if(st.grp==='pl')gaOn('pl');else gaOff();st.tab=g.ids.includes(geoTab)?geoTab:(g.ids[0]||'');st.q='';const qi=document.querySelector('#gq');if(qi)qi.value='';st.paint(1);return}
+      if(t=e.target.closest('[data-gg]')){st.grp=t.dataset.gg;const g=GEOG.find(x=>x.id===st.grp);if(st.grp==='an'||st.grp==='pl'){st.tab=st.grp==='an'?ganTab:st.tab;gaOn(st.grp);closePanel();return}gaOff();st.tab=g.ids.includes(geoTab)?geoTab:(g.ids[0]||'');st.q='';const qi=document.querySelector('#gq');if(qi)qi.value='';st.paint(1);return}
       if(t=e.target.closest('[data-gm]')){geoM[st.tab]=t.dataset.gm;st.paint(1);return}
       if(t=e.target.closest('[data-tl]')){const k=t.dataset.tl;REC=[k,...REC.filter(x=>x!==k)].slice(0,6);try{localStorage.setItem('cad-rec',JSON.stringify(REC))}catch(er){}gaOff();closePanel();setTool(k)}}})
 }
