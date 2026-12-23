@@ -1297,79 +1297,21 @@ function gaOff(skip){
   cv.style.clipPath='';GA.nar=null;
   if(P&&P.id===GA.pid&&GA.prev){P.cam.x=GA.prev.x;P.cam.y=GA.prev.y;P.cam.z=GA.prev.z}
   GA.prev=null;gaPE();if(!skip)render()}
-const GAN=[
-{id:'a_pt',n:'Ponto',i:'Localizar e medir no plano cartesiano.',t:[
-{n:'Distância entre pontos',d:'Comprimento do segmento AB, com A(x₁, y₁) e B(x₂, y₂). Vem do teorema de Pitágoras.',f:['d(A, B) = √[(x₂ − x₁)² + (y₂ − y₁)²]'],u:'Subtraia as coordenadas, eleve ao quadrado, some e tire a raiz.'},
-{n:'Ponto médio',d:'Ponto que divide o segmento AB em duas partes iguais.',f:['M = ( (x₁ + x₂) / 2 , (y₁ + y₂) / 2 )'],u:'Média das abscissas e média das ordenadas.'},
-{n:'Baricentro',d:'Encontro das três medianas de um triângulo ABC (o centro de massa).',f:['G = ( (xA + xB + xC) / 3 , (yA + yB + yC) / 3 )'],u:'G divide cada mediana na razão 2 : 1, contando a partir do vértice.'},
-{n:'Alinhamento de três pontos',d:'A, B e C estão na mesma reta (colineares) quando o determinante é zero.',f:['| xA  yA  1 |\n| xB  yB  1 |  = 0\n| xC  yC  1 |'],u:'Se o determinante for diferente de zero, os três pontos formam um triângulo.'},
-{n:'Área do triângulo',d:'Área do triângulo de vértices A, B e C, calculada pelas coordenadas.',f:['Área = ½ · | D |','D = | xA  yA  1 |\n    | xB  yB  1 |\n    | xC  yC  1 |'],u:'O módulo garante área positiva. D = 0 significa pontos alinhados.'}
-]},
-{id:'a_re',n:'Reta',i:'Equações, posições, ângulos e distâncias.',t:[
-{n:'Equação geral',d:'Forma geral de uma reta. O vetor (a, b) é perpendicular a ela.',f:['a·x + b·y + c = 0'],u:'a e b não podem ser os dois zero. Para a reta por dois pontos, use o determinante de alinhamento igualado a zero.'},
-{n:'Equação reduzida',d:'Mostra direto a inclinação (m) e onde a reta corta o eixo y (n).',f:['y = m·x + n','m = tg α = (y₂ − y₁) / (x₂ − x₁)'],u:'Da equação geral: m = −a / b e n = −c / b.'},
-{n:'Equações segmentária e paramétrica',d:'Segmentária: usa onde a reta corta os eixos. Paramétrica: x e y em função de um parâmetro t.',f:['Segmentária :: x / p + y / q = 1','Paramétrica :: x = x₀ + a·t   e   y = y₀ + b·t'],u:'Na segmentária, p e q são as interseções com os eixos x e y. Na paramétrica, (a, b) é a direção e (x₀, y₀) um ponto da reta.'},
-{n:'Posição relativa entre retas',d:'Duas retas no plano são paralelas, concorrentes ou coincidentes.',f:['Paralelas :: m₁ = m₂   e   n₁ ≠ n₂','Coincidentes :: m₁ = m₂   e   n₁ = n₂','Concorrentes :: m₁ ≠ m₂','Perpendiculares :: m₁ · m₂ = −1'],u:'Retas verticais não têm m: compare as equações gerais.'},
-{n:'Ângulo entre retas',d:'Menor ângulo θ formado por duas retas concorrentes.',f:['tg θ = | (m₂ − m₁) / (1 + m₁·m₂) |'],u:'Se m₁·m₂ = −1 o denominador zera e θ = 90°.'},
-{n:'Distância ponto-reta e entre retas',d:'Menor distância de um ponto P(x₀, y₀) a uma reta, ou entre duas retas paralelas.',f:['Ponto e reta :: d(P, r) = | a·x₀ + b·y₀ + c | / √(a² + b²)','Entre paralelas :: d = | c₂ − c₁ | / √(a² + b²)'],u:'Para usar a segunda, as duas equações precisam ter os mesmos a e b.'},
-{n:'Bissetrizes',d:'Lugar dos pontos equidistantes de duas retas concorrentes. São duas retas, perpendiculares entre si.',f:['| a₁x + b₁y + c₁ | / √(a₁² + b₁²) = | a₂x + b₂y + c₂ | / √(a₂² + b₂²)'],u:'Tire o módulo com + e depois com −: cada sinal dá uma bissetriz.'},
-{n:'Feixe de retas',d:'Família de retas que passam pelo mesmo ponto ou são paralelas entre si.',f:['Por um ponto :: y − y₀ = m · (x − x₀)','Pela interseção de r₁ e r₂ :: (a₁x + b₁y + c₁) + λ · (a₂x + b₂y + c₂) = 0'],u:'Cada valor de m (ou de λ) dá uma reta do feixe.'},
-{n:'Inequações com duas variáveis',d:'A reta divide o plano em dois semiplanos. A inequação escolhe um deles.',f:['a·x + b·y + c > 0   (um lado)','a·x + b·y + c < 0   (o outro lado)'],u:'Teste um ponto, como a origem, para ver qual lado vale. Reta tracejada em > ou <, contínua em ≥ ou ≤.'}
-]},
-{id:'a_ci',n:'Circunferência',i:'Equação, posições relativas e tangência.',t:[
-{n:'Equação reduzida e geral',d:'Pontos a uma distância R fixa do centro C(a, b).',f:['Reduzida :: (x − a)² + (y − b)² = R²','Geral :: x² + y² + D·x + E·y + F = 0','Da geral para a reduzida :: a = −D / 2 ,  b = −E / 2 ,  R² = a² + b² − F'],u:'Só é circunferência se R² > 0.'},
-{n:'Posições relativas',d:'Compare a distância d com o raio (reta e circunferência) ou com os raios (duas circunferências).',f:['Reta :: d(C, r) > R externa  ·  = R tangente  ·  < R secante','Duas circunferências :: d = distância entre os centros','d > R₁ + R₂   →   externas','d = R₁ + R₂   →   tangentes externas','| R₁ − R₂ | < d < R₁ + R₂   →   secantes','d = | R₁ − R₂ |   →   tangentes internas','d < | R₁ − R₂ |   →   uma dentro da outra'],u:'Compare sempre d com a soma e com a diferença dos raios.'},
-{n:'Tangentes',d:'Reta que toca a circunferência em um só ponto. É perpendicular ao raio no ponto de tangência.',f:['Condição :: d(C, t) = R','Tangente em T(x₀, y₀) :: (x₀ − a)(x − a) + (y₀ − b)(y − b) = R²'],u:'Por um ponto externo passam duas tangentes; por um ponto da circunferência, só uma.'},
-{n:'Eixo radical',d:'Lugar dos pontos de mesma potência em relação a duas circunferências. É uma reta perpendicular à linha dos centros.',f:['(D₁ − D₂)·x + (E₁ − E₂)·y + (F₁ − F₂) = 0'],u:'Basta subtrair as duas equações gerais.'},
-{n:'Problemas de tangência',d:'Achar a circunferência ou a reta tangente a partir de condições dadas.',f:['Reta tangente :: d(C, t) = R','Circunf. tangentes externas :: d(C₁, C₂) = R₁ + R₂','Circunf. tangentes internas :: d(C₁, C₂) = | R₁ − R₂ |'],u:'Escreva a tangência como uma equação e resolva. Por um ponto externo, use y − y₀ = m(x − x₀) com d(C, t) = R.'},
-{n:'Inequações do 2º grau com duas variáveis',d:'Regiões do plano limitadas por uma circunferência (ou outra cônica).',f:['Interior :: (x − a)² + (y − b)² < R²','Exterior :: (x − a)² + (y − b)² > R²'],u:'Com ≤ ou ≥ a borda entra na região (linha contínua); com < ou > fica de fora (tracejada).'}
-]},
-{id:'a_co',n:'Cônicas',i:'Elipse, parábola e hipérbole.',t:[
-{n:'Elipse',d:'Pontos cuja soma das distâncias a dois focos é constante (2a).',f:['x² / a²  +  y² / b²  =  1','a² = b² + c²','Centro (h, k) :: (x − h)² / a² + (y − k)² / b² = 1'],u:'Com focos em (±c, 0). O eixo maior mede 2a e o menor 2b.'},
-{n:'Parábola',d:'Pontos equidistantes de um foco e de uma reta diretriz.',f:['y² = 4p·x   (foco (p, 0), diretriz x = −p)','x² = 4p·y   (foco (0, p), diretriz y = −p)','Vértice (h, k) :: (y − k)² = 4p · (x − h)'],u:'p é a distância do vértice ao foco.'},
-{n:'Hipérbole',d:'Pontos cuja diferença das distâncias aos focos é constante (2a).',f:['x² / a²  −  y² / b²  =  1','c² = a² + b²'],u:'Com focos em (±c, 0). Para focos no eixo y: y² / a² − x² / b² = 1.'},
-{n:'Excentricidade',d:'Mede o quanto a cônica é achatada ou aberta.',f:['e = c / a','Circunferência :: e = 0','Elipse :: 0 < e < 1','Parábola :: e = 1','Hipérbole :: e > 1'],u:'c é a distância do centro ao foco; a, o semieixo principal.'},
-{n:'Assíntotas',d:'Retas das quais a hipérbole se aproxima sem nunca tocar.',f:['x² / a² − y² / b² = 1 :: y = ± (b / a) · x','y² / a² − x² / b² = 1 :: y = ± (a / b) · x','Centro (h, k) :: y − k = ± (b / a) · (x − h)'],u:'Dica: desenhe o retângulo 2a × 2b; as assíntotas passam pelas diagonais.'},
-{n:'Reta e cônica',d:'Substitua a reta na cônica e resolva a equação do 2º grau que sobra.',f:['Δ > 0 :: reta secante (2 pontos)','Δ = 0 :: reta tangente (1 ponto)','Δ < 0 :: reta externa (nenhum ponto)'],u:'Na parábola e na hipérbole, uma reta paralela ao eixo (ou à assíntota) corta em 1 ponto sem ser tangente.'},
-{n:'Reconhecimento pela equação geral',d:'Descobrir qual cônica uma equação do 2º grau representa.',f:['A·x² + B·xy + C·y² + D·x + E·y + F = 0','B² − 4AC < 0 :: elipse (ou circunferência)','B² − 4AC = 0 :: parábola','B² − 4AC > 0 :: hipérbole'],u:'Sem o termo xy (B = 0): A = C é circunferência; A·C > 0, elipse; A·C < 0, hipérbole; A·C = 0, parábola.'},
-{n:'Translação e rotação de eixos',d:'Mudar os eixos para simplificar a equação da cônica.',f:['Translação :: x = x′ + h   e   y = y′ + k','Rotação :: x = x′·cos θ − y′·sen θ','y = x′·sen θ + y′·cos θ','Eliminar o termo xy :: tg 2θ = B / (A − C)'],u:'Na translação, a nova origem é O′(h, k). Se A = C, a rotação que elimina xy é de 45°.'},
-{n:'Coordenadas polares',d:'Ponto descrito pela distância r à origem e pelo ângulo θ com o eixo x.',f:['x = r · cos θ','y = r · sen θ','r = √(x² + y²)   e   tg θ = y / x'],u:'Útil para curvas com simetria circular.'},
-{n:'Posições relativas entre ponto, reta e cônica',d:'Saber se um ponto está dentro, sobre ou fora da cônica, e como a reta a corta.',f:['Elipse, P(x₀, y₀) :: x₀² / a² + y₀² / b² < 1 interior  ·  = 1 sobre  ·  > 1 exterior','Parábola y² = 4px :: y₀² < 4p·x₀ interior  ·  = sobre  ·  > exterior','Reta :: veja o discriminante Δ em “Reta e cônica”'],u:'Substitua o ponto na equação e compare com 1 (ou com 0, na forma geral).'},
-{n:'Lugares geométricos e equações do 2º grau',d:'Conjunto de pontos que obedecem a uma condição. Escreva a condição com (x, y) e simplifique.',f:['Equidistante de A e B :: d(P, A) = d(P, B)   (reta: mediatriz)','Distância fixa a C :: d(P, C) = R   (circunferência)','Soma constante :: d(P, F₁) + d(P, F₂) = 2a   (elipse)','Diferença constante :: | d(P, F₁) − d(P, F₂) | = 2a   (hipérbole)','Foco e diretriz :: d(P, F) = d(P, diretriz)   (parábola)'],u:'Passo a passo: tome P(x, y), escreva a condição, elimine as raízes e simplifique.'},
-{n:'Interseção entre figuras',d:'Pontos comuns a duas figuras: resolva o sistema formado pelas duas equações.',f:['f(x, y) = 0\ng(x, y) = 0','Reta e reta :: sistema linear (1 ponto, nenhum ou infinitos)','Reta e cônica :: substituição, 2º grau (até 2 pontos)','Cônica e cônica :: até 4 pontos'],u:'Isole uma variável na equação mais simples e substitua na outra.'}
-]},
-{id:'a_es',n:'Espaço',i:'Retas, planos, distâncias e superfícies em R³.',t:[
-{n:'Equações de reta e plano',d:'Reta por P₀(x₀, y₀, z₀) com direção v = (a, b, c). Plano por P₀ com normal n = (a, b, c).',f:['Reta paramétrica :: x = x₀ + a·t ,  y = y₀ + b·t ,  z = z₀ + c·t','Reta simétrica :: (x − x₀) / a = (y − y₀) / b = (z − z₀) / c','Plano :: a·(x − x₀) + b·(y − y₀) + c·(z − z₀) = 0','Plano geral :: a·x + b·y + c·z + d = 0'],u:'No plano, (a, b, c) é o vetor normal. Na reta, é o vetor direção.'},
-{n:'Interseção e posições relativas',d:'Como duas retas, dois planos, ou uma reta e um plano se posicionam.',f:['Retas :: paralelas (v₁ ∥ v₂), concorrentes ou reversas','Reversas :: (P₂ − P₁) · (v₁ × v₂) ≠ 0','Planos :: paralelos (n₁ ∥ n₂), coincidentes ou secantes (a interseção é uma reta)','Reta e plano :: v · n ≠ 0 concorrentes  ·  v · n = 0 paralela ou contida'],u:'Reversas não têm ponto em comum e não são paralelas: não ficam no mesmo plano.'},
-{n:'Perpendicularidade e ortogonalidade',d:'Condições de 90° entre retas e planos, usando produto escalar.',f:['Retas ortogonais :: v₁ · v₂ = 0','Planos perpendiculares :: n₁ · n₂ = 0','Reta perpendicular ao plano :: v = k · n'],u:'Produto escalar zero significa vetores a 90°.'},
-{n:'Distâncias e ângulos',d:'Distâncias entre ponto, reta e plano, e ângulos entre eles.',f:['Ponto e plano :: d = | a·x₀ + b·y₀ + c·z₀ + d | / √(a² + b² + c²)','Ponto e reta :: d = | AP × v | / | v |','Retas reversas :: d = | (P₂ − P₁) · (v₁ × v₂) | / | v₁ × v₂ |','Entre retas :: cos θ = | v₁ · v₂ | / (| v₁ | · | v₂ |)','Entre planos :: cos θ = | n₁ · n₂ | / (| n₁ | · | n₂ |)','Reta e plano :: sen θ = | v · n | / (| v | · | n |)'],u:'No ponto e reta, A é um ponto qualquer da reta e v é a direção.'},
-{n:'Quádricas',d:'Superfícies de equação do 2º grau em x, y e z.',f:['Esfera :: (x − a)² + (y − b)² + (z − c)² = R²','Elipsoide :: x² / a² + y² / b² + z² / c² = 1','Hiperboloide de uma folha :: x² / a² + y² / b² − z² / c² = 1','Hiperboloide de duas folhas :: z² / c² − x² / a² − y² / b² = 1','Paraboloide elíptico :: z = x² / a² + y² / b²','Paraboloide hiperbólico :: z = x² / a² − y² / b²','Cone :: x² / a² + y² / b² = z² / c²','Cilindro :: x² / a² + y² / b² = 1'],u:'Cortando por planos paralelos aos eixos, aparecem elipses, parábolas ou hipérboles.'}
-]}
-];
-let ganTab='a_pt';
-function anF(f){const k=f.indexOf(' :: ');return k>0?`<div class="an-f"><b>${esc(f.slice(0,k))}</b><span>${esc(f.slice(k+4))}</span></div>`:`<div class="an-f"><span>${esc(f)}</span></div>`}
-const anCard=(t,cn)=>`<article class="an-t"><h5>${esc(t.n)}${cn?`<em>${esc(cn)}</em>`:''}</h5><div class="an-l">O que é</div><p class="an-d">${esc(t.d)}</p><div class="an-l">Fórmula</div>${t.f.map(anF).join('')}${t.u?`<div class="an-l">Como usar</div><p class="an-d">${esc(t.u)}</p>`:''}</article>`;
-function ganBody(st){
-  const q=nz(st.q.trim());
-  if(q){const r=[];GAN.forEach(c=>c.t.forEach(t=>{if(nz(t.n+' '+t.d+' '+t.f.join(' ')+' '+(t.u||'')).includes(q))r.push(anCard(t,c.n))}));
-    return r.length?`<h4 class="gh">${r.length} resultado(s)</h4>${r.join('')}`:`<div class="empty" style="margin-top:16px">Nada encontrado para “${esc(st.q)}”.</div>`}
-  const c=GAN.find(x=>x.id===st.tab)||GAN[0];ganTab=c.id;
-  return `<div class="an-cat"><h4>${esc(c.n)}</h4><p>${esc(c.i)} · ${c.t.length} tópicos</p></div>${c.t.map(t=>anCard(t)).join('')}`}
 function geoBar(mode){const on=GA.on&&GA.mode===mode,nm=mode==='an'?'o gráfico':'o construtor';
   return on?`<div class="an-bar"><button class="gl on" data-gav><b>▶</b><span>Ver ${nm}</span></button><button class="gl" data-gax><b>✕</b><span>Sair</span></button></div>`
   :`<button class="gl on" data-gat="${mode}"><b>▶</b><span>Abrir ${mode==='an'?'o gráfico interativo':'o construtor interativo'}</span></button>`}
-const GEOH={pl:['Geometria plana','Construtor interativo e ferramentas para desenhar na folha'],an:['Geometria analítica','Ponto, reta, circunferência, cônicas e espaço, com as fórmulas'],es:['Geometria espacial','Sólidos 3D']};
-function geoHead(id){const g=document.querySelector('#gp[data-k="geo"] .gph');if(!g)return;const h=g.querySelector('h3'),t=GEOH[id]||GEOH.pl;if(h)h.textContent=t[0];g.dataset.sub=t[1];const q=g.querySelector('#gq');if(q)q.placeholder=id==='an'?'Buscar: distância, elipse, plano, fórmula…':'Buscar: triângulo, cubo, reflexão…'}
+const GEOH={pl:['Geometria plana','Construtor interativo e ferramentas para desenhar na folha'],an:['Geometria analítica','Toque em Analítica para abrir o gráfico'],es:['Geometria espacial','Sólidos 3D']};
+function geoHead(id){const g=document.querySelector('#gp[data-k="geo"] .gph');if(!g)return;const h=g.querySelector('h3'),t=GEOH[id]||GEOH.pl;if(h)h.textContent=t[0];g.dataset.sub=t[1];const q=g.querySelector('#gq');if(q){q.style.display=id==='an'?'none':'';q.placeholder='Buscar: triângulo, cubo, reflexão…'}}
 /* ---------- Geometria ---------- */
-const GEOG=[{id:'pl',n:'Geometria plana',ids:['planas','retas','circ','pol','trf','med']},{id:'an',n:'Analítica',ids:['a_pt','a_re','a_ci','a_co','a_es']},{id:'es',n:'Espacial',ids:['sol']}];
+const GEOG=[{id:'pl',n:'Geometria plana',ids:['planas','retas','circ','pol','trf','med']},{id:'an',n:'Analítica',ids:[]},{id:'es',n:'Espacial',ids:['sol']}];
 function popGeo(){
   const grp=st=>{if(!st.grp)st.grp=GA.on?GA.mode:(GEOG.find(g=>g.ids.includes(st.tab))||GEOG[0]).id;return GEOG.find(g=>g.id===st.grp)};
   openPanel({key:'geo',title:'Geometria',search:'Buscar: triângulo, cubo, reflexão…',
     top:st=>{geoHead(grp(st).id);return `<div class="cn-seg gseg">${GEOG.map(g=>`<button data-gg="${g.id}" class="${g.id===st.grp?'on':''}">${g.n}</button>`).join('')}</div>`},
-    tabs:st=>grp(st).id==='an'?GAN.map(c=>[c.id,c.n,'']):CAT.filter(c=>grp(st).ids.includes(c.id)).map(c=>[c.id,c.n,c.ic]),
+    tabs:st=>grp(st).id==='an'?[]:CAT.filter(c=>grp(st).ids.includes(c.id)).map(c=>[c.id,c.n,c.ic]),
     tab0:()=>{if(KINDS.has(tool)||isG())CAT.forEach(c=>c.modes.forEach(m=>{if(m.items.some(it=>it.k===tool)){geoTab=c.id;geoM[c.id]=m.id}}));return geoTab},
     body:st=>{
-      if(grp(st).id==='an')return geoBar('an')+ganBody(st);
+      if(grp(st).id==='an')return '';
       const ql=nz(st.q.trim()),c=CAT.find(x=>x.id===st.tab&&grp(st).ids.includes(x.id))||CAT.find(x=>grp(st).ids.includes(x.id))||CAT[0];geoTab=c.id;
       let h=geoBar('pl')+`<button class="gl${lab?' on':''}" data-lab><b>A·B</b><span>Mostrar pontos e letras nas figuras</span><i></i></button>`;
       if(ql){const res=[],seen=new Set();
@@ -1390,7 +1332,7 @@ function popGeo(){
       if(e.target.closest('[data-gax]')){gaOff();st.paint(1);return}
       if(e.target.closest('[data-gav]')){closePanel();return}
       if(t=e.target.closest('[data-gat]')){gaOn(t.dataset.gat);st.paint();return}
-      if(t=e.target.closest('[data-gg]')){st.grp=t.dataset.gg;const g=GEOG.find(x=>x.id===st.grp);if(st.grp==='an'||st.grp==='pl'){st.tab=st.grp==='an'?ganTab:st.tab;gaOn(st.grp);closePanel();return}gaOff();st.tab=g.ids.includes(geoTab)?geoTab:(g.ids[0]||'');st.q='';const qi=document.querySelector('#gq');if(qi)qi.value='';st.paint(1);return}
+      if(t=e.target.closest('[data-gg]')){st.grp=t.dataset.gg;const g=GEOG.find(x=>x.id===st.grp);if(st.grp==='an'||st.grp==='pl'){gaOn(st.grp);closePanel();return}gaOff();st.tab=g.ids.includes(geoTab)?geoTab:(g.ids[0]||'');st.q='';const qi=document.querySelector('#gq');if(qi)qi.value='';st.paint(1);return}
       if(t=e.target.closest('[data-gm]')){geoM[st.tab]=t.dataset.gm;st.paint(1);return}
       if(t=e.target.closest('[data-tl]')){const k=t.dataset.tl;REC=[k,...REC.filter(x=>x!==k)].slice(0,6);try{localStorage.setItem('cad-rec',JSON.stringify(REC))}catch(er){}gaOff();closePanel();setTool(k)}}})
 }
