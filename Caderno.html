@@ -506,8 +506,8 @@ body .wpad .wph{background:transparent}
 .fl-c:hover{border-color:var(--tx)}.fl-c.on{border-color:var(--btn);outline:2px solid var(--btn)}
 @media (max-width:620px){.fl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ---- Geometria analítica: gráfico embutido atrás da folha + título brilhando nas 3 geometrias ---- */
-#gaf,#gpf{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:none;background:transparent}
-.stage.ga[data-gam="an"] #gaf,.stage.ga[data-gam="pl"] #gpf{display:block}
+#gaf,#gpf,#gef{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:none;background:transparent}
+.stage.ga[data-gam="an"] #gaf,.stage.ga[data-gam="pl"] #gpf,.stage.ga[data-gam="es"] #gef{display:block}
 #gax{position:absolute;left:12px;top:12px;z-index:30;display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:99px;border:1px solid rgba(128,128,128,.4);background:rgba(20,20,22,.82);color:#f2f2ee;font:800 14px/1 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)}
 #gax[hidden]{display:none}
 #gax b{font:700 13px/1 Chivo,system-ui,sans-serif;opacity:.7}
@@ -1280,7 +1280,7 @@ const pk0=cn=>{const r=Math.max(2,Math.ceil(devicePixelRatio||1));return r};
 
 /* ---------- Geometria analítica embutida ---------- */
 var GA={on:false,mode:null,pid:null,prev:null,nar:null};
-const GAF={an:['gaf','geometria-analitica.html','Geometria analítica'],pl:['gpf','geometria-plana.html','Geometria plana']};
+const GAF={an:['gaf','geometria-analitica.html','Geometria analítica'],pl:['gpf','geometria-plana.html','Geometria plana'],es:['gef','geometria-espacial.html','Geometria espacial']};
 function gaPE(){try{cv.style.pointerEvents=GA.on?'none':''}catch(e){}}
 function gaSync(){const nar=CW<=860;if(GA.nar!==nar){GA.nar=nar;cv.style.clipPath=nar?'inset(0 0 52% 0)':'inset(0 410px 0 0)'}}
 function gaOn(mode){
@@ -1300,18 +1300,18 @@ function gaOff(skip){
 function geoBar(mode){const on=GA.on&&GA.mode===mode,nm=mode==='an'?'o gráfico':'o construtor';
   return on?`<div class="an-bar"><button class="gl on" data-gav><b>▶</b><span>Ver ${nm}</span></button><button class="gl" data-gax><b>✕</b><span>Sair</span></button></div>`
   :`<button class="gl on" data-gat="${mode}"><b>▶</b><span>Abrir ${mode==='an'?'o gráfico interativo':'o construtor interativo'}</span></button>`}
-const GEOH={pl:['Geometria plana','Toque em Geometria plana para abrir o construtor'],an:['Geometria analítica','Toque em Analítica para abrir o gráfico'],es:['Geometria espacial','Sólidos 3D']};
-function geoHead(id){const g=document.querySelector('#gp[data-k="geo"] .gph');if(!g)return;const h=g.querySelector('h3'),t=GEOH[id]||GEOH.pl;if(h)h.textContent=t[0];g.dataset.sub=t[1];const q=g.querySelector('#gq');if(q){q.style.display=(id==='an'||id==='pl')?'none':'';q.placeholder='Buscar: triângulo, cubo, reflexão…'}}
+const GEOH={pl:['Geometria plana','Toque em Geometria plana para abrir o construtor'],an:['Geometria analítica','Toque em Analítica para abrir o gráfico'],es:['Geometria espacial','Toque em Espacial para abrir os sólidos']};
+function geoHead(id){const g=document.querySelector('#gp[data-k="geo"] .gph');if(!g)return;const h=g.querySelector('h3'),t=GEOH[id]||GEOH.pl;if(h)h.textContent=t[0];g.dataset.sub=t[1];const q=g.querySelector('#gq');if(q){q.style.display=(id==='an'||id==='pl'||id==='es')?'none':'';q.placeholder='Buscar: triângulo, cubo, reflexão…'}}
 /* ---------- Geometria ---------- */
-const GEOG=[{id:'pl',n:'Geometria plana',ids:['planas','retas','circ','pol','trf','med']},{id:'an',n:'Analítica',ids:[]},{id:'es',n:'Espacial',ids:['sol']}];
+const GEOG=[{id:'pl',n:'Geometria plana',ids:['planas','retas','circ','pol','trf','med']},{id:'an',n:'Analítica',ids:[]},{id:'es',n:'Espacial',ids:[]}];
 function popGeo(){
   const grp=st=>{if(!st.grp)st.grp=GA.on?GA.mode:(GEOG.find(g=>g.ids.includes(st.tab))||GEOG[0]).id;return GEOG.find(g=>g.id===st.grp)};
   openPanel({key:'geo',title:'Geometria',search:'Buscar: triângulo, cubo, reflexão…',
     top:st=>{geoHead(grp(st).id);return `<div class="cn-seg gseg">${GEOG.map(g=>`<button data-gg="${g.id}" class="${g.id===st.grp?'on':''}">${g.n}</button>`).join('')}</div>`},
-    tabs:st=>(grp(st).id==='an'||grp(st).id==='pl')?[]:CAT.filter(c=>grp(st).ids.includes(c.id)).map(c=>[c.id,c.n,c.ic]),
+    tabs:st=>(grp(st).id==='an'||grp(st).id==='pl'||grp(st).id==='es')?[]:CAT.filter(c=>grp(st).ids.includes(c.id)).map(c=>[c.id,c.n,c.ic]),
     tab0:()=>{if(KINDS.has(tool)||isG())CAT.forEach(c=>c.modes.forEach(m=>{if(m.items.some(it=>it.k===tool)){geoTab=c.id;geoM[c.id]=m.id}}));return geoTab},
     body:st=>{
-      if(grp(st).id==='an'||grp(st).id==='pl')return '';
+      if(grp(st).id==='an'||grp(st).id==='pl'||grp(st).id==='es')return '';
       const ql=nz(st.q.trim()),c=CAT.find(x=>x.id===st.tab&&grp(st).ids.includes(x.id))||CAT.find(x=>grp(st).ids.includes(x.id))||CAT[0];geoTab=c.id;
       let h=geoBar('pl')+`<button class="gl${lab?' on':''}" data-lab><b>A·B</b><span>Mostrar pontos e letras nas figuras</span><i></i></button>`;
       if(ql){const res=[],seen=new Set();
@@ -1332,7 +1332,7 @@ function popGeo(){
       if(e.target.closest('[data-gax]')){gaOff();st.paint(1);return}
       if(e.target.closest('[data-gav]')){closePanel();return}
       if(t=e.target.closest('[data-gat]')){gaOn(t.dataset.gat);st.paint();return}
-      if(t=e.target.closest('[data-gg]')){st.grp=t.dataset.gg;const g=GEOG.find(x=>x.id===st.grp);if(st.grp==='an'||st.grp==='pl'){gaOn(st.grp);closePanel();return}gaOff();st.tab=g.ids.includes(geoTab)?geoTab:(g.ids[0]||'');st.q='';const qi=document.querySelector('#gq');if(qi)qi.value='';st.paint(1);return}
+      if(t=e.target.closest('[data-gg]')){st.grp=t.dataset.gg;const g=GEOG.find(x=>x.id===st.grp);if(st.grp==='an'||st.grp==='pl'||st.grp==='es'){gaOn(st.grp);closePanel();return}gaOff();st.tab=g.ids.includes(geoTab)?geoTab:(g.ids[0]||'');st.q='';const qi=document.querySelector('#gq');if(qi)qi.value='';st.paint(1);return}
       if(t=e.target.closest('[data-gm]')){geoM[st.tab]=t.dataset.gm;st.paint(1);return}
       if(t=e.target.closest('[data-tl]')){const k=t.dataset.tl;REC=[k,...REC.filter(x=>x!==k)].slice(0,6);try{localStorage.setItem('cad-rec',JSON.stringify(REC))}catch(er){}gaOff();closePanel();setTool(k)}}})
 }
