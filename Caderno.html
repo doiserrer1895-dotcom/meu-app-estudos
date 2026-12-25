@@ -508,6 +508,7 @@ body .wpad .wph{background:transparent}
 /* ---- Geometria analítica: gráfico embutido atrás da folha + título brilhando nas 3 geometrias ---- */
 #gaf,#gpf,#gef{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:none;background:transparent}
 .stage.ga[data-gam="an"] #gaf,.stage.ga[data-gam="pl"] #gpf,.stage.ga[data-gam="es"] #gef{display:block}
+.tb button.gbk{display:inline-flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--btn,#fff);background:var(--btn,#fff);color:var(--btx,#000);font:700 13.5px Chivo,system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 0 0 3px rgba(255,255,255,.12)}.tb button.gbk[hidden]{display:none}
 #gax{position:absolute;left:12px;top:12px;z-index:30;display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:99px;border:1px solid rgba(128,128,128,.4);background:rgba(20,20,22,.82);color:#f2f2ee;font:800 14px/1 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)}
 #gax[hidden]{display:none}
 #gax b{font:700 13px/1 Chivo,system-ui,sans-serif;opacity:.7}
@@ -1151,13 +1152,14 @@ const STEPS={ftri:['1º ponto da base','2º ponto da base'],fsq:['1º ponto do l
 const NEED={ftri:2,fsq:2,fpent:2,fhex:2,frect:2,frtri:2,fpara:2,ftrap:2,fdia:2,fell:2,seg:2,ray:2,line:2,vec:2,circ:2,comp:3,semi:2,sec:3,ang:3,dist:2,rpoly:2,circr:1,segfix:1,angfix:2};
 const XF=new Set(['trans','rot','rfl','rpt','hom']);
 function edit(p,isNew){
+  if(GA&&GA.on)gaOff(1);
   P=p;P.data=toIso(P.data);if(!P.cam)P.cam={x:0,y:0,z:0};undo=[];redo=[];cur=null;paper=PAPERPREF==='white';sel=null;gst=null;
   $('#app').hidden=true;bgOn(false);const ed=$('#ed');ed.hidden=false;ed.classList.remove('fo');
   const tb=[];
   ed.innerHTML=`<div class="top"><button id="bk">${IC.back} Voltar</button><span class="chip" id="chip"></span><input class="tp" id="tp" placeholder="Tópico da folha (ex.: Fonética)" value="${esc(p.topico)}">
   <label class="dtb" id="bd" hidden>${IC.cal}<span id="dl"></span><input type="date" data-k="data" value="${esc(p.data)}"></label><label class="dtb" id="bh" hidden>${IC.clock}<span id="hl2"></span><input type="time" data-k="hora" value="${esc(p.hora)}"></label><span class="sepv"></span>
   <button class="ib" id="tcfg" data-pop title="Opções: ver papel, só caneta e tela cheia">${IC.gear}</button><button class="ib" id="fimp" style="position:relative" title="Importar fonte do aparelho (.ttf, .otf, .woff, .woff2)">${IC.font}<span style="position:absolute;right:3px;bottom:2px;font:800 12px/1 Inter,system-ui,sans-serif">+</span></button><button id="pp" title="Ver como fica salva: papel branco e caneta preta">${IC.eye} Ver papel</button><button id="po" title="Ignora o toque dos dedos">Só caneta</button><button class="ib" id="fs" title="Tela cheia">${IC.fs}</button><span class="pill" id="pen" hidden>Caneta ✓</span><span class="st" id="st">Salvo ✓</span></div>
-  <div class="tb" id="tb"><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="mnb" data-pop title="Menu: ferramentas, configurações, questões e PDF">${IC.menu}</button><button class="ib" id="tlb" hidden data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
+  <div class="tb" id="tb"><button type="button" id="gbk" class="gbk" hidden title="Sair da geometria e voltar para escrever nas folhas">← Voltar às folhas</button><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="mnb" data-pop title="Menu: ferramentas, configurações, questões e PDF">${IC.menu}</button><button class="ib" id="tlb" hidden data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
   <button class="ib" id="fgb" data-pop title="Geometria">${IC.geo}</button><button class="ib" id="fxb" data-pop title="Funções">${IC.fun}</button><span class="sep"></span>
   <button class="ib" id="fb" hidden data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button>
   <button class="ib" id="cfg" hidden data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" hidden data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><button class="ib" id="cnb" data-pop title="Caneta: ferramenta, cor e espessura">${IC.pen}</button><button class="ib" id="flb" data-pop title="Folha: modelos de papel, cor e formato">${IC.page}</button><span style="flex:1"></span><button class="ib" id="fsb" title="Tela cheia">${IC.fs}</button><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
@@ -1182,7 +1184,7 @@ function edit(p,isNew){
   $('#fimp').onclick=()=>popImportFonts();$('#esb').onclick=()=>popCase();$('#tlb').onclick=()=>popTools();$('#mnb').onclick=()=>popMenu();$('#fgb').onclick=()=>popGeo();$('#fxb').onclick=()=>popFun();$('#cnb').onclick=()=>popCaneta();$('#flb').onclick=()=>popFolha();$('#fb').onclick=()=>popPaper();$('#cfg').onclick=e=>popCfg(e.currentTarget);$('#qb').onclick=()=>popBank();$('#fnb').onclick=()=>popFonts();
   cv.ondblclick=()=>{if(gst&&gst.k==='poly'&&gst.ids.length>=3){addAll([{t:'g',k:'poly',ids:gst.ids.slice(),c:gcol(),w:2.2}]);gst.ids=[];gcur=null;updHint();render()}};cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=()=>$('#ring').style.display='none';
   cv.onpointerenter=e=>{if(e.pointerType==='pen')$('#pen').hidden=false};
-  $('#stage').addEventListener('wheel',wheel,{passive:false});$('#stage').addEventListener('click',e=>{if(e.target.closest('#gax'))gaOff()});
+  $('#stage').addEventListener('wheel',wheel,{passive:false});$('#stage').addEventListener('click',e=>{if(e.target.closest('#gax'))gaOff()});$('#tb').addEventListener('click',e=>{if(e.target.closest('#gbk')){gaOff();closePanel()}});
   new ResizeObserver(layout).observe($('#stage'));layout();if(isNew)setTimeout(()=>$('#tp').focus(),50);
 }
 const chip=()=>{const c=$('#chip');if(c){c.style.setProperty('--c',dcol(P.disc));const ed=$('#ed');if(ed)ed.style.setProperty('--c',dcol(P.disc));c.removeAttribute('title');c.innerHTML=`<i></i><span class="s">${esc(P.disc)}</span><em>›</em><span class="s">${esc(P.materia||'Sem matéria')}</span>`}};
@@ -1287,13 +1289,13 @@ function gaOn(mode){
   mode=mode||'an';if(!P||(GA.on&&GA.mode===mode))return;
   const stg=$('#stage');
   if(!GA.on){GA.pid=P.id;GA.prev={x:P.cam.x,y:P.cam.y,z:P.cam.z};P.cam.x=0;P.cam.y=0;P.cam.z=1;GA.nar=null}
-  GA.on=true;GA.mode=mode;stg.classList.add('ga');stg.dataset.gam=mode;
+  GA.on=true;GA.mode=mode;stg.classList.add('ga');stg.dataset.gam=mode;{const g=$('#gbk');if(g)g.hidden=false}
   const d=GAF[mode];let f=$('#'+d[0]);
   if(!f){f=document.createElement('iframe');f.id=d[0];f.title=d[2];f.src=d[1];stg.insertBefore(f,cv)}
   gaPE();render()}
 function gaOff(skip){
   if(!GA.on)return;
-  GA.on=false;GA.mode=null;const stg=$('#stage');if(stg){stg.classList.remove('ga');delete stg.dataset.gam}
+  GA.on=false;GA.mode=null;{const g=$('#gbk');if(g)g.hidden=true}const stg=$('#stage');if(stg){stg.classList.remove('ga');delete stg.dataset.gam}
   cv.style.clipPath='';GA.nar=null;
   if(P&&P.id===GA.pid&&GA.prev){P.cam.x=GA.prev.x;P.cam.y=GA.prev.y;P.cam.z=GA.prev.z}
   GA.prev=null;gaPE();if(!skip)render()}
