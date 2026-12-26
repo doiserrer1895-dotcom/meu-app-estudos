@@ -160,7 +160,7 @@ main{padding:20px 24px 60px;min-width:0}
 .gb{margin-bottom:14px}.gb textarea{resize:vertical}
 .ai{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft);display:grid;gap:8px}.ai small,.pgw small{color:var(--mute)}.ai .ig2{margin:4px 0 0}
 .sw2{flex-direction:row!important;align-items:center;gap:9px!important;font-size:15px!important;color:var(--ink)!important}.sw2 input{width:18px;height:18px;accent-color:var(--ink)}
-.sv{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}.sv div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.sv{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}.sv div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.svb{display:flex;gap:6px;flex:none}.ed-mode [data-del],.ed-mode .gb2{display:none!important}
 .pgw{display:grid;gap:12px;padding:50px 0;text-align:center}.pgw b{font-size:18px}
 .ipb{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.ipb i{display:block;height:100%;background:var(--ink);transition:width .3s}
 .rvh{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}.rvh b{display:block;font-size:18px}.rvh span{color:var(--mute);font-size:13px}.gb2{width:220px}
@@ -647,7 +647,7 @@ function merge(x,persist){
  $("mq").textContent=(BANCAS.join("  ✦  ")+"  ✦  ").repeat(8);
 }
 /* ---------- interface ---------- */
-let W={},R=[];
+let W={},R=[],EDITING=null;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const kb=n=>n>1e6?(n/1e6).toFixed(1)+" MB":Math.round(n/1e3)+" KB";
 function open(){
@@ -657,7 +657,7 @@ function open(){
 }
 function foot(h){$("imf").innerHTML=h}
 function home(){
- W={};let key="",model="claude-sonnet-5-5",useAi=false;try{key=localStorage.getItem("bq-key")||"";model=localStorage.getItem("bq-model")||model;useAi=!!key}catch(e){}
+ EDITING=null;{const o=$("imo");if(o)o.classList.remove("ed-mode")}W={};let key="",model="claude-sonnet-5-5",useAi=false;try{key=localStorage.getItem("bq-key")||"";model=localStorage.getItem("bq-model")||model;useAi=!!key}catch(e){}
  $("imb").innerHTML=`<label class="dz" id="dz"><input type="file" id="imfi" accept=".pdf,.json" hidden><span class="dzi">⇪</span><b id="dzn">Solte o PDF aqui ou clique para escolher</b><small id="dzs">O arquivo é lido no seu aparelho, sem limite de 30 MB. Aceita também .json exportado daqui.</small></label>
  <div class="ig2"><label>Banca<input id="imB" list="imBl" placeholder="EEAR, AFA, ESA…"><datalist id="imBl">${BANCAS.map(b=>`<option>${b}</option>`).join("")}</datalist></label><label>Ano<input id="imA" type="number" min="1990" max="2100" placeholder="2025"></label><label>Nome da prova<input id="imN" placeholder="EEAR CFS 1/2025 · Prova 14"></label><label>Data da prova<input id="imD" placeholder="nov/2024"></label></div>
  <label class="gb">Gabarito (opcional). Cole aqui; se o PDF tiver gabarito, ele é detectado sozinho<textarea id="imG" rows="2" placeholder="1-A 2-C 3-B…  ou  ACBDE…"></textarea></label>
@@ -684,8 +684,8 @@ function home(){
 }
 function saved(){
  const el=$("ims2");if(!el)return;
- el.innerHTML=X.PROVAS.length?`<div class="sv"><b>Importações salvas neste navegador</b>${X.PROVAS.map(p=>`<div><span>${esc(p.nome)} · ${p.n} questões</span><button class="idb" data-rm="${esc(p.id)}">Remover</button></div>`).join("")}<button class="idb" id="imex">Exportar tudo (.json)</button></div>`:"";
- el.onclick=e=>{const r=e.target.closest("[data-rm]");
+ el.innerHTML=X.PROVAS.length?`<div class="sv"><b>Importações salvas neste navegador</b>${X.PROVAS.map(p=>`<div><span>${esc(p.nome)} · ${p.n} questões</span><span class="svb"><button class="idb" data-ed="${esc(p.id)}">Editar</button><button class="idb" data-rm="${esc(p.id)}">Remover</button></span></div>`).join("")}<button class="idb" id="imex">Exportar tudo (.json)</button></div>`:"";
+ el.onclick=e=>{const ed=e.target.closest("[data-ed]");if(ed){editProva(ed.dataset.ed);return}const r=e.target.closest("[data-rm]");
   if(r){const id=r.dataset.rm,ks=new Set(),qids=X.Q.filter(q=>q.prova===id).map(q=>q.id);X.Q.filter(q=>q.prova===id).forEach(q=>{ks.add(q.i);if(q.x)ks.add(q.x)});
    X.Q=X.Q.filter(q=>q.prova!==id);X.PROVAS=X.PROVAS.filter(p=>p.id!==id);
    Q.splice(0,Q.length,...Q.filter(q=>q.prova!==id));PROVAS.splice(0,PROVAS.length,...PROVAS.filter(p=>p.id!==id));
@@ -726,10 +726,10 @@ async function run(){
  review();
 }
 function review(){
- foot("");const tot=R.filter(q=>!q.del).length;
- $("imb").innerHTML=`<div class="rv"><div class="rvh"><div><b id="rvn"></b><span>Revise, ajuste e confirme. Textos-base já estão repetidos em cada questão do grupo.</span></div><label class="gb2">Colar gabarito<input id="rvg" placeholder="1-A 2-C…"></label></div><div id="rvl"></div></div>`;
+ foot("");$("imo").classList.toggle("ed-mode",!!EDITING);const tot=R.filter(q=>!q.del).length;
+ $("imb").innerHTML=`<div class="rv"><div class="rvh"><div><b id="rvn"></b><span>${EDITING?"Editando esta prova: ajuste disciplina, matéria, tópico, conteúdo, dificuldade ou resposta. Nada muda até você clicar em Salvar alterações.":"Revise, ajuste e confirme. Textos-base já estão repetidos em cada questão do grupo."}</span></div><label class="gb2">Colar gabarito<input id="rvg" placeholder="1-A 2-C…"></label></div><div id="rvl"></div></div>`;
  $("rvl").innerHTML=R.map((q,k)=>rowH(q,k)).join("");R.forEach((q,k)=>dl(k));
- foot('<button class="idb" id="rvb">← Voltar</button><button class="go" id="rvok"></button>');upd();
+ foot('<button class="idb" id="rvb">'+(EDITING?'Cancelar':'← Voltar')+'</button><button class="go" id="rvok"></button>');upd();
  $("rvb").onclick=home;$("rvok").onclick=commit;
  $("rvg").onchange=e=>{parseGab(e.target.value).forEach(([n,a])=>{const q=R.find(x=>x.num===n&&x.a<0);if(q)q.a=a});$("rvl").innerHTML=R.map((q,k)=>rowH(q,k)).join("");R.forEach((q,k)=>dl(k));upd()};
  $("rvl").oninput=e=>{const f=e.target.dataset.f;if(!f)return;const k=+e.target.closest(".ir").dataset.k,q=R[k];q[f]=f==="a"?+e.target.value:f==="n"?+e.target.value:e.target.value;if("dmt".includes(f))dl(k);upd()};
@@ -748,14 +748,38 @@ function dl(k){
 function upd(){
  const a=R.filter(q=>!q.del),miss=a.filter(q=>q.a<0).length;
  $("rvn").textContent=a.length+" questões prontas · "+[...new Set(a.map(q=>q.d))].join(", ");
- const b=$("rvok");b.textContent=miss?`Faltam ${miss} resposta${miss>1?"s":""}`:`Adicionar ${a.length} ao banco`;b.disabled=!!miss||!a.length;
+ const b=$("rvok");b.textContent=EDITING?"Salvar alterações":miss?`Faltam ${miss} resposta${miss>1?"s":""}`:`Adicionar ${a.length} ao banco`;b.disabled=EDITING?!a.length:(!!miss||!a.length);
  document.querySelectorAll(".ir").forEach(r=>r.classList.toggle("miss",R[+r.dataset.k].a<0));
 }
 function commit(){
+ if(EDITING)return commitEdit();
  const a=R.filter(q=>!q.del);if(a.some(q=>!q.d||!q.m||!q.t))return toast("Preencha disciplina, matéria e tópico");
  const pv={id:W.id,b:W.b,ano:W.ano,nome:W.nome||W.b+" "+W.ano,n:a.length},x={Q:[],IMG:{},PROVAS:[pv],TREE:[]};
  a.forEach(q=>{const r={id:q.id,b:W.b,d:q.d,m:q.m,t:q.t,c:q.c,f:q.f,dt:W.dt,tm:TMIN[q.f]||q.tm,i:q.id,a:q.a,prova:W.id};if(q.n!==5)r.n=q.n;if(q.x){r.x=q.x;x.IMG[q.x]=q.baseImg}if(q.e)r.e=q.e;x.Q.push(r);x.IMG[q.id]=q.img;x.TREE.push([q.d,q.m,q.t,q.c])});
  merge(x,true);save();render();$("imo").hidden=true;toast(a.length+" questões adicionadas ao banco");view("p");
+}
+function editProva(id){
+ const pv=X.PROVAS.find(p=>p.id===id),qs=X.Q.filter(q=>q.prova===id);
+ if(!pv||!qs.length)return toast("Esta prova não tem questões para editar");
+ EDITING=id;W={b:pv.b,ano:pv.ano,nome:pv.nome,dt:qs[0].dt||"",id:id,gab:"",classRaw:""};
+ R=qs.map((q,k)=>{const r={id:q.id,num:+((String(q.id).match(/(\d+)$/)||[])[1])||k+1,img:IMG[q.i]||X.IMG[q.i]||"",baseImg:q.x?(IMG[q.x]||X.IMG[q.x]||""):"",x:q.x||"",d:q.d||"",m:q.m||"",t:q.t||"",c:q.c||"",f:q.f||"Médio",a:typeof q.a==="number"?q.a:-1,n:q.n||5,tm:q.tm||3,e:q.e||"",src:"",flag:"edição"};
+  ["d","m","t","c"].forEach(f=>{if(Array.isArray(q[f+"_multi"]))r[f+"_multi"]=q[f+"_multi"].slice()});return r});
+ review();
+}
+function commitEdit(){
+ const a=R.filter(q=>!q.del);
+ if(a.some(q=>!q.d))return toast("Selecione a disciplina de cada questão");
+ const tup=[];
+ a.forEach(q=>{
+  [X.Q,Q].forEach(arr=>{const t=arr.find(y=>y.id===q.id);if(!t)return;
+   t.d=q.d;t.m=q.m;t.t=q.t;t.c=q.c;t.f=q.f;t.a=q.a;t.tm=TMIN[q.f]||t.tm;
+   if(q.n!==5)t.n=q.n;else delete t.n;
+   ["d","m","t","c"].forEach(f=>{const v=[...new Set((q[f+"_multi"]||[]).filter(Boolean))];if(v.length)t[f+"_multi"]=v;else delete t[f+"_multi"]})});
+  tup.push([q.d,q.m,q.t,q.c]);
+  ["d","m","t","c"].forEach(f=>(q[f+"_multi"]||[]).filter(Boolean).forEach(v=>{if(f==="d")tup.push([v,"","",""]);else if(f==="m")tup.push([q.d,v,"",""]);else if(f==="t")tup.push([q.d,q.m,v,""]);else tup.push([q.d,q.m,q.t,v])}))});
+ tup.forEach(b=>{addTree(...b);if(!X.TREE.some(c=>c.join()===b.join()))X.TREE.push(b)});
+ EDITING=null;save();render();$("imo").hidden=true;toast("Alterações salvas na prova");
+ try{window.__bqCloudSync&&window.__bqCloudSync()}catch(e){}
 }
 /* ---------- início ---------- */
 $("imp").onclick=open;
@@ -834,7 +858,7 @@ window.BQI={detect,bases,bounds,segs,heur,parseGab,gabFrom,merge,save};
   }catch(e){fails++;console.warn("Banco compartilhado:",e&&e.message||e)}
   busy=false;
  }
- const later=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
+ const later=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};window.__bqCloudSync=()=>later(800);
  window.__bqCloudRemove=async(prova,qids,keys)=>{
   const h=host();if(!h)return;try{
    const c=h.client(),uid=h.uid(),st=lget(uid);
