@@ -446,7 +446,7 @@ function chipsSem(n,v){const h=$('#fSem'),w=$('#fSemW');h.value=v===undefined||v
   if(h.value&&ds.length){const t=document.createElement('span');t.className='d';t.textContent='Disciplinas da semana '+String(h.value).padStart(2,'0')+':';sd.append(t);ds.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{$('#fDis').value=n;$('#fDis').dispatchEvent(new Event('input'))};sd.append(b)})}
   else if(!(+trilhaSem().n)){const t=document.createElement('span');t.className='d';t.textContent='Crie as semanas e as disciplinas na aba Trilha.';sd.append(t)}};draw()}
 function abrirDlg(c,isNovo){
- edit={c,isNovo,tp:c.aulas.map(a=>a.tp||''),nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
+ edit={c,isNovo,tp:c.aulas.map(a=>a.tp||''),orig:c.aulas.map(a=>a.tp&&(a.nome===a.tp||a.nome.startsWith(a.tp+' ('))?limpa(a.arq):a.nome),auto:{},nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
  chipsSem(edit.n,c.sem??'');
  $('#dTit').textContent=isNovo?'Nova pasta de aulas':'Editar conteúdo';$('#dPasta').textContent='Pasta: '+c.pasta+' · '+c.aulas.length+' vídeos';
  $('#fDis').value=c.dis;$('#fMat').value=c.mat;$('#fTop').value=c.top;$('#fCon').value=c.con;$('#dDel').hidden=!!isNovo;
@@ -456,14 +456,19 @@ function abrirDlg(c,isNovo){
  $('#dDel').textContent='Remover';$('#dDel').dataset.sure='';
  tpAll();$('#dlg').showModal();$('#fDis').focus();
 }
+/* o nome do topico criado na Trilha vira o nome da aula (varias aulas no mesmo topico ganham numero) */
+function renumera(t){if(!t)return;const g=edit.ord.filter(i=>edit.tp[i]===t);g.forEach((i,n)=>{const nome=g.length>1?t+' ('+(n+1)+')':t;if(i in edit.auto&&edit.nomes[i]!==edit.auto[i]&&edit.auto[i]!==undefined&&edit.nomes[i]!==nome&&!edit.force.has(i))return;edit.nomes[i]=nome;edit.auto[i]=nome})}
+function setTp(i,v){const velho=edit.tp[i];if(velho===v)return;edit.force=new Set([i]);
+ if(!v&&i in edit.auto&&edit.nomes[i]===edit.auto[i]){edit.nomes[i]=edit.orig[i];delete edit.auto[i]}
+ edit.tp[i]=v;if(v){if(!(i in edit.auto))edit.orig[i]=edit.nomes[i];renumera(v)}renumera(velho)}
 function optTp(v){const l=topicos().slice();if(v&&!l.includes(v))l.push(v);const o=document.createElement('select');o.append(new Option('Sem tópico',''));l.forEach(t=>o.append(new Option(t,t)));o.value=v||'';return o.innerHTML}
 function tpAll(){const sel=$('#dTpAll'),l=topicos();sel.hidden=!l.length;sel.replaceChildren(new Option('Aplicar um tópico a todas as aulas…',''),...l.map(t=>new Option(t,t)));sel.value=''}
-$('#dTpAll').onchange=e=>{if(!e.target.value)return;edit.tp=edit.tp.map(()=>e.target.value);lista();e.target.value=''};
+$('#dTpAll').onchange=e=>{if(!e.target.value)return;edit.force=new Set();edit.ord.forEach(i=>setTp(i,e.target.value));lista();e.target.value=''};
 $('#fDis').addEventListener('input',()=>{if(edit){lista();tpAll()}});
 function lista(){
  $('#dLs').replaceChildren(...edit.ord.map((i,pos)=>{const a=edit.c.aulas[i],r=document.createElement('div');
   r.innerHTML=`<span class="nb">${pos+1}</span><input type="text"><select class="sm" title="Semana da trilha">${optSem(edit.n,edit.sem[i])}</select><select class="sm tpx" title="Tópico da disciplina (criado na Trilha)">${optTp(edit.tp[i])}</select><span class="mv"><button title="Subir">↑</button><button title="Descer">↓</button></span>`;
-  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;r.querySelector('select').onchange=e=>edit.sem[i]=e.target.value;const tx=r.querySelector('.tpx');tx.value=edit.tp[i]||'';tx.onchange=e=>edit.tp[i]=e.target.value;
+  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;r.querySelector('select').onchange=e=>edit.sem[i]=e.target.value;const tx=r.querySelector('.tpx');tx.value=edit.tp[i]||'';tx.onchange=e=>{setTp(i,e.target.value);lista()};
   const [up,dn]=r.querySelectorAll('.mv button'),o=edit.ord,sw=j=>{if(j<0||j>=o.length)return;[o[pos],o[j]]=[o[j],o[pos]];lista()};
   up.onclick=()=>sw(pos-1);dn.onclick=()=>sw(pos+1);return r}))}
 $('#dCan').onclick=()=>$('#dlg').close();
