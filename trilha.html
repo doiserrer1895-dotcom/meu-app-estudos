@@ -196,12 +196,12 @@ let aberta=0,aba="w",tela=null,ultimo=null;
 function info(w){const cs=cards(w),t=cs.reduce((a,c)=>a+c.q,0),d=cs.reduce((a,c)=>a+(c.v?c.dn:S.done[c.id]?c.q:0),0),x=day((w-1)*7),y=day((w-1)*7+6);
  x.setHours(0,0,0,0);y.setHours(23,59,59,999);const n=new Date(),st=t&&d===t?"ok":!S.started?"fut":t&&n>y?"late":n>=x?"now":"fut";
  return{w,cs,t,d,st,datas:S.started?br(x)+" a "+br(y):"Sem data",label:{ok:"Concluída",late:"Em atraso",now:"Semana atual",fut:"Planejada"}[st]}}
-const FUND=["Matemática","Português","Inglês","Física","Química","Biologia","História","Geografia","Filosofia","Sociologia","Redação","Literatura"];
+const FUND=["Física 1","Física 2","Física 3","Matemática 1","Matemática 2","Matemática 3","Inglês","Português","Química","Biologia","História","Geografia","Filosofia","Sociologia","Redação","Literatura"];
 function sugestoes(w){const out=[],add=n=>{n=String(n||"").trim();if(n&&!out.some(x=>norm(x)===norm(n)))out.push(n)};
  try{const r=JSON.parse(localStorage.getItem("edital:resumo"));if(r&&r.disc)r.disc.forEach(d=>add(d.n))}catch(e){}
  try{const r=JSON.parse(localStorage.getItem("aulas:resumo"));if(r&&r.cursos)r.cursos.forEach(c=>add(c.dis))}catch(e){}
  Object.keys(S.wd).forEach(k=>S.wd[k].forEach(add));FUND.forEach(add);
- const ja=new Set(vcards(w).map(c=>norm(c.m)));return out.filter(n=>!ja.has(norm(n))).slice(0,14)}
+ const ja=new Set(vcards(w).map(c=>norm(c.m)));return out.filter(n=>!ja.has(norm(n))).slice(0,30)}
 const adis=w=>`<div class="adis"><div class="adh"><b>Disciplinas da semana</b><span class="sm">Crie as disciplinas aqui. Na aba Aulas, você liga cada videoaula a esta semana.</span></div><div class="adf"><input id="dn" placeholder="Nova disciplina (ex.: Inglês)" maxlength="40" autocomplete="off"><button class="gh pri" data-adis="${w}">＋ Adicionar</button>${w>1&&(S.wd[w-1]||[]).length?`<button class="gh" data-cpy="${w}">Copiar da semana ${pad(w-1)}</button>`:""}</div><div class="sug">${sugestoes(w).map(n=>`<button data-sdis="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
 const vazia=w=>!videoaulas(w).length&&!S.plan.items.some(x=>x.w===w);
 function pub(){try{const N=nSemanas(),dis={},all=[];for(let w=1;w<=N;w++){const l=(S.wd[w]||[]).slice();dis[w]=l;l.forEach(n=>{if(!all.some(x=>norm(x)===norm(n)))all.push(n)})}
@@ -251,7 +251,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,td[data-o
  if(b.id==="ini"){S.started=1;S.start=hoje;save();paint();planner();return}
  if(d.aulas){try{if(+d.sem)localStorage.setItem("aulas:foco",JSON.stringify({sem:+d.sem,dis:d.dis||"",ts:Date.now()}));else localStorage.removeItem("aulas:foco")}catch(x){}try{parent.postMessage({type:"app-open-page",page:"aulas"},location.origin)}catch(x){}return}
  if(d.v){if(d.v==="w"&&aba==="w"){aberta=0;paint()}view(d.v)}else if(d.open!==undefined){aberta=+d.open;view("w");paint();$("#tabs").scrollIntoView({behavior:"smooth"})}else if(d.m){S.mode=d.m;save();paint()}});
-document.addEventListener("change",e=>{const t=e.target,d=t.dataset,v=t.checked;
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset,v=t.checked;if(t.id==="dn")return;
  const k=["all","card","t"].find(k=>d[k]);if(k)ultimo=`[data-${k}="${d[k]}"]`;
  const set=(id)=>{S.done[id]=v;(AULAS[id]||[]).forEach((_,j)=>S.done[id+"-"+j]=v)};
  if(t.id==="start"){if(t.value){S.start=t.value}}
