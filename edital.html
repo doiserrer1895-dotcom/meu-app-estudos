@@ -1126,6 +1126,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checaBanco
 /* API para o app principal */
 window.EditalTab={setQuestoes(l){S.questoes=Array.isArray(l)?l:[];save();renderAll()},getEstado:()=>JSON.parse(JSON.stringify(S))};
 addEventListener('storage',e=>{if(e.key==='bancoQuestoes')renderAll()});
+/* o Desempenho adicionou/apagou disciplina: recarrega o estado para não sobrescrever com a versão antiga */
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(!n||!n.editais)return;S=n;S.cores=S.cores||{};S.horas=S.horas||defaultState().horas;S.agendaW=S.agendaW||{};S.open=S.open||[];renderAll()}catch(_){}});
 const editalIncidenceChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('eear-edital-incidence-v1'):null;
 function receiveEditalIncidence(msg){
  if(!msg||msg.type!=='edital-incidence-data'||!Array.isArray(msg.questions))return;

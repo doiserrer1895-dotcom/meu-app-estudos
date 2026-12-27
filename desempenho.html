@@ -407,7 +407,7 @@ h1{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-st
 <h2>Gráfico de disciplinas</h2>
 <svg id="bub" viewBox="0 0 840 500" role="img" aria-label="Gráfico de disciplinas por acertos e questões resolvidas"></svg>
 <details class="cfg" id="cfg"><summary><span>Disciplinas<em id="cfgN"></em></span><small>nome, cor e números</small></summary>
-<div class="cb"><p class="d" style="margin:0 0 6px">As disciplinas marcadas “do Dashboard” entram sozinhas, com as questões e acertos do Desempenho por disciplina. Aqui você só muda a cor. Outras disciplinas podem ser adicionadas à mão.</p><div id="cfgL"></div><button class="add" id="cfgAdd" type="button">+ Adicionar disciplina</button></div></details>
+<div class="cb"><p class="d" style="margin:0 0 6px">As disciplinas “do Dashboard” vêm do Edital e entram sozinhas. Aqui você muda a cor, as questões e os acertos, e pode adicionar ou apagar disciplinas: tudo aparece também no Dashboard e no Edital.</p><div id="cfgL"></div><button class="add" id="cfgAdd" type="button">+ Adicionar disciplina</button></div></details>
 </section>
 
 <section class="card" id="h" style="--d:.3s">
@@ -496,12 +496,44 @@ hit.addEventListener("pointerenter",()=>gd.classList.add("on"));
 hit.addEventListener("pointermove",e=>tip(e,`<div class="th"><span class="ti" style="background:${c};color:${ink};font-size:12px;font-weight:850">${esc(ab)}</span><b>${esc(n)}</b></div><div class="tn">${Math.round(p)}<small>% de acertos</small></div><div class="tb"><i style="width:${p}%;background:${c}"></i></div><div class="tr"><span>Resolvidas</span><b>${s.d}</b></div><div class="tr"><span>Acertos</span><b>${s.h}</b></div><div class="tr"><span>Erros</span><b>${Math.max(0,s.d-s.h)}</b></div><div class="tq">${quad(p,s.d,ym)}</div>`));
 hit.addEventListener("pointerleave",()=>{gd.classList.remove("on");$("#tip").classList.remove("on")})});
 firstB=false}
-function renderCfg(){$("#cfgL").innerHTML=S.subj.map((s,i)=>{const a=s.auto?" disabled title=\"Vem do Dashboard (Desempenho por disciplina)\"":"";return`<div class="cr" data-i="${i}"><input type="color" class="cc2" value="${s.c}" aria-label="Cor"${s.auto?' disabled title="A cor vem da aba Edital"':""}><label class="nf nm"><small>Nome${s.auto?" · do Dashboard":""}</small><input type="text" class="in" data-k="n" maxlength="30" value="${esc(s.n)}" placeholder="Nome da disciplina"${a}></label><label class="nf nq"><small>Questões</small><input type="number" class="in" data-k="d" min="0" inputmode="numeric" value="${s.d}"${a}></label><label class="nf nh"><small>Acertos</small><input type="number" class="in" data-k="h" min="0" inputmode="numeric" value="${s.h}"${a}></label><button class="rm" type="button" aria-label="Remover disciplina"${S.subj.length<2||s.auto?" disabled":""}>×</button></div>`}).join("");$("#cfgAdd").disabled=S.subj.length>=12;$("#cfgN").textContent="· "+S.subj.length}
+function renderCfg(){$("#cfgL").innerHTML=S.subj.map((s,i)=>{const a=s.auto?" disabled title=\"O nome vem do Edital\"":"";return`<div class="cr" data-i="${i}"><input type="color" class="cc2" value="${s.c}" aria-label="Cor"><label class="nf nm"><small>Nome${s.auto?" · do Edital":""}</small><input type="text" class="in" data-k="n" maxlength="30" value="${esc(s.n)}" placeholder="Nome da disciplina"${a}></label><label class="nf nq"><small>Questões</small><input type="number" class="in" data-k="d" min="0" inputmode="numeric" value="${s.d}"></label><label class="nf nh"><small>Acertos</small><input type="number" class="in" data-k="h" min="0" inputmode="numeric" value="${s.h}"></label><button class="rm" type="button" aria-label="Remover disciplina"${S.subj.length<2?" disabled":""}>×</button></div>`}).join("");$("#cfgAdd").disabled=S.subj.length>=12;$("#cfgN").textContent="· "+S.subj.length}
+/* ---- escrita nas fontes: Edital (disciplinas e cores) e Dashboard (questões e acertos) ---- */
+const EKEY="edital-tab-v3";
+const edGet=()=>{try{return JSON.parse(localStorage.getItem(EKEY))}catch(e){return null}};
+const edPut=E=>{try{localStorage.setItem(EKEY,JSON.stringify(E))}catch(e){}};
+const dashPut=D=>{try{localStorage.setItem("dash:v",JSON.stringify(D))}catch(e){}};
+const nrmE=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const kOf=nm=>{const n=nrmE(nm);return LEG[n]||"d_"+n.replace(/ /g,"_")};
+const resumoGet=()=>{try{return JSON.parse(localStorage.getItem("edital:resumo"))||{banca:"",disc:[]}}catch(e){return{banca:"",disc:[]}}};
+const resumoPut=R=>{try{localStorage.setItem("edital:resumo",JSON.stringify(R))}catch(e){}};
+const edReady=()=>{const E=edGet();return !!(E&&E.banca&&E.editais&&E.editais[E.banca]&&Array.isArray(E.editais[E.banca].disciplinas))};
+function setTotals(s){
+ const D=dashData()||{subs:{}};D.subs=D.subs||{};const T=Array.isArray(D.subs[s.k])?D.subs[s.k]:(D.subs[s.k]=[]);
+ let ok=0,er=0;T.forEach(t=>{if(t.adj)return;ok+=Math.max(0,Math.floor(+t.ok)||0);er+=Math.max(0,Math.floor(+t.er)||0)});
+ const dOk=s.h-ok,dEr=Math.max(0,s.d-s.h)-er;let a=T.find(t=>t.adj);
+ if(!dOk&&!dEr){if(a)T.splice(T.indexOf(a),1)}else{if(!a)T.push(a={n:"Ajuste manual (Desempenho)",m:0,ok:0,er:0,done:false,adj:true});a.ok=dOk;a.er=dEr}
+ dashPut(D)}
+function setColor(s){
+ const E=edGet();if(E){E.cores=E.cores||{};const e=E.banca&&E.editais&&E.editais[E.banca],d=e&&e.disciplinas.find(x=>kOf(x.nome)===s.k);if(d){E.cores[nrmE(d.nome)]=s.c;edPut(E)}}
+ const R=resumoGet(),x=(R.disc||[]).find(d=>kOf(d.n)===s.k);if(x){x.c=s.c;resumoPut(R)}}
+function delDisc(s){
+ const D=dashData();if(D&&D.subs){delete D.subs[s.k];if(D.sel===s.k)D.sel=null;if(Array.isArray(D.revs))D.revs=D.revs.filter(r=>r.k!==s.k);dashPut(D)}
+ const E=edGet();if(E&&E.banca&&E.editais&&E.editais[E.banca]){const e=E.editais[E.banca];e.disciplinas=e.disciplinas.filter(d=>kOf(d.nome)!==s.k);if(e.fonte==="modelo")e.fonte="manual";edPut(E)}
+ const R=resumoGet();R.disc=(R.disc||[]).filter(d=>kOf(d.n)!==s.k);resumoPut(R)}
+function addDisc(){
+ const nm=(prompt("Nome da nova disciplina:")||"").trim().slice(0,30);if(!nm)return;
+ const k=kOf(nm);if(S.subj.some(x=>(x.k||kOf(x.n))===k))return alert("Já existe uma disciplina com esse nome.");
+ const used=S.subj.map(x=>x.c.toLowerCase()),c=PAL.find(x=>!used.includes(x))||PAL[S.subj.length%PAL.length];
+ const E=edGet(),e=E.editais[E.banca];e.disciplinas.push({id:Math.random().toString(36).slice(2,9),nome:nm,topicos:[]});E.cores=E.cores||{};E.cores[nrmE(nm)]=c;edPut(E);
+ const R=resumoGet();R.disc=R.disc||[];R.disc.push({n:nm,c,tot:0,ok:0,tp:[]});resumoPut(R);
+ if(!dashData())dashPut({subs:{}});
+ pullDash();renderCfg();bubbles()}
 function initCfg(){renderCfg();const Lc=$("#cfgL");
 Lc.addEventListener("input",e=>{const row=e.target.closest(".cr");if(!row)return;const s=S.subj[+row.dataset.i],t=e.target;if(t.type==="color")s.c=t.value;else if(t.dataset.k==="n")s.n=t.value;else if(t.dataset.k)s[t.dataset.k]=Math.max(0,Math.floor(+t.value||0));save();bubbles()});
-Lc.addEventListener("change",e=>{const row=e.target.closest(".cr");if(!row||!e.target.dataset.k||e.target.dataset.k==="n")return;const s=S.subj[+row.dataset.i];if(s.h>s.d)s.h=s.d;row.querySelector('[data-k="h"]').value=s.h;row.querySelector('[data-k="d"]').value=s.d;save();bubbles()});
-Lc.addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b||!S.subj.length)return;S.subj.splice(+b.closest(".cr").dataset.i,1);save();renderCfg();bubbles()});
-$("#cfgAdd").addEventListener("click",()=>{if(S.subj.length>=12)return;const used=S.subj.map(x=>x.c.toLowerCase()),c=PAL.find(x=>!used.includes(x))||PAL[S.subj.length%PAL.length];S.subj.push({n:"Nova disciplina",c,d:0,h:0});save();renderCfg();bubbles();const rows=Lc.querySelectorAll(".cr"),inp=rows[rows.length-1].querySelector('[data-k="n"]');inp.focus();inp.select()})}
+Lc.addEventListener("change",e=>{const row=e.target.closest(".cr");if(!row||!e.target.dataset.k||e.target.dataset.k==="n")return;const s=S.subj[+row.dataset.i];if(s.h>s.d)s.h=s.d;row.querySelector('[data-k="h"]').value=s.h;row.querySelector('[data-k="d"]').value=s.d;save();bubbles();if(s.auto&&s.k)setTotals(s)});
+Lc.addEventListener("change",e=>{if(e.target.type!=="color")return;const row=e.target.closest(".cr");if(!row)return;const s=S.subj[+row.dataset.i];if(s&&s.auto&&s.k)setColor(s)});
+Lc.addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b||!S.subj.length)return;const i=+b.closest(".cr").dataset.i,s=S.subj[i];if(s.auto&&s.k){if(!confirm("Apagar \""+s.n+"\" do Edital, do Dashboard e do Desempenho? Os dados dessa disciplina serão perdidos."))return;delDisc(s)}S.subj.splice(i,1);save();renderCfg();bubbles()});
+$("#cfgAdd").addEventListener("click",()=>{if(S.subj.length>=12)return;if(edReady()){addDisc();return}const used=S.subj.map(x=>x.c.toLowerCase()),c=PAL.find(x=>!used.includes(x))||PAL[S.subj.length%PAL.length];S.subj.push({n:"Nova disciplina",c,d:0,h:0});save();renderCfg();bubbles();const rows=Lc.querySelectorAll(".cr"),inp=rows[rows.length-1].querySelector('[data-k="n"]');inp.focus();inp.select()})}
 function tip(e,h){const t=$("#tip");t.innerHTML=h;t.classList.add("on");t.style.left=Math.min(e.clientX+18,innerWidth-240)+"px";t.style.top=Math.min(e.clientY+18,innerHeight-260)+"px"}
 
 const lab=t=>["domingo","segunda","terça","quarta","quinta","sexta","sábado"][new Date(t).getDay()];
@@ -620,8 +652,8 @@ function dashData(){try{return JSON.parse(localStorage.getItem("dash:v"))||null}
 /* traz as disciplinas e o desempenho (questões e acertos) do Dashboard; devolve true se algo mudou */
 function syncDisc(){const D=dashData();if(!D||!D.subs)return false;let ch=false;const E=edList();
 if(E.ed){const keep=new Set(E.L.map(x=>x[0])),n0=S.subj.length;S.subj=S.subj.filter(x=>!(x.auto&&x.k&&!keep.has(x.k)));if(S.subj.length!==n0)ch=true}
-E.L.forEach(([k,nm,ec])=>{const T=Array.isArray(D.subs[k])?D.subs[k]:[];let ok=0,er=0;T.forEach(t=>{ok+=Math.max(0,Math.floor(+t.ok)||0);er+=Math.max(0,Math.floor(+t.er)||0)});
-const d=ok+er,h=ok;let s=S.subj.find(x=>x.k===k)||S.subj.find(x=>!x.k&&nrm(x.n)===nrm(nm));
+E.L.forEach(([k,nm,ec])=>{const T=Array.isArray(D.subs[k])?D.subs[k]:[];let ok=0,er=0;T.forEach(t=>{if(t.adj){ok+=Math.floor(+t.ok)||0;er+=Math.floor(+t.er)||0}else{ok+=Math.max(0,Math.floor(+t.ok)||0);er+=Math.max(0,Math.floor(+t.er)||0)}});
+const d=Math.max(0,ok+er),h=Math.max(0,Math.min(ok,d));let s=S.subj.find(x=>x.k===k)||S.subj.find(x=>!x.k&&nrm(x.n)===nrm(nm));
 if(!s){if(S.subj.length>=12)return;const used=S.subj.map(x=>x.c.toLowerCase()),df=DEF.find(x=>nrm(x[0])===nrm(nm));S.subj.push({n:nm,c:ec?ec:df&&!used.includes(df[1].toLowerCase())?df[1]:PAL.find(x=>!used.includes(x))||PAL[S.subj.length%PAL.length],d,h,k,auto:true});ch=true;return}
 if(!s.auto&&!d)return;
 if(ec&&s.c!==ec){s.c=ec;ch=true}
