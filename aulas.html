@@ -142,8 +142,9 @@ input[type=text]{font:400 15px 'Chivo',sans-serif;padding:10px 12px;border-radiu
 .chips .mais{min-width:42px;font-weight:700}.chips .wn{width:64px;padding:7px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:500 13px 'Chivo',sans-serif;text-align:center}
 .chips button[aria-checked="true"]{background:var(--btn);color:var(--btx);border-color:var(--btn)}
 .chips.sdis{align-items:center}.chips.sdis:empty{display:none}.chips.sdis .d{font-size:12.5px;margin-right:2px}
-.ls div{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:4px;border-radius:8px}
+.ls div{display:grid;grid-template-columns:30px 1fr auto auto auto;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:4px;border-radius:8px}
 .ls div:hover{background:var(--line)}
+#dTpAll{font:500 13px 'Chivo',sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:0 0 6px;max-width:100%}
 .ls .nb{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .ls .mv{display:flex;gap:2px}.ls .mv button{width:28px;height:28px;border-radius:6px;color:var(--mut)}.ls .mv button:hover{background:var(--line);color:var(--tx)}
 dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
@@ -237,7 +238,8 @@ dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
   <div class="swl">Semana da trilha<div class="chips" id="fSemW" role="radiogroup" aria-label="Semana da trilha"></div><div class="chips sdis" id="fSemDis"></div><input type="hidden" id="fSem"></div>
  </div>
  <datalist id="lDis"></datalist><datalist id="lMat"></datalist>
- <p class="d">Nome de cada aula (pode mudar):</p>
+ <p class="d">Nome, semana e tópico de cada aula (pode mudar):</p>
+ <select id="dTpAll" class="sm" hidden></select>
  <div class="ls" id="dLs"></div>
  <div class="acts"><button class="bt main" id="dOk">Salvar</button><button class="bt" id="dCan">Cancelar</button><span class="sp"></span><button class="bt" id="dDel">Remover</button></div>
 </dialog>
@@ -281,7 +283,7 @@ const P=(c,a)=>prog[pk(c,a)]||{};
 
 /* biblioteca */
 /* resumo para a aba Trilha: quais aulas caem em cada semana e se já foram assistidas */
-function publicar(){try{const r={cursos:cursos.map(c=>({id:c.id,dis:c.dis,mat:c.mat,top:c.top,con:c.con,aulas:c.aulas.map(a=>({nome:a.nome,sem:a.sem??c.sem??'',ok:P(c,a).ok?1:0}))}))};const v=JSON.stringify(r);if(localStorage.getItem('aulas:resumo')!==v)localStorage.setItem('aulas:resumo',v)}catch(e){}}
+function publicar(){try{const r={cursos:cursos.map(c=>({id:c.id,dis:c.dis,mat:c.mat,top:c.top,con:c.con,aulas:c.aulas.map(a=>({nome:a.nome,sem:a.sem??c.sem??'',tp:a.tp||'',ok:P(c,a).ok?1:0}))}))};const v=JSON.stringify(r);if(localStorage.getItem('aulas:resumo')!==v)localStorage.setItem('aulas:resumo',v)}catch(e){}}
 let foco=null;function lerFoco(){try{foco=JSON.parse(localStorage.getItem('aulas:foco'))||null}catch(e){foco=null}if(foco&&(!foco.sem||Date.now()-(foco.ts||0)>600000))foco=null}
 const semDe=(c,a)=>+(a.sem??c.sem??'');
 const mesma=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
@@ -430,6 +432,8 @@ function novaPasta(nome,arqs,h,map){
 let edit=null;
 /* semanas da trilha: lê quantas semanas a Trilha tem e deixa escolher em qual cada aula aparece */
 function trilhaSem(){try{return JSON.parse(localStorage.getItem('trilha:semanas'))||{n:0,dis:{},all:[]}}catch(e){return{n:0,dis:{},all:[]}}}
+const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function topicos(){return(trilhaSem().tp||{})[nz($('#fDis').value)]||[]}
 function nSem(c){let n=Math.max(1,+trilhaSem().n||0);c.aulas.forEach(a=>{if(+a.sem>n)n=+a.sem});if(+c.sem>n)n=+c.sem;return n}
 function optSem(n,v){return'<option value="">Sem semana</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}"${String(v)===String(i+1)?' selected':''}>Semana ${String(i+1).padStart(2,'0')}</option>`).join('')}
 function chipsSem(n,v){const h=$('#fSem'),w=$('#fSemW');h.value=v===undefined||v===null?'':String(v);
@@ -442,7 +446,7 @@ function chipsSem(n,v){const h=$('#fSem'),w=$('#fSemW');h.value=v===undefined||v
   if(h.value&&ds.length){const t=document.createElement('span');t.className='d';t.textContent='Disciplinas da semana '+String(h.value).padStart(2,'0')+':';sd.append(t);ds.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{$('#fDis').value=n;$('#fDis').dispatchEvent(new Event('input'))};sd.append(b)})}
   else if(!(+trilhaSem().n)){const t=document.createElement('span');t.className='d';t.textContent='Crie as semanas e as disciplinas na aba Trilha.';sd.append(t)}};draw()}
 function abrirDlg(c,isNovo){
- edit={c,isNovo,nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
+ edit={c,isNovo,tp:c.aulas.map(a=>a.tp||''),nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
  chipsSem(edit.n,c.sem??'');
  $('#dTit').textContent=isNovo?'Nova pasta de aulas':'Editar conteúdo';$('#dPasta').textContent='Pasta: '+c.pasta+' · '+c.aulas.length+' vídeos';
  $('#fDis').value=c.dis;$('#fMat').value=c.mat;$('#fTop').value=c.top;$('#fCon').value=c.con;$('#dDel').hidden=!!isNovo;
@@ -450,19 +454,23 @@ function abrirDlg(c,isNovo){
  {const tr=(trilhaSem().all||[]).filter(n=>!cursos.some(x=>x.dis===n)).map(x=>{const o=document.createElement('option');o.value=x;return o});$('#lDis').replaceChildren(...opt('dis'),...tr)}$('#lMat').replaceChildren(...opt('mat'));
  edit.ord=c.aulas.map((_,i)=>i);lista();
  $('#dDel').textContent='Remover';$('#dDel').dataset.sure='';
- $('#dlg').showModal();$('#fDis').focus();
+ tpAll();$('#dlg').showModal();$('#fDis').focus();
 }
+function optTp(v){const l=topicos().slice();if(v&&!l.includes(v))l.push(v);const o=document.createElement('select');o.append(new Option('Sem tópico',''));l.forEach(t=>o.append(new Option(t,t)));o.value=v||'';return o.innerHTML}
+function tpAll(){const sel=$('#dTpAll'),l=topicos();sel.hidden=!l.length;sel.replaceChildren(new Option('Aplicar um tópico a todas as aulas…',''),...l.map(t=>new Option(t,t)));sel.value=''}
+$('#dTpAll').onchange=e=>{if(!e.target.value)return;edit.tp=edit.tp.map(()=>e.target.value);lista();e.target.value=''};
+$('#fDis').addEventListener('input',()=>{if(edit){lista();tpAll()}});
 function lista(){
  $('#dLs').replaceChildren(...edit.ord.map((i,pos)=>{const a=edit.c.aulas[i],r=document.createElement('div');
-  r.innerHTML=`<span class="nb">${pos+1}</span><input type="text"><select class="sm" title="Semana da trilha">${optSem(edit.n,edit.sem[i])}</select><span class="mv"><button title="Subir">↑</button><button title="Descer">↓</button></span>`;
-  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;r.querySelector('select').onchange=e=>edit.sem[i]=e.target.value;
+  r.innerHTML=`<span class="nb">${pos+1}</span><input type="text"><select class="sm" title="Semana da trilha">${optSem(edit.n,edit.sem[i])}</select><select class="sm tpx" title="Tópico da disciplina (criado na Trilha)">${optTp(edit.tp[i])}</select><span class="mv"><button title="Subir">↑</button><button title="Descer">↓</button></span>`;
+  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;r.querySelector('select').onchange=e=>edit.sem[i]=e.target.value;const tx=r.querySelector('.tpx');tx.value=edit.tp[i]||'';tx.onchange=e=>edit.tp[i]=e.target.value;
   const [up,dn]=r.querySelectorAll('.mv button'),o=edit.ord,sw=j=>{if(j<0||j>=o.length)return;[o[pos],o[j]]=[o[j],o[pos]];lista()};
   up.onclick=()=>sw(pos-1);dn.onclick=()=>sw(pos+1);return r}))}
 $('#dCan').onclick=()=>$('#dlg').close();
 $('#dOk').onclick=async()=>{
  const dis=$('#fDis').value.trim();if(!dis){$('#fDis').focus();toast('Preencha a disciplina.');return}
  const c=edit.c;Object.assign(c,{dis,mat:$('#fMat').value.trim(),top:$('#fTop').value.trim(),con:$('#fCon').value.trim()});
- c.aulas.forEach((a,i)=>{a.nome=edit.nomes[i].trim()||limpa(a.arq);a.sem=edit.sem[i]===''?'':+edit.sem[i]});c.sem=$('#fSem').value===''?'':+$('#fSem').value;c.aulas=edit.ord.map(i=>c.aulas[i]);
+ c.aulas.forEach((a,i)=>{a.nome=edit.nomes[i].trim()||limpa(a.arq);a.sem=edit.sem[i]===''?'':+edit.sem[i];a.tp=edit.tp[i]||''});c.sem=$('#fSem').value===''?'':+$('#fSem').value;c.aulas=edit.ord.map(i=>c.aulas[i]);
  if(edit.isNovo)cursos.push(c);await put('cursos',c);$('#dlg').close();render();
  if(edit.isNovo)tocar(c,c.aulas.find(a=>!P(c,a).ok)||c.aulas[0]);
 };

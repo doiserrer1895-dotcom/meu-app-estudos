@@ -151,6 +151,15 @@ tfoot td.ok,tfoot td.late,tfoot td.now{background:var(--btn);border-width:2px}tf
 .sug button{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .sug button:hover{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .rmd{border:0;background:none;color:var(--mut);font-size:12px;text-decoration:underline;cursor:pointer;padding:8px 0 0}.rmd:hover{color:var(--tx)}
+.tpb{margin-top:8px}
+.tpn{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px}
+.tpn ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:t}
+.tpn li{counter-increment:t;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.tpn li>span:first-child::before{content:counter(t) ". ";color:var(--mut);font-weight:700}
+.tpn li small{display:block;color:var(--mut);font-size:12px;margin-left:1.4em}
+.tpc{display:flex;gap:4px;flex-shrink:0}.tpc button{border:1px solid var(--line);background:none;color:var(--tx);border-radius:6px;width:28px;height:28px;cursor:pointer}.tpc button:hover:not(:disabled){border-color:var(--tx)}.tpc button:disabled{opacity:.3;cursor:default}
+.tpn textarea{width:100%;box-sizing:border-box;resize:vertical;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px}.tpn textarea:focus{outline:none;border-color:var(--tx)}
+.tpn .pri{justify-self:start}
 .empty{text-align:center;padding:34px 20px;display:grid;gap:10px;justify-items:center}.empty h3{margin:0;font-size:22px}
 </style>
 </head>
@@ -181,7 +190,7 @@ const REVISAO={};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],pad=n=>String(n).padStart(2,"0");
 const KEY="trilha:v3",now=new Date(),hoje=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-S=Object.assign({start:hoje,done:{},open:1,mode:"qa",nw:0,wd:{}},S);S.wd=S.wd||{};S.nw=+S.nw||0;
+S=Object.assign({start:hoje,done:{},open:1,mode:"qa",nw:0,wd:{},tp:{}},S);S.wd=S.wd||{};S.tp=S.tp||{};S.nw=+S.nw||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const vcards=w=>{const g={};(S.wd[w]||[]).forEach(n=>{const k=norm(n);g[k]={m:n,q:0,dn:0,id:"v"+w+"-"+k,v:1,l:[],tp:[],decl:1}});videoaulas(w).forEach(a=>{const k=norm(a.dis)||"sem disciplina";(g[k]=g[k]||{m:a.dis||"Sem disciplina",q:0,dn:0,id:"v"+w+"-"+k,v:1,l:[]});g[k].q++;g[k].decl=0;if(a.ok)g[k].dn++;g[k].l.push(a);(g[k].tp=g[k].tp||[]);a.tp.forEach(t=>{if(!g[k].tp.some(y=>norm(y)===norm(t)))g[k].tp.push(t)})});return Object.values(g)};
@@ -190,7 +199,7 @@ const cards=w=>MAT.map((m,i)=>({m,i,q:QTD[w-1][i],id:w+"-"+i})).filter(c=>c.q).c
 const day=n=>{const d=new Date(S.start+"T12:00");d.setDate(d.getDate()+n);return d},br=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
 /* videoaulas programadas na aba Aulas (campo "Semana da trilha") */
 function videoaulas(w){let r=null;try{r=JSON.parse(localStorage.getItem("aulas:resumo"))}catch(e){}const l=[];
- if(r&&r.cursos)r.cursos.forEach(c=>c.aulas.forEach(a=>{if(+a.sem===w)l.push({nome:a.nome,dis:c.dis,con:c.con,tp:[c.mat,c.top,c.con].map(t=>String(t||'').trim()).filter(Boolean),ok:!!a.ok})}));return l}
+ if(r&&r.cursos)r.cursos.forEach(c=>c.aulas.forEach(a=>{if(+a.sem===w)l.push({nome:a.nome,dis:c.dis,con:c.con,tpc:a.tp||'',tp:[c.mat,c.top,c.con].map(t=>String(t||'').trim()).filter(Boolean),ok:!!a.ok})}));return l}
 const chk=(k,t,a,on,c="")=>`<label class="chk ${c}"><input type="checkbox" ${a}="${k}"${on?" checked":""}><span>${t}</span></label>`;
 let aberta=0,aba="w",tela=null,ultimo=null;
 function info(w){const cs=cards(w),t=cs.reduce((a,c)=>a+c.q,0),d=cs.reduce((a,c)=>a+(c.v?c.dn:S.done[c.id]?c.q:0),0),x=day((w-1)*7),y=day((w-1)*7+6);
@@ -203,15 +212,18 @@ function sugestoes(w){const out=[],add=n=>{n=String(n||"").trim();if(n&&!out.som
  Object.keys(S.wd).forEach(k=>S.wd[k].forEach(add));FUND.forEach(add);
  const ja=new Set(vcards(w).map(c=>norm(c.m)));return out.filter(n=>!ja.has(norm(n))).slice(0,30)}
 const adis=w=>`<div class="adis"><div class="adh"><b>Disciplinas da semana</b><span class="sm">Crie as disciplinas aqui. Na aba Aulas, você liga cada videoaula a esta semana.</span></div><div class="adf"><input id="dn" placeholder="Nova disciplina (ex.: Inglês)" maxlength="40" autocomplete="off"><button class="gh pri" data-adis="${w}">＋ Adicionar</button>${w>1&&(S.wd[w-1]||[]).length?`<button class="gh" data-cpy="${w}">Copiar da semana ${pad(w-1)}</button>`:""}</div><div class="sug">${sugestoes(w).map(n=>`<button data-sdis="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>`;
+const tpOpen=new Set();
+const tpanel=c=>{const key=norm(c.m),l=S.tp[key]||[],open=tpOpen.has(key),ligadas=l.reduce((a,t)=>a+c.l.filter(x=>norm(x.tpc)===norm(t)).length,0);
+ return`<button class="gh tpb" data-tpk="${esc(key)}" aria-expanded="${open}">Tópicos · ${l.length}${l.length?" ("+ligadas+" aula"+(ligadas===1?"":"s")+" ligada"+(ligadas===1?"":"s")+")":""}</button>`+(open?`<div class="tpn"><ol>${l.map((t,j)=>{const n=c.l.filter(x=>norm(x.tpc)===norm(t));return`<li><span>${esc(t)}<small>${n.length?n.length+" aula"+(n.length>1?"s":"")+" · "+n.filter(x=>x.ok).length+" assistida"+(n.filter(x=>x.ok).length===1?"":"s"):"nenhuma aula ligada"}</small></span><span class="tpc"><button data-mvtp="${esc(key)}|${j}|-1" title="Subir"${j?"":" disabled"}>↑</button><button data-mvtp="${esc(key)}|${j}|1" title="Descer"${j<l.length-1?"":" disabled"}>↓</button><button data-rmtp="${esc(key)}|${j}" title="Remover">×</button></span></li>`}).join("")}</ol><textarea data-tpta="${esc(key)}" rows="3" placeholder="Cole ou digite um tópico por linha, na ordem do curso"></textarea><button class="gh pri" data-addtp="${esc(key)}">＋ Adicionar tópicos</button></div>`:"")};
 const vazia=w=>!videoaulas(w).length&&!S.plan.items.some(x=>x.w===w);
 function pub(){try{const N=nSemanas(),dis={},all=[];for(let w=1;w<=N;w++){const l=(S.wd[w]||[]).slice();dis[w]=l;l.forEach(n=>{if(!all.some(x=>norm(x)===norm(n)))all.push(n)})}
- const v=JSON.stringify({n:N,dis,all});if(localStorage.getItem("trilha:semanas")!==v)localStorage.setItem("trilha:semanas",v)}catch(e){}}
+ const v=JSON.stringify({n:N,dis,all,tp:S.tp});if(localStorage.getItem("trilha:semanas")!==v)localStorage.setItem("trilha:semanas",v)}catch(e){}}
 function week(W){const i=W[aberta-1],r=REVISAO[aberta]||[];
  return`<div class="nav"><button class="gh" data-open="0">Todas as semanas</button><button class="gh" data-open="${aberta-1}"${aberta===1?" disabled":""}>Semana anterior</button><button class="gh" data-open="${aberta<W.length?aberta+1:0}"${aberta===W.length?" disabled":""}>Próxima semana</button>${aberta===W.length&&vazia(aberta)?`<button class="gh" data-delw="${aberta}" style="margin-left:auto">Excluir semana</button>`:""}</div>
  <article class="card wk ${i.st}"><div class="row"><div><h2 class="d">Semana ${pad(aberta)}</h2><span class="sm">${i.datas} · ${i.d} de ${i.t} itens</span></div><span class="tag">${i.label}</span></div>
  <div class="cols"><section><h3>Estudos</h3>${adis(aberta)}${i.cs.some(c=>!c.v)?chk(aberta,i.st==="ok"?"Semana concluída":"Concluir a semana inteira","data-all",i.st==="ok","act all"):i.cs.length?"":'<p class="none">Nenhuma disciplina nesta semana ainda. Adicione acima.</p>'}
- ${i.cs.map((c,k)=>c.v?`<div class="blk${c.q&&c.dn===c.q?" done":""}" style="--k:${k}"><div class="row"><div><h4>${esc(c.m)}</h4>${c.tp&&c.tp.length?`<small>${esc(c.tp.join(" · "))}</small>`:""}<small>${c.q} videoaula${c.q>1?"s":""} · ${c.dn} assistida${c.dn===1?"":"s"}</small></div><span class="tag">${!c.q?"Sem aulas":c.dn===c.q?"Concluído":"Pendente"}</span></div><button class="gh" data-aulas="1" data-sem="${aberta}" data-dis="${esc(c.m)}">Abrir aulas</button>${c.decl&&!c.q?`<button class="rmd" data-rmdis="${esc(c.m)}">Remover disciplina</button>`:""}</div>`:`<div class="blk${S.done[c.id]?" done":""}" style="--k:${k}"><div class="row"><div><h4>${c.m}</h4><small>${c.q} itens</small></div>${chk(c.id,S.done[c.id]?"Concluído":"Concluir","data-card",S.done[c.id],"act")}</div>${AULAS[c.id]?AULAS[c.id].map((t,j)=>chk(c.id+"-"+j,t,"data-t",S.done[c.id+"-"+j])).join(""):'<span class="none">Aulas ainda não adicionadas</span>'}</div>`).join("")}</section>
- <section><h3>Videoaulas</h3>${(()=>{const v=videoaulas(aberta);return v.length?`<p class="sm">${v.filter(x=>x.ok).length} de ${v.length} assistidas</p>`+v.map(x=>`<div class="blk${x.ok?" done":""}"><div class="row"><div><h4>${esc(x.nome)}</h4><small>${esc([x.dis].concat(x.tp||[]).filter(Boolean).join(" · "))}</small></div><span class="tag">${x.ok?"Assistida":"Pendente"}</span></div></div>`).join("")+'<button class="gh" data-aulas="1" data-sem="${aberta}">Abrir aulas</button>':'<p class="none">Nenhuma videoaula programada para esta semana. Na aba Aulas, edite o conteúdo e escolha a semana.</p>'})()}</section>
+ ${i.cs.map((c,k)=>c.v?`<div class="blk${c.q&&c.dn===c.q?" done":""}" style="--k:${k}"><div class="row"><div><h4>${esc(c.m)}</h4>${c.tp&&c.tp.length?`<small>${esc(c.tp.join(" · "))}</small>`:""}<small>${c.q} videoaula${c.q>1?"s":""} · ${c.dn} assistida${c.dn===1?"":"s"}</small></div><span class="tag">${!c.q?"Sem aulas":c.dn===c.q?"Concluído":"Pendente"}</span></div><button class="gh" data-aulas="1" data-sem="${aberta}" data-dis="${esc(c.m)}">Abrir aulas</button>${tpanel(c)}${c.decl&&!c.q?`<button class="rmd" data-rmdis="${esc(c.m)}">Remover disciplina</button>`:""}</div>`:`<div class="blk${S.done[c.id]?" done":""}" style="--k:${k}"><div class="row"><div><h4>${c.m}</h4><small>${c.q} itens</small></div>${chk(c.id,S.done[c.id]?"Concluído":"Concluir","data-card",S.done[c.id],"act")}</div>${AULAS[c.id]?AULAS[c.id].map((t,j)=>chk(c.id+"-"+j,t,"data-t",S.done[c.id+"-"+j])).join(""):'<span class="none">Aulas ainda não adicionadas</span>'}</div>`).join("")}</section>
+ <section><h3>Videoaulas</h3>${(()=>{const v=videoaulas(aberta);return v.length?`<p class="sm">${v.filter(x=>x.ok).length} de ${v.length} assistidas</p>`+v.map(x=>`<div class="blk${x.ok?" done":""}"><div class="row"><div><h4>${esc(x.nome)}</h4><small>${esc([x.dis].concat(x.tp||[]).concat(x.tpc?["Tópico: "+x.tpc]:[]).filter(Boolean).join(" · "))}</small></div><span class="tag">${x.ok?"Assistida":"Pendente"}</span></div></div>`).join("")+'<button class="gh" data-aulas="1" data-sem="${aberta}">Abrir aulas</button>':'<p class="none">Nenhuma videoaula programada para esta semana. Na aba Aulas, edite o conteúdo e escolha a semana.</p>'})()}</section>
  <section><h3>Revisão</h3>${r.length?r.map((t,j)=>chk("r"+aberta+"-"+j,t,"data-t",S.done["r"+aberta+"-"+j])).join(""):'<p class="none">Sem revisão programada para esta semana.</p>'}</section></div></article>`}
 function paint(){
  if(aberta>QTD.length)aberta=0;
@@ -246,12 +258,17 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,td[data-o
  if(d.adis){addDis(+d.adis,$("#dn").value);ultimo="#dn";mudou(+d.adis);return}
  if(d.sdis){addDis(aberta,d.sdis);ultimo="#dn";mudou(aberta);return}
  if(d.cpy){const w=+d.cpy;(S.wd[w-1]||[]).forEach(n=>addDis(w,n));mudou(w);return}
+ if(d.tpk){tpOpen.has(d.tpk)?tpOpen.delete(d.tpk):tpOpen.add(d.tpk);paint();return}
+ if(d.addtp){const ta=document.querySelector('[data-tpta="'+d.addtp+'"]'),l=S.tp[d.addtp]=S.tp[d.addtp]||[];
+  String(ta?ta.value:"").split(/\r?\n/).map(t=>t.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,"").trim().slice(0,120)).filter(Boolean).forEach(t=>{if(!l.some(x=>norm(x)===norm(t)))l.push(t)});mudou(aberta);return}
+ if(d.rmtp){const [k,j]=d.rmtp.split("|");(S.tp[k]||[]).splice(+j,1);mudou(aberta);return}
+ if(d.mvtp){const [k,j,o]=d.mvtp.split("|"),l=S.tp[k]||[],x=+j,y=x+ +o;if(y>=0&&y<l.length){[l[x],l[y]]=[l[y],l[x]];mudou(aberta)}return}
  if(d.rmdis){const w=aberta;S.wd[w]=(S.wd[w]||[]).filter(x=>norm(x)!==norm(d.rmdis));mudou(w);return}
  if(d.delw){const w=+d.delw;if(w!==nSemanas()||!vazia(w))return;if(!confirm("Excluir a Semana "+pad(w)+"?"))return;delete S.wd[w];S.nw=w-1;aberta=0;mudou();return}
  if(b.id==="ini"){S.started=1;S.start=hoje;save();paint();planner();return}
  if(d.aulas){try{if(+d.sem)localStorage.setItem("aulas:foco",JSON.stringify({sem:+d.sem,dis:d.dis||"",ts:Date.now()}));else localStorage.removeItem("aulas:foco")}catch(x){}try{parent.postMessage({type:"app-open-page",page:"aulas"},location.origin)}catch(x){}return}
  if(d.v){if(d.v==="w"&&aba==="w"){aberta=0;paint()}view(d.v)}else if(d.open!==undefined){aberta=+d.open;view("w");paint();$("#tabs").scrollIntoView({behavior:"smooth"})}else if(d.m){S.mode=d.m;save();paint()}});
-document.addEventListener("change",e=>{const t=e.target,d=t.dataset,v=t.checked;if(t.id==="dn")return;
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset,v=t.checked;if(t.id==="dn"||t.tagName==="TEXTAREA")return;
  const k=["all","card","t"].find(k=>d[k]);if(k)ultimo=`[data-${k}="${d[k]}"]`;
  const set=(id)=>{S.done[id]=v;(AULAS[id]||[]).forEach((_,j)=>S.done[id+"-"+j]=v)};
  if(t.id==="start"){if(t.value){S.start=t.value}}
