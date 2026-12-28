@@ -199,7 +199,7 @@ const cards=w=>MAT.map((m,i)=>({m,i,q:QTD[w-1][i],id:w+"-"+i})).filter(c=>c.q).c
 const day=n=>{const d=new Date(S.start+"T12:00");d.setDate(d.getDate()+n);return d},br=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
 /* videoaulas programadas na aba Aulas (campo "Semana da trilha") */
 function videoaulas(w){let r=null;try{r=JSON.parse(localStorage.getItem("aulas:resumo"))}catch(e){}const l=[];
- if(r&&r.cursos)r.cursos.forEach(c=>c.aulas.forEach(a=>{if(+a.sem===w)l.push({nome:a.nome,dis:c.dis,con:c.con,tpc:a.tp||'',tp:[c.mat,c.top,c.con].map(t=>String(t||'').trim()).filter(Boolean),ok:!!a.ok})}));return l}
+ if(r&&r.cursos)r.cursos.forEach(c=>c.aulas.forEach(a=>{if(+a.sem===w)l.push({nome:a.nome,dis:a.dis||c.dis,con:c.con,tpc:a.tp||'',tp:[c.mat,c.top,c.con].map(t=>String(t||'').trim()).filter(Boolean),ok:!!a.ok})}));return l}
 const chk=(k,t,a,on,c="")=>`<label class="chk ${c}"><input type="checkbox" ${a}="${k}"${on?" checked":""}><span>${t}</span></label>`;
 let aberta=0,aba="w",tela=null,ultimo=null;
 function info(w){const cs=cards(w),t=cs.reduce((a,c)=>a+c.q,0),d=cs.reduce((a,c)=>a+(c.v?c.dn:S.done[c.id]?c.q:0),0),x=day((w-1)*7),y=day((w-1)*7+6);
@@ -216,10 +216,19 @@ const tpOpen=new Set();
 const tpanel=c=>{const key=norm(c.m),l=S.tp[key]||[],open=tpOpen.has(key),ligadas=l.reduce((a,t)=>a+c.l.filter(x=>norm(x.tpc)===norm(t)).length,0);
  return`<button class="gh tpb" data-tpk="${esc(key)}" aria-expanded="${open}">Tópicos · ${l.length}${l.length?" ("+ligadas+" aula"+(ligadas===1?"":"s")+" ligada"+(ligadas===1?"":"s")+")":""}</button>`+(open?`<div class="tpn"><ol>${l.map((t,j)=>{const n=c.l.filter(x=>norm(x.tpc)===norm(t));return`<li><span>${esc(t)}<small>${n.length?n.length+" aula"+(n.length>1?"s":"")+" · "+n.filter(x=>x.ok).length+" assistida"+(n.filter(x=>x.ok).length===1?"":"s"):"nenhuma aula ligada"}</small></span><span class="tpc"><button data-mvtp="${esc(key)}|${j}|-1" title="Subir"${j?"":" disabled"}>↑</button><button data-mvtp="${esc(key)}|${j}|1" title="Descer"${j<l.length-1?"":" disabled"}>↓</button><button data-rmtp="${esc(key)}|${j}" title="Remover">×</button></span></li>`}).join("")}</ol><textarea data-tpta="${esc(key)}" rows="3" placeholder="Cole ou digite um tópico por linha, na ordem do curso"></textarea><button class="gh pri" data-addtp="${esc(key)}">＋ Adicionar tópicos</button></div>`:"")};
 const vazia=w=>!videoaulas(w).length&&!S.plan.items.some(x=>x.w===w);
+/* excluir qualquer semana: as seguintes sobem; as aulas dela ficam sem semana (a aba Aulas recebe o comando) */
+function delSemana(w,N){
+ for(let k=w;k<N;k++){if(S.wd[k+1])S.wd[k]=S.wd[k+1];else delete S.wd[k]}delete S.wd[N];
+ S.plan.items=S.plan.items.filter(x=>x.w!==w).map(x=>x.w>w?Object.assign(x,{w:x.w-1}):x);
+ const nd={};Object.keys(S.done).forEach(k=>{const m=/^([a-z]*)(\d+)-(.*)$/.exec(k);if(!m){nd[k]=S.done[k];return}const n=+m[2];if(n===w)return;nd[m[1]+(n>w?n-1:n)+"-"+m[3]]=S.done[k]});S.done=nd;
+ try{const r=JSON.parse(localStorage.getItem("aulas:resumo"));if(r&&r.cursos){r.cursos.forEach(c=>c.aulas.forEach(a=>{if(a.sem===""||a.sem==null)return;const n=+a.sem;a.sem=n===w?"":n>w?n-1:n}));localStorage.setItem("aulas:resumo",JSON.stringify(r))}}catch(e){}
+ try{const q=JSON.parse(localStorage.getItem("trilha:cmd"))||[];q.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),op:"delw",w});localStorage.setItem("trilha:cmd",JSON.stringify(q))}catch(e){}
+ S.nw=Math.max(0,N-1);aberta=0;mudou();
+}
 function pub(){try{const N=nSemanas(),dis={},all=[];for(let w=1;w<=N;w++){const l=(S.wd[w]||[]).slice();dis[w]=l;l.forEach(n=>{if(!all.some(x=>norm(x)===norm(n)))all.push(n)})}
  const v=JSON.stringify({n:N,dis,all,tp:S.tp});if(localStorage.getItem("trilha:semanas")!==v)localStorage.setItem("trilha:semanas",v)}catch(e){}}
 function week(W){const i=W[aberta-1],r=REVISAO[aberta]||[];
- return`<div class="nav"><button class="gh" data-open="0">Todas as semanas</button><button class="gh" data-open="${aberta-1}"${aberta===1?" disabled":""}>Semana anterior</button><button class="gh" data-open="${aberta<W.length?aberta+1:0}"${aberta===W.length?" disabled":""}>Próxima semana</button>${aberta===W.length&&vazia(aberta)?`<button class="gh" data-delw="${aberta}" style="margin-left:auto">Excluir semana</button>`:""}</div>
+ return`<div class="nav"><button class="gh" data-open="0">Todas as semanas</button><button class="gh" data-open="${aberta-1}"${aberta===1?" disabled":""}>Semana anterior</button><button class="gh" data-open="${aberta<W.length?aberta+1:0}"${aberta===W.length?" disabled":""}>Próxima semana</button><button class="gh" data-delw="${aberta}" style="margin-left:auto">Excluir semana</button></div>
  <article class="card wk ${i.st}"><div class="row"><div><h2 class="d">Semana ${pad(aberta)}</h2><span class="sm">${i.datas} · ${i.d} de ${i.t} itens</span></div><span class="tag">${i.label}</span></div>
  <div class="cols"><section><h3>Estudos</h3>${adis(aberta)}${i.cs.some(c=>!c.v)?chk(aberta,i.st==="ok"?"Semana concluída":"Concluir a semana inteira","data-all",i.st==="ok","act all"):i.cs.length?"":'<p class="none">Nenhuma disciplina nesta semana ainda. Adicione acima.</p>'}
  ${i.cs.map((c,k)=>c.v?`<div class="blk${c.q&&c.dn===c.q?" done":""}" style="--k:${k}"><div class="row"><div><h4>${esc(c.m)}</h4>${c.tp&&c.tp.length?`<small>${esc(c.tp.join(" · "))}</small>`:""}<small>${c.q} videoaula${c.q>1?"s":""} · ${c.dn} assistida${c.dn===1?"":"s"}</small></div><span class="tag">${!c.q?"Sem aulas":c.dn===c.q?"Concluído":"Pendente"}</span></div><button class="gh" data-aulas="1" data-sem="${aberta}" data-dis="${esc(c.m)}">Abrir aulas</button>${tpanel(c)}${c.decl&&!c.q?`<button class="rmd" data-rmdis="${esc(c.m)}">Remover disciplina</button>`:""}</div>`:`<div class="blk${S.done[c.id]?" done":""}" style="--k:${k}"><div class="row"><div><h4>${c.m}</h4><small>${c.q} itens</small></div>${chk(c.id,S.done[c.id]?"Concluído":"Concluir","data-card",S.done[c.id],"act")}</div>${AULAS[c.id]?AULAS[c.id].map((t,j)=>chk(c.id+"-"+j,t,"data-t",S.done[c.id+"-"+j])).join(""):'<span class="none">Aulas ainda não adicionadas</span>'}</div>`).join("")}</section>
@@ -264,7 +273,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,td[data-o
  if(d.rmtp){const [k,j]=d.rmtp.split("|");(S.tp[k]||[]).splice(+j,1);mudou(aberta);return}
  if(d.mvtp){const [k,j,o]=d.mvtp.split("|"),l=S.tp[k]||[],x=+j,y=x+ +o;if(y>=0&&y<l.length){[l[x],l[y]]=[l[y],l[x]];mudou(aberta)}return}
  if(d.rmdis){const w=aberta;S.wd[w]=(S.wd[w]||[]).filter(x=>norm(x)!==norm(d.rmdis));mudou(w);return}
- if(d.delw){const w=+d.delw;if(w!==nSemanas()||!vazia(w))return;if(!confirm("Excluir a Semana "+pad(w)+"?"))return;delete S.wd[w];S.nw=w-1;aberta=0;mudou();return}
+ if(d.delw){const w=+d.delw,N=nSemanas();if(!(w>=1&&w<=N))return;const nv=videoaulas(w).length;if(!confirm("Excluir a Semana "+pad(w)+"?"+(nv?"\n\n"+nv+" aula"+(nv>1?"s ligadas":" ligada")+" a ela ficam sem semana (os vídeos e as pastas não são mexidos)."+(w<N?" As semanas seguintes sobem uma posição.":""):(w<N?"\n\nAs semanas seguintes sobem uma posição.":""))))return;delSemana(w,N);return}
  if(b.id==="ini"){S.started=1;S.start=hoje;save();paint();planner();return}
  if(d.aulas){try{if(+d.sem)localStorage.setItem("aulas:foco",JSON.stringify({sem:+d.sem,dis:d.dis||"",ts:Date.now()}));else localStorage.removeItem("aulas:foco")}catch(x){}try{parent.postMessage({type:"app-open-page",page:"aulas"},location.origin)}catch(x){}return}
  if(d.v){if(d.v==="w"&&aba==="w"){aberta=0;paint()}view(d.v)}else if(d.open!==undefined){aberta=+d.open;view("w");paint();$("#tabs").scrollIntoView({behavior:"smooth"})}else if(d.m){S.mode=d.m;save();paint()}});

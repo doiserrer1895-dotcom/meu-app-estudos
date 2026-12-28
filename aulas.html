@@ -142,8 +142,11 @@ input[type=text]{font:400 15px 'Chivo',sans-serif;padding:10px 12px;border-radiu
 .chips .mais{min-width:42px;font-weight:700}.chips .wn{width:64px;padding:7px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:500 13px 'Chivo',sans-serif;text-align:center}
 .chips button[aria-checked="true"]{background:var(--btn);color:var(--btx);border-color:var(--btn)}
 .chips.sdis{align-items:center}.chips.sdis:empty{display:none}.chips.sdis .d{font-size:12.5px;margin-right:2px}
-.ls div{display:grid;grid-template-columns:30px 1fr auto auto auto;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:4px;border-radius:8px}
-.ls div:hover{background:var(--line)}
+.ls .rw{display:grid;grid-template-columns:30px 1fr auto;gap:6px 8px;align-items:center;font-size:13px;color:var(--mut);padding:8px 6px;border-radius:8px}
+.ls .rw:hover{background:var(--line)}
+.ls .r2{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}.ls .r2 label{display:flex;flex-direction:column;gap:3px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.ls .r2 .sm{text-transform:none;letter-spacing:0;max-width:210px}
+.dtag{font-style:normal;font-size:10px;margin-left:8px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;color:var(--mut);white-space:nowrap}
+.dnote{font-size:12px;color:var(--mut);margin:-4px 0 10px}
 #dTpAll{font:500 13px 'Chivo',sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);margin:0 0 6px;max-width:100%}
 .ls .nb{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .ls .mv{display:flex;gap:2px}.ls .mv button{width:28px;height:28px;border-radius:6px;color:var(--mut)}.ls .mv button:hover{background:var(--line);color:var(--tx)}
@@ -230,6 +233,7 @@ dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
 <dialog id="dlg">
  <h2 id="dTit">Nova pasta de aulas</h2>
  <p class="d" id="dPasta"></p>
+ <p class="dnote">Estas alterações valem só dentro do app. Os arquivos e as pastas do seu computador nunca são mexidos.</p>
  <div class="f">
   <label>Disciplina *<input type="text" id="fDis" list="lDis" placeholder="Matemática 1"></label>
   <label>Matéria<input type="text" id="fMat" list="lMat" placeholder="Álgebra"></label>
@@ -238,7 +242,7 @@ dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
   <div class="swl">Semana da trilha<div class="chips" id="fSemW" role="radiogroup" aria-label="Semana da trilha"></div><div class="chips sdis" id="fSemDis"></div><input type="hidden" id="fSem"></div>
  </div>
  <datalist id="lDis"></datalist><datalist id="lMat"></datalist>
- <p class="d">Nome, semana e tópico de cada aula (pode mudar):</p>
+ <p class="d">Nome, disciplina, semana e tópico de cada aula (pode mudar):</p>
  <select id="dTpAll" class="sm" hidden></select>
  <div class="ls" id="dLs"></div>
  <div class="acts"><button class="bt main" id="dOk">Salvar</button><button class="bt" id="dCan">Cancelar</button><span class="sp"></span><button class="bt" id="dDel">Remover</button></div>
@@ -275,7 +279,7 @@ const del=async(n,k)=>{try{const d=await db();return await req(d.transaction(n,'
 let cursos=[],prog={},mem={},atual=null,url=null;
 async function carregar(){
  try{const d=await db(),s=n=>d.transaction(n).objectStore(n);cursos=await req(s('cursos').getAll());const ks=await req(s('prog').getAllKeys()),vs=await req(s('prog').getAll());ks.forEach((k,i)=>prog[k]=vs[i])}catch(e){}
- render();try{navigator.storage?.persist?.()}catch(e){}varrer();
+ await cmds();render();try{navigator.storage?.persist?.()}catch(e){}
 }
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const pk=(c,a)=>c.id+'|'+a.arq;
@@ -283,20 +287,21 @@ const P=(c,a)=>prog[pk(c,a)]||{};
 
 /* biblioteca */
 /* resumo para a aba Trilha: quais aulas caem em cada semana e se já foram assistidas */
-function publicar(){try{const r={cursos:cursos.map(c=>({id:c.id,dis:c.dis,mat:c.mat,top:c.top,con:c.con,aulas:c.aulas.map(a=>({nome:a.nome,sem:a.sem??c.sem??'',tp:a.tp||'',ok:P(c,a).ok?1:0}))}))};const v=JSON.stringify(r);if(localStorage.getItem('aulas:resumo')!==v)localStorage.setItem('aulas:resumo',v)}catch(e){}}
+function publicar(){try{const r={cursos:cursos.map(c=>({id:c.id,dis:c.dis,mat:c.mat,top:c.top,con:c.con,aulas:c.aulas.map(a=>({nome:a.nome,sem:a.sem??c.sem??'',tp:a.tp||'',ok:P(c,a).ok?1:0,dis:a.dis||c.dis}))}))};const v=JSON.stringify(r);if(localStorage.getItem('aulas:resumo')!==v)localStorage.setItem('aulas:resumo',v)}catch(e){}}
 let foco=null;function lerFoco(){try{foco=JSON.parse(localStorage.getItem('aulas:foco'))||null}catch(e){foco=null}if(foco&&(!foco.sem||Date.now()-(foco.ts||0)>600000))foco=null}
 const semDe=(c,a)=>+(a.sem??c.sem??'');
+const efd=(c,a)=>a.dis||c.dis;
+const okA=(c,a)=>!foco||(semDe(c,a)===foco.sem&&(!foco.dis||mesma(efd(c,a),foco.dis)));
 const mesma=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
 function render(){
  publicar();lerFoco();const lib=$('#lib');lib.innerHTML='';
  if(foco){const b=document.createElement('div');b.className='reco';b.innerHTML='<span></span><button>Mostrar todas as aulas</button>';b.querySelector('span').textContent='Semana '+String(foco.sem).padStart(2,'0')+(foco.dis?' · '+foco.dis:'');b.querySelector('button').onclick=()=>{try{localStorage.removeItem('aulas:foco')}catch(e){}render()};lib.append(b)}
  if(!cursos.length){lib.insertAdjacentHTML('beforeend','<section><p class="d">Nenhuma pasta ainda. Clique em “Adicionar pasta”.</p></section>')}
- const porDis={};cursos.forEach(c=>(porDis[c.dis]??=[]).push(c));
+ const porDis={};cursos.forEach(c=>{const k=foco&&foco.dis?foco.dis:c.dis;(porDis[k]??=[]).push(c)});
  Object.keys(porDis).sort((a,b)=>a.localeCompare(b,'pt')).forEach(dis=>{
-  if(foco&&foco.dis&&!mesma(dis,foco.dis))return;
-  const cs=porDis[dis].filter(c=>!foco||c.aulas.some(a=>semDe(c,a)===foco.sem)).sort((a,b)=>(a.mat+a.top+a.con).localeCompare(b.mat+b.top+b.con,'pt',{numeric:true}));
+  const cs=porDis[dis].filter(c=>!foco||c.aulas.some(a=>okA(c,a))).sort((a,b)=>(a.mat+a.top+a.con).localeCompare(b.mat+b.top+b.con,'pt',{numeric:true}));
   if(!cs.length)return;
-  const tot=cs.reduce((n,c)=>n+c.aulas.length,0),ok=cs.reduce((n,c)=>n+c.aulas.filter(a=>P(c,a).ok).length,0);
+  const vis=c=>c.aulas.filter(a=>okA(c,a)),tot=cs.reduce((n,c)=>n+vis(c).length,0),ok=cs.reduce((n,c)=>n+vis(c).filter(a=>P(c,a).ok).length,0);
   const d=document.createElement('details');d.className='dc';d.open=!atual||atual.c.dis===dis;
   d.innerHTML=`<summary><div class="sh"><b></b><span class="pill">${ok}/${tot} assistidas</span></div><div class="pb"><i style="width:${tot?ok/tot*100:0}%"></i></div></summary>`;
   d.querySelector('b').textContent=dis;
@@ -305,7 +310,7 @@ function render(){
    g.innerHTML='<h4><span></span><span style="display:flex;gap:6px"><button>＋ Vídeo</button><button>Editar</button></span></h4>';
    g.querySelector('span').textContent=[c.mat,c.top,c.con].filter(Boolean).join(' › ')||'Todas as aulas';
    const bs=g.querySelectorAll('h4 button');bs[0].onclick=()=>addVideos(c);bs[1].onclick=()=>abrirDlg(c);
-   c.aulas.filter(a=>!foco||semDe(c,a)===foco.sem).forEach(a=>g.append(item(c,a)));d.append(g)});
+   vis(c).forEach(a=>g.append(item(c,a)));d.append(g)});
   lib.append(d)});
  proximas();marcaBtn();
 }
@@ -313,7 +318,7 @@ function item(c,a){
  const p=P(c,a),el=document.createElement('button');
  el.className='au'+(p.ok?' ok':'')+(atual&&atual.c.id===c.id&&atual.a.arq===a.arq?' on':'');
  el.innerHTML=`<span class="ck" role="checkbox" aria-checked="${!!p.ok}" title="Assisti">✓</span><span class="nm"></span><small>${p.dur?fmt(p.dur):''}</small>${p.t&&p.dur&&!p.ok?`<div class="mb"><i style="width:${p.t/p.dur*100}%"></i></div>`:''}`;
- el.querySelector('.nm').textContent=a.nome;
+ el.querySelector('.nm').textContent=a.nome;if(a.dis&&!mesma(a.dis,c.dis)){const g=document.createElement('em');g.className='dtag';g.textContent=a.dis;el.querySelector('.nm').append(g)}
  el.querySelector('.ck').onclick=e=>{e.stopPropagation();marcar(c,a,!p.ok)};
  el.onclick=()=>tocar(c,a);return el;
 }
@@ -326,11 +331,12 @@ const base=n=>n.replace(/^.*\//,'');
 const unico=(c,n)=>{let k=n,i=2;while(c&&c.aulas.some(a=>a.arq===k))k=n.replace(/(\.\w+)?$/,' ('+(i++)+')$1');return k};
 async function lerPasta(h,pre,out){out.tam??={};for await(const [n,x] of h.entries()){if(x.kind==='file'&&VID.test(n)){out.push(pre+n);try{out.tam[pre+n]=(await x.getFile()).size}catch(e){}}else if(x.kind==='directory')await lerPasta(x,pre+n+'/',out)}return out}
 /* pasta inteira (inclui subpastas) */
+let lendo=false;
 async function addPasta(){
- relink=null;
+ if(lendo)return;relink=null;
  if(window.showDirectoryPicker&&topo){
   let h;try{h=await showDirectoryPicker({id:'videoaulas',mode:'read'})}catch(e){if(e.name!=='AbortError'){$('#inDir').value='';$('#inDir').click()}return}
-  toast('Lendo a pasta…');return montar(h.name,await lerPasta(h,'',[]),h,null);
+  toast('Lendo a pasta…');lendo=true;try{return await montar(h.name,await lerPasta(h,'',[]),h,null)}finally{lendo=false}
  }
  $('#inDir').value='';$('#inDir').click();
 }
@@ -396,6 +402,17 @@ async function montar(raiz,arqs,h,map,quieto){
 }
 /* ao abrir: se o Chrome já deixou, procura aulas novas nas pastas salvas */
 let pendentes=[];
+/* a Trilha manda apagar uma semana: as aulas dela ficam sem semana e as seguintes sobem uma */
+async function cmds(){let q=[];try{q=JSON.parse(localStorage.getItem('trilha:cmd'))||[]}catch(e){}
+ if(!Array.isArray(q)||!q.length)return;
+ for(const m of q){if(m.op!=='delw')continue;const w=+m.w;
+  for(const c of cursos){let ch=false;const aj=v=>{if(v===''||v==null)return v;const n=+v;return n===w?'':n>w?n-1:n};
+   c.aulas.forEach(a=>{if(a.sem!==undefined&&a.sem!==''){const n=aj(a.sem);if(n!==a.sem){a.sem=n;ch=true}}});
+   if(c.sem!==undefined&&c.sem!==''){const n=aj(c.sem);if(n!==c.sem){c.sem=n;ch=true}}
+   if(ch)await put('cursos',c)}}
+ try{const resto=(JSON.parse(localStorage.getItem('trilha:cmd'))||[]).filter(m=>!q.some(x=>x.id===m.id));if(resto.length)localStorage.setItem('trilha:cmd',JSON.stringify(resto));else localStorage.removeItem('trilha:cmd')}catch(e){}
+ render()}
+addEventListener('storage',e=>{if(e.key==='trilha:cmd'&&e.newValue)cmds()});
 const semApi=!(window.showDirectoryPicker&&topo);
 function aviso(){
  const r=$('#reco'),tx=$('#recoTx'),bt=$('#recoBt');
@@ -412,8 +429,6 @@ async function reconectar(){const sobrou=[];
  pendentes=sobrou;aviso();if(!sobrou.length)toast('Pasta conectada ✓')}
 $('#recoBt').onclick=reconectar;
 /* no primeiro toque na página, já pede o acesso às pastas salvas (um aviso do navegador, uma vez) */
-const auto1=()=>{removeEventListener('pointerdown',auto1,true);removeEventListener('keydown',auto1,true);if(pendentes.length)reconectar()};
-addEventListener('pointerdown',auto1,true);addEventListener('keydown',auto1,true);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* arrastar e soltar */
 let dz=0;
@@ -433,7 +448,8 @@ let edit=null;
 /* semanas da trilha: lê quantas semanas a Trilha tem e deixa escolher em qual cada aula aparece */
 function trilhaSem(){try{return JSON.parse(localStorage.getItem('trilha:semanas'))||{n:0,dis:{},all:[]}}catch(e){return{n:0,dis:{},all:[]}}}
 const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function topicos(){return(trilhaSem().tp||{})[nz($('#fDis').value)]||[]}
+function topicos(d){return(trilhaSem().tp||{})[nz(d===undefined?$('#fDis').value:d)]||[]}
+const edis=i=>edit.dis[i]||$('#fDis').value.trim();
 function nSem(c){let n=Math.max(1,+trilhaSem().n||0);c.aulas.forEach(a=>{if(+a.sem>n)n=+a.sem});if(+c.sem>n)n=+c.sem;return n}
 function optSem(n,v){return'<option value="">Sem semana</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}"${String(v)===String(i+1)?' selected':''}>Semana ${String(i+1).padStart(2,'0')}</option>`).join('')}
 function chipsSem(n,v){const h=$('#fSem'),w=$('#fSemW');h.value=v===undefined||v===null?'':String(v);
@@ -446,7 +462,7 @@ function chipsSem(n,v){const h=$('#fSem'),w=$('#fSemW');h.value=v===undefined||v
   if(h.value&&ds.length){const t=document.createElement('span');t.className='d';t.textContent='Disciplinas da semana '+String(h.value).padStart(2,'0')+':';sd.append(t);ds.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{$('#fDis').value=n;$('#fDis').dispatchEvent(new Event('input'))};sd.append(b)})}
   else if(!(+trilhaSem().n)){const t=document.createElement('span');t.className='d';t.textContent='Crie as semanas e as disciplinas na aba Trilha.';sd.append(t)}};draw()}
 function abrirDlg(c,isNovo){
- edit={c,isNovo,tp:c.aulas.map(a=>a.tp||''),orig:c.aulas.map(a=>a.tp&&(a.nome===a.tp||a.nome.startsWith(a.tp+' ('))?limpa(a.arq):a.nome),auto:{},nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
+ edit={c,isNovo,tp:c.aulas.map(a=>a.tp||''),orig:c.aulas.map(a=>a.tp&&(a.nome===a.tp||a.nome.startsWith(a.tp+' ('))?limpa(a.arq):a.nome),auto:{},dis:c.aulas.map(a=>a.dis&&!mesma(a.dis,c.dis)?a.dis:''),nomes:c.aulas.map(a=>a.nome),sem:c.aulas.map(a=>a.sem??c.sem??''),n:nSem(c)};
  chipsSem(edit.n,c.sem??'');
  $('#dTit').textContent=isNovo?'Nova pasta de aulas':'Editar conteúdo';$('#dPasta').textContent='Pasta: '+c.pasta+' · '+c.aulas.length+' vídeos';
  $('#fDis').value=c.dis;$('#fMat').value=c.mat;$('#fTop').value=c.top;$('#fCon').value=c.con;$('#dDel').hidden=!!isNovo;
@@ -457,25 +473,28 @@ function abrirDlg(c,isNovo){
  tpAll();$('#dlg').showModal();$('#fDis').focus();
 }
 /* o nome do topico criado na Trilha vira o nome da aula (varias aulas no mesmo topico ganham numero) */
-function renumera(t){if(!t)return;const g=edit.ord.filter(i=>edit.tp[i]===t);g.forEach((i,n)=>{const nome=g.length>1?t+' ('+(n+1)+')':t;if(i in edit.auto&&edit.nomes[i]!==edit.auto[i]&&edit.auto[i]!==undefined&&edit.nomes[i]!==nome&&!edit.force.has(i))return;edit.nomes[i]=nome;edit.auto[i]=nome})}
+function renumera(t,d){if(!t)return;const g=edit.ord.filter(i=>edit.tp[i]===t&&mesma(edis(i),d));g.forEach((i,n)=>{const nome=g.length>1?t+' ('+(n+1)+')':t;if(i in edit.auto&&edit.nomes[i]!==edit.auto[i]&&edit.auto[i]!==undefined&&edit.nomes[i]!==nome&&!edit.force.has(i))return;edit.nomes[i]=nome;edit.auto[i]=nome})}
 function setTp(i,v){const velho=edit.tp[i];if(velho===v)return;edit.force=new Set([i]);
  if(!v&&i in edit.auto&&edit.nomes[i]===edit.auto[i]){edit.nomes[i]=edit.orig[i];delete edit.auto[i]}
- edit.tp[i]=v;if(v){if(!(i in edit.auto))edit.orig[i]=edit.nomes[i];renumera(v)}renumera(velho)}
-function optTp(v){const l=topicos().slice();if(v&&!l.includes(v))l.push(v);const o=document.createElement('select');o.append(new Option('Sem tópico',''));l.forEach(t=>o.append(new Option(t,t)));o.value=v||'';return o.innerHTML}
+ edit.tp[i]=v;if(v){if(!(i in edit.auto))edit.orig[i]=edit.nomes[i];renumera(v,edis(i))}renumera(velho,edis(i))}
+function setDis(i,v){const d0=edis(i),t=edit.tp[i],ant=edit.dis[i];edit.force=new Set([i]);edit.dis[i]=v;if(mesma(edis(i),d0))return;const d1=edis(i);
+ if(t&&!topicos(d1).includes(t)){edit.dis[i]=ant;setTp(i,'');edit.dis[i]=v}else if(t){renumera(t,d0);renumera(t,d1)}}
+function optDis(i){const l=[...new Set([...(trilhaSem().all||[]),...cursos.map(x=>x.dis),...edit.dis].filter(Boolean))].filter(x=>!mesma(x,$('#fDis').value));const o=document.createElement('select');o.append(new Option('Mesma do conteúdo',''));l.forEach(t=>o.append(new Option(t,t)));if(edit.dis[i]&&!l.includes(edit.dis[i]))o.append(new Option(edit.dis[i],edit.dis[i]));o.value=edit.dis[i]||'';return o.innerHTML}
+function optTp(v,d){const l=topicos(d).slice();if(v&&!l.includes(v))l.push(v);const o=document.createElement('select');o.append(new Option('Sem tópico',''));l.forEach(t=>o.append(new Option(t,t)));o.value=v||'';return o.innerHTML}
 function tpAll(){const sel=$('#dTpAll'),l=topicos();sel.hidden=!l.length;sel.replaceChildren(new Option('Aplicar um tópico a todas as aulas…',''),...l.map(t=>new Option(t,t)));sel.value=''}
 $('#dTpAll').onchange=e=>{if(!e.target.value)return;edit.force=new Set();edit.ord.forEach(i=>setTp(i,e.target.value));lista();e.target.value=''};
 $('#fDis').addEventListener('input',()=>{if(edit){lista();tpAll()}});
 function lista(){
  $('#dLs').replaceChildren(...edit.ord.map((i,pos)=>{const a=edit.c.aulas[i],r=document.createElement('div');
-  r.innerHTML=`<span class="nb">${pos+1}</span><input type="text"><select class="sm" title="Semana da trilha">${optSem(edit.n,edit.sem[i])}</select><select class="sm tpx" title="Tópico da disciplina (criado na Trilha)">${optTp(edit.tp[i])}</select><span class="mv"><button title="Subir">↑</button><button title="Descer">↓</button></span>`;
-  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;r.querySelector('select').onchange=e=>edit.sem[i]=e.target.value;const tx=r.querySelector('.tpx');tx.value=edit.tp[i]||'';tx.onchange=e=>{setTp(i,e.target.value);lista()};
+  r.className='rw';r.innerHTML=`<span class="nb">${pos+1}</span><input type="text"><span class="mv"><button title="Subir">↑</button><button title="Descer">↓</button></span><span class="r2"><label>Disciplina<select class="sm dsx" title="Disciplina desta aula (se for diferente da do conteúdo)">${optDis(i)}</select></label><label>Semana<select class="sm smx" title="Semana da trilha">${optSem(edit.n,edit.sem[i])}</select></label><label>Tópico<select class="sm tpx" title="Tópico da disciplina (criado na Trilha)">${optTp(edit.tp[i],edis(i))}</select></label></span>`;
+  const inp=r.querySelector('input');inp.value=edit.nomes[i];inp.title=a.arq;inp.oninput=()=>edit.nomes[i]=inp.value;const sx=r.querySelector('.smx');sx.value=String(edit.sem[i]??'');sx.onchange=e=>edit.sem[i]=e.target.value;const dx=r.querySelector('.dsx');dx.value=edit.dis[i]||'';dx.onchange=e=>{setDis(i,e.target.value);lista()};const tx=r.querySelector('.tpx');tx.value=edit.tp[i]||'';tx.onchange=e=>{setTp(i,e.target.value);lista()};
   const [up,dn]=r.querySelectorAll('.mv button'),o=edit.ord,sw=j=>{if(j<0||j>=o.length)return;[o[pos],o[j]]=[o[j],o[pos]];lista()};
   up.onclick=()=>sw(pos-1);dn.onclick=()=>sw(pos+1);return r}))}
 $('#dCan').onclick=()=>$('#dlg').close();
 $('#dOk').onclick=async()=>{
  const dis=$('#fDis').value.trim();if(!dis){$('#fDis').focus();toast('Preencha a disciplina.');return}
  const c=edit.c;Object.assign(c,{dis,mat:$('#fMat').value.trim(),top:$('#fTop').value.trim(),con:$('#fCon').value.trim()});
- c.aulas.forEach((a,i)=>{a.nome=edit.nomes[i].trim()||limpa(a.arq);a.sem=edit.sem[i]===''?'':+edit.sem[i];a.tp=edit.tp[i]||''});c.sem=$('#fSem').value===''?'':+$('#fSem').value;c.aulas=edit.ord.map(i=>c.aulas[i]);
+ c.aulas.forEach((a,i)=>{a.nome=edit.nomes[i].trim()||limpa(a.arq);a.sem=edit.sem[i]===''?'':+edit.sem[i];a.tp=edit.tp[i]||'';if(edit.dis[i]&&!mesma(edit.dis[i],dis))a.dis=edit.dis[i];else delete a.dis});c.sem=$('#fSem').value===''?'':+$('#fSem').value;c.aulas=edit.ord.map(i=>c.aulas[i]);
  if(edit.isNovo)cursos.push(c);await put('cursos',c);$('#dlg').close();render();
  if(edit.isNovo)tocar(c,c.aulas.find(a=>!P(c,a).ok)||c.aulas[0]);
 };
