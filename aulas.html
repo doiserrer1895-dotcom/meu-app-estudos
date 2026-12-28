@@ -222,7 +222,8 @@ dialog h2{font-size:20px}#dPasta{color:var(--mut);font-size:13px}
 <aside class="side">
  <section><div class="sh"><h2>Biblioteca</h2><button class="bt" id="bTema" style="padding:7px 13px">Tema</button></div>
   <p class="d" style="margin:4px 0 14px">Escolha um vídeo, vários ou uma pasta inteira. Também dá para arrastar os arquivos para a página.</p>
-  <div class="acts"><button class="bt main" id="bAdd" style="flex:1;justify-content:center">＋ Vídeos</button><button class="bt" id="bPasta" style="flex:1;justify-content:center">＋ Pasta inteira</button></div></section>
+  <div class="acts"><button class="bt main" id="bAdd" style="flex:1;justify-content:center">＋ Vídeos</button><button class="bt" id="bPasta" style="flex:1;justify-content:center">＋ Pasta inteira</button></div>
+  <div class="acts" style="margin-top:8px"><button class="bt" id="bZerar" style="flex:1;justify-content:center;font-size:12px;padding:8px 14px;color:var(--mut)">Zerar pastas</button></div></section>
  <div class="lib" id="lib"></div>
 </aside>
 </div>
@@ -279,8 +280,25 @@ const del=async(n,k)=>{try{const d=await db();return await req(d.transaction(n,'
 let cursos=[],prog={},mem={},atual=null,url=null;
 async function carregar(){
  try{const d=await db(),s=n=>d.transaction(n).objectStore(n);cursos=await req(s('cursos').getAll());const ks=await req(s('prog').getAllKeys()),vs=await req(s('prog').getAll());ks.forEach((k,i)=>prog[k]=vs[i])}catch(e){}
+
+ /* reset unico pedido pelo dono: zera as pastas salvas (guarda uma copia dos nomes/semanas/progresso, so texto) */
+ try{if(!localStorage.getItem('aulas:zero-20261228')){
+  try{localStorage.setItem('aulas:backup-antes-de-zerar',JSON.stringify({em:new Date().toISOString(),cursos:cursos.map(c=>({raiz:c.raiz,dir:c.dir,dis:c.dis,mat:c.mat,top:c.top,con:c.con,sem:c.sem,aulas:c.aulas.map(a=>({arq:a.arq,nome:a.nome,sem:a.sem,tp:a.tp,dis:a.dis,p:prog[pk(c,a)]||null}))}))}))}catch(e){}
+  await zerarBase();localStorage.setItem('aulas:zero-20261228','1')}}catch(e){}
  await cmds();render();try{navigator.storage?.persist?.()}catch(e){}
 }
+async function zerarBase(){try{const d=await db();for(const n of['cursos','prog'])await req(d.transaction(n,'readwrite').objectStore(n).clear())}catch(e){}
+ cursos=[];prog={};mem={};atual=null;pendentes=[];try{localStorage.removeItem('aulas:foco');localStorage.removeItem('aulas:resumo')}catch(e){}}
+async function zerarPastas(){
+ if(!confirm('Zerar todas as pastas do app?\n\nIsso só limpa a lista dentro do app (nomes, semanas, tópicos e progresso). Os arquivos e pastas do seu computador não são mexidos. Depois você escolhe a pasta de novo.'))return;
+ await zerarBase();try{v.pause();v.removeAttribute('src');v.load()}catch(e){}$('#vazio').hidden=false;$('#big').hidden=true;render();aviso();toast('Tudo zerado. Escolha a pasta de novo.')}
+/* a mesma pasta (mesmo renomeada) junta; pasta dentro de outra ou que contém outra já salva é recusada, para não duplicar aulas */
+async function sobrepoe(h){const vistos=new Set();
+ for(const c of cursos){if(!c.h||vistos.has(c.raiz))continue;vistos.add(c.raiz);
+  try{if(await c.h.isSameEntry(h))return{tipo:'igual',raiz:c.raiz};
+   if(await h.resolve(c.h))return{tipo:'contem',raiz:c.raiz};
+   if(await c.h.resolve(h))return{tipo:'dentro',raiz:c.raiz}}catch(e){}}
+ return null}
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const pk=(c,a)=>c.id+'|'+a.arq;
 const P=(c,a)=>prog[pk(c,a)]||{};
@@ -336,7 +354,10 @@ async function addPasta(){
  if(lendo)return;relink=null;
  if(window.showDirectoryPicker&&topo){
   let h;try{h=await showDirectoryPicker({id:'videoaulas',mode:'read'})}catch(e){if(e.name!=='AbortError'){$('#inDir').value='';$('#inDir').click()}return}
-  toast('Lendo a pasta…');lendo=true;try{return await montar(h.name,await lerPasta(h,'',[]),h,null)}finally{lendo=false}
+  lendo=true;try{const o=await sobrepoe(h);
+   if(o&&o.tipo==='dentro'){toast('Essa pasta já está dentro de “'+o.raiz+'”, que o app já lê. Para trocar, use “Zerar pastas”.');return}
+   if(o&&o.tipo==='contem'){toast('Essa pasta contém “'+o.raiz+'”, que já está no app. Use “Zerar pastas” e escolha só a pasta maior.');return}
+   toast('Lendo a pasta…');return await montar(o?o.raiz:h.name,await lerPasta(h,'',[]),h,null)}finally{lendo=false}
  }
  $('#inDir').value='';$('#inDir').click();
 }
@@ -349,7 +370,7 @@ async function addVideos(c){
  }
  $('#inFiles').value='';$('#inFiles').click();
 }
-$('#bAdd').onclick=()=>addVideos();$('#bAdd2').onclick=()=>addVideos();$('#bPasta').onclick=addPasta;
+$('#bAdd').onclick=()=>addVideos();$('#bAdd2').onclick=()=>addVideos();$('#bPasta').onclick=addPasta;$('#bZerar').onclick=zerarPastas;
 $('#inFiles').onchange=e=>receber([...e.target.files]);
 /* arquivos chegando (seletor, arrastar ou religar) */
 async function receber(fs,hs){
