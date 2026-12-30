@@ -771,6 +771,15 @@ function editProva(id){
   ["d","m","t","c"].forEach(f=>{if(Array.isArray(q[f+"_multi"]))r[f+"_multi"]=q[f+"_multi"].slice()});return r});
  review();
 }
+function selList(q,f){return[...new Set([q[f]].concat(Array.isArray(q[f+"_multi"])?q[f+"_multi"]:[]).filter(Boolean))]}
+function ownerTuple(f,v,q){
+ if(f==="d")return[v,"","",""];
+ const D=selList(q,"d"),M=selList(q,"m"),T=selList(q,"t");
+ for(const d of D){const dm=TREE[d]||{};if(f==="m"){if(dm[v])return[d,v,"",""];continue}
+  for(const m of M){const mt=dm[m];if(!mt||Array.isArray(mt))continue;if(f==="t"){if(mt[v])return[d,m,v,""];continue}
+   for(const t of T){const cs=mt[t];if(Array.isArray(cs)&&cs.includes(v))return[d,m,t,v]}}}
+ return f==="m"?[q.d,v,"",""]:f==="t"?[q.d,q.m,v,""]:[q.d,q.m,q.t,v];
+}
 function commitEdit(){
  const a=R.filter(q=>!q.del);
  if(a.some(q=>!q.d))return toast("Selecione a disciplina de cada questão");
@@ -781,7 +790,7 @@ function commitEdit(){
    if(q.n!==5)t.n=q.n;else delete t.n;
    ["d","m","t","c"].forEach(f=>{const v=[...new Set((q[f+"_multi"]||[]).filter(Boolean))];if(v.length)t[f+"_multi"]=v;else delete t[f+"_multi"]})});
   tup.push([q.d,q.m,q.t,q.c]);
-  ["d","m","t","c"].forEach(f=>(q[f+"_multi"]||[]).filter(Boolean).forEach(v=>{if(f==="d")tup.push([v,"","",""]);else if(f==="m")tup.push([q.d,v,"",""]);else if(f==="t")tup.push([q.d,q.m,v,""]);else tup.push([q.d,q.m,q.t,v])}))});
+  ["d","m","t","c"].forEach(f=>(q[f+"_multi"]||[]).filter(Boolean).forEach(v=>tup.push(ownerTuple(f,v,q))))});
  tup.forEach(b=>{addTree(...b);if(!X.TREE.some(c=>c.join()===b.join()))X.TREE.push(b)});
  EDITING=null;save();render();$("imo").hidden=true;toast("Alterações salvas na prova");
  try{window.__bqCloudSync&&window.__bqCloudSync()}catch(e){}
