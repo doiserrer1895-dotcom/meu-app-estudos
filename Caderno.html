@@ -480,6 +480,14 @@ body .wpad .wph{background:transparent}
 .cn-row{display:flex;align-items:center;gap:12px;margin-top:14px}.cn-row small{color:#8a8a8a;font:500 12px Inter,system-ui,sans-serif}
 .cn-danger{border:1px solid #6b2222;background:transparent;color:#ff7b7b;border-radius:10px;padding:10px 14px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .cn-d{margin:0 0 14px;color:#9a9a9a;font:500 13px/1.4 Inter,system-ui,sans-serif}
+.mz-l{display:block;margin:0 0 10px;color:#9a9a9a;font:500 12px Inter,system-ui,sans-serif}
+.mz-s{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#2c2c2c);background:transparent;color:var(--tx,#e8e8e8);font:600 14px Inter,system-ui,sans-serif}
+.mz-s option{background:#111;color:#eee}
+.mz-row{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line,#2c2c2c)}.mz-row:first-of-type{border-top:0}
+.mz-row>b{font:700 13px Inter,system-ui,sans-serif;color:var(--tx,#e8e8e8)}
+.mz-k{display:flex;gap:8px}.mz-b{flex:1;padding:9px 12px;border-radius:10px;border:1px dashed #666;background:transparent;color:var(--tx,#ddd);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.mz-b.on{border-style:solid;border-color:#fff;background:#fff;color:#000}
+.mz-x{flex:none;width:38px;border-radius:10px;border:1px solid var(--line,#2c2c2c);background:transparent;color:var(--tx,#ddd);cursor:pointer;font-size:18px}
+.mz-st{font-weight:700}.mz-st.on{color:#7dd87d}
 .cn-ur{display:flex;gap:8px;margin-bottom:18px}.cn-ur button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #2c2c2c;background:transparent;color:#ddd;border-radius:12px;padding:10px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.cn-ur button svg{width:18px;height:18px}.cn-ur button:disabled{opacity:.35;cursor:default}
 .cn-st{display:flex;align-items:center;gap:10px}.cn-st button{width:52px;height:52px;border-radius:14px;border:1px solid #333;background:#141414;color:#fff;font:500 28px/1 system-ui;cursor:pointer;flex:none}.cn-st button:active{background:#222}
 .cn-st input{flex:1;min-width:0;height:52px;border-radius:14px;border:1px solid #333;background:#0b0b0b;color:#fff;text-align:center;font:700 22px Inter,system-ui,sans-serif;-moz-appearance:textfield}.cn-st input::-webkit-outer-spin-button,.cn-st input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -649,7 +657,7 @@ body .wpad[data-pp="d"]{background:rgba(22,22,25,.94)!important;color:#eee!impor
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const IC={select:I('<path d="M4.04 4.69a.5.5 0 01.65-.65l16 6.5a.5.5 0 01-.06.95l-6.12 1.58a2 2 0 00-1.44 1.43l-1.58 6.13a.5.5 0 01-.95.06z"/>'),
+const IC={mesa:I('<rect x="2.5" y="6" width="14" height="13" rx="2"/><path d="M20.5 3.5l-6 6-2.2.6.6-2.2 6-6a1.4 1.4 0 012 1.6z"/>'),select:I('<path d="M4.04 4.69a.5.5 0 01.65-.65l16 6.5a.5.5 0 01-.06.95l-6.12 1.58a2 2 0 00-1.44 1.43l-1.58 6.13a.5.5 0 01-.95.06z"/>'),
 pen:I('<path d="M12 2.8l5 6.4-1.6 7.3H8.6L7 9.2z"/><path d="M12 10.5v6"/><circle cx="12" cy="9.6" r="1.2"/><path d="M8 21h8"/>'),
 pencil:I('<path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/><path d="M4 16l4 4"/>'),
 hl:I('<path d="M15 3.8l5.2 5.2-8.4 8.4-5.2-5.2z"/><path d="M6.6 12.2L4 18l2 2h4.6l1.2-2.6"/><path d="M14 21h7"/>'),
@@ -1159,7 +1167,7 @@ function edit(p,isNew){
   ed.innerHTML=`<div class="top"><button id="bk">${IC.back} Voltar</button><span class="chip" id="chip"></span><input class="tp" id="tp" placeholder="Tópico da folha (ex.: Fonética)" value="${esc(p.topico)}">
   <label class="dtb" id="bd" hidden>${IC.cal}<span id="dl"></span><input type="date" data-k="data" value="${esc(p.data)}"></label><label class="dtb" id="bh" hidden>${IC.clock}<span id="hl2"></span><input type="time" data-k="hora" value="${esc(p.hora)}"></label><span class="sepv"></span>
   <button class="ib" id="tcfg" data-pop title="Opções: ver papel, só caneta e tela cheia">${IC.gear}</button><button class="ib" id="fimp" style="position:relative" title="Importar fonte do aparelho (.ttf, .otf, .woff, .woff2)">${IC.font}<span style="position:absolute;right:3px;bottom:2px;font:800 12px/1 Inter,system-ui,sans-serif">+</span></button><button id="pp" title="Ver como fica salva: papel branco e caneta preta">${IC.eye} Ver papel</button><button id="po" title="Ignora o toque dos dedos">Só caneta</button><button class="ib" id="fs" title="Tela cheia">${IC.fs}</button><span class="pill" id="pen" hidden>Caneta ✓</span><span class="st" id="st">Salvo ✓</span></div>
-  <div class="tb" id="tb"><button type="button" id="gbk" class="gbk" hidden title="Sair da geometria e voltar para escrever nas folhas">← Voltar às folhas</button><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="mnb" data-pop title="Menu: ferramentas, configurações, questões e PDF">${IC.menu}</button><button class="ib" id="tlb" hidden data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
+  <div class="tb" id="tb"><button type="button" id="gbk" class="gbk" hidden title="Sair da geometria e voltar para escrever nas folhas">← Voltar às folhas</button><button class="ib" id="esb" hidden data-pop title="Estojo: caneta, lapiseira, marca-texto e borracha">${IC.pen}</button><button class="ib" id="mnb" data-pop title="Menu: ferramentas, configurações, questões e PDF">${IC.menu}</button><button class="ib" id="mzb" data-pop title="Configurações: botão da caneta e botões da mesa digitalizadora">${IC.mesa}</button><button class="ib" id="tlb" hidden data-pop title="Ferramentas: mover, mão, girar e texto">${IC.tools}</button>${tb.map(([k,l])=>`<button class="ib" data-t="${k}" title="${l}">${IC[k]}</button>`).join('')}<span class="sep"></span>
   <button class="ib" id="fgb" data-pop title="Geometria">${IC.geo}</button><button class="ib" id="fxb" data-pop title="Funções">${IC.fun}</button><span class="sep"></span>
   <button class="ib" id="fb" hidden data-pop title="Folha: modelo, cor e espessura">${IC.page}<i class="dot sm"></i></button>
   <button class="ib" id="cfg" hidden data-pop title="Configurações: desfazer, refazer, limpar">${IC.gear}</button><button class="ib" id="qb" hidden data-pop title="Banco de questões e PDF">${IC.bank}</button><button class="ib" id="fnb" data-pop title="Escrita automática: fontes, letra de mão e figuras perfeitas">${IC.auto}</button><button class="ib" id="cnb" data-pop title="Caneta: ferramenta, cor e espessura">${IC.pen}</button><button class="ib" id="flb" data-pop title="Folha: modelos de papel, cor e formato">${IC.page}</button><span style="flex:1"></span><button class="ib" id="fsb" title="Tela cheia">${IC.fs}</button><button class="ib" id="fo" title="Recolher barras">${IC.up}</button></div>
@@ -1181,7 +1189,7 @@ function edit(p,isNew){
   $('#sd').onclick=delSel;$('#fin').onclick=()=>{if(gst&&gst.k==='poly'&&gst.ids.length>=3){addAll([{t:'g',k:'poly',ids:gst.ids.slice(),c:gcol(),w:2.2}]);gst.ids=[];gcur=null;updHint();render()}};$('#sdash').onclick=()=>{const o=sel!=null&&P.strokes[sel];if(o&&o.t==='g'){pushUndo();P.strokes[sel]={...o,dsh:!o.dsh};render();changed()}};
   $('#addpg').onclick=addPage;$('#zo').onclick=()=>setZ(P.cam.z/1.25);$('#zi').onclick=()=>setZ(P.cam.z*1.25);$('#zm').onclick=()=>setZ(1);$('#zf').onclick=fitView;
   $('#tb').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)setTool(b.dataset.t)};
-  $('#fimp').onclick=()=>popImportFonts();$('#esb').onclick=()=>popCase();$('#tlb').onclick=()=>popTools();$('#mnb').onclick=()=>popMenu();$('#fgb').onclick=()=>popGeo();$('#fxb').onclick=()=>popFun();$('#cnb').onclick=()=>popCaneta();$('#flb').onclick=()=>popFolha();$('#fb').onclick=()=>popPaper();$('#cfg').onclick=e=>popCfg(e.currentTarget);$('#qb').onclick=()=>popBank();$('#fnb').onclick=()=>popFonts();
+  $('#fimp').onclick=()=>popImportFonts();$('#esb').onclick=()=>popCase();$('#tlb').onclick=()=>popTools();$('#mnb').onclick=()=>popMenu();$('#mzb').onclick=()=>popMesa();$('#fgb').onclick=()=>popGeo();$('#fxb').onclick=()=>popFun();$('#cnb').onclick=()=>popCaneta();$('#flb').onclick=()=>popFolha();$('#fb').onclick=()=>popPaper();$('#cfg').onclick=e=>popCfg(e.currentTarget);$('#qb').onclick=()=>popBank();$('#fnb').onclick=()=>popFonts();
   cv.ondblclick=()=>{if(gst&&gst.k==='poly'&&gst.ids.length>=3){addAll([{t:'g',k:'poly',ids:gst.ids.slice(),c:gcol(),w:2.2}]);gst.ids=[];gcur=null;updHint();render()}};cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=()=>$('#ring').style.display='none';
   cv.onpointerenter=e=>{if(e.pointerType==='pen')$('#pen').hidden=false};
   $('#stage').addEventListener('wheel',wheel,{passive:false});$('#stage').addEventListener('click',e=>{if(e.target.closest('#gax'))gaOff()});$('#tb').addEventListener('click',e=>{if(e.target.closest('#gbk')){gaOff();closePanel()}});
@@ -2228,6 +2236,79 @@ function popMenu(){
     click:(e,st)=>{
       if(st.tab==='bq')return Q.click(e,st);
       if(T.click)T.click(e,st)}})
+}
+/* ---------- Configurações: botão da caneta e botões da mesa digitalizadora ---------- */
+const MZK='cad-mesa-v1',MZA=[['none','Nada'],['eraser','Borracha'],['hand','Mão (arrastar a folha)'],['pen','Caneta'],['hl','Marca-texto'],['select','Selecionar'],['text','Texto'],['undo','Desfazer'],['redo','Refazer']],MZI=['undo','redo'];
+let MZ={pen:{act:'none',mode:'hold'},keys:[0,1,2,3].map(()=>({act:'none',mode:'hold',code:'',combo:''}))};
+try{const q=JSON.parse(localStorage.getItem(MZK)||'null');if(q&&q.pen){MZ.pen=Object.assign(MZ.pen,q.pen);MZ.keys=MZ.keys.map((k,i)=>Object.assign(k,(q.keys||[])[i]||{}))}}catch(e){}
+const MZR={src:null,prev:null,defer:null,pb:false,tg:null,learn:-1,st:null};
+const mzSave=()=>{try{localStorage.setItem(MZK,JSON.stringify(MZ))}catch(e){}};
+const mzRepaint=()=>{try{if(MZR.st&&document.getElementById('gp'))MZR.st.paint()}catch(e){}};
+function mzBusy(){try{return !!(cur||drawing||erasing||pan)}catch(e){return !!(cur||drawing||erasing)}}
+function mzPress(src,c){
+  if(!P||!c||c.act==='none')return;
+  if(MZI.includes(c.act)){c.act==='undo'?doUndo():doRedo();return}
+  const t=c.act==='pen'?(lastPen||'pen'):c.act;
+  if(c.mode==='toggle'){
+    if((MZR.tg&&MZR.tg.src===src)||tool===t){const p=MZR.tg?MZR.tg.prev:'pen';MZR.tg=null;setTool(p)}
+    else{MZR.tg={src,prev:tool};setTool(t)}
+    return}
+  if(MZR.src)return;MZR.src=src;MZR.prev=tool;if(tool!==t)setTool(t)}
+function mzRelease(src){
+  if(MZR.src!==src)return;
+  if(mzBusy()){MZR.defer=src;return}
+  const p=MZR.prev;MZR.src=null;MZR.prev=null;MZR.defer=null;if(p&&tool!==p)setTool(p)}
+function mzPenEv(e){
+  if(e.pointerType!=='pen')return;
+  const c=MZ.pen,on=(e.buttons&2)!==0||(e.type==='pointerdown'&&e.button===2);
+  const el=document.getElementById('mzst');if(el){el.textContent=on?'apertado':'solto';el.classList.toggle('on',on)}
+  MZR.on=on;
+  if(e.type==='pointerup'||e.type==='pointercancel')setTimeout(()=>{if(mzBusy())return;if(MZR.defer)mzRelease(MZR.defer);else if(MZR.on&&!MZR.pb&&MZ.pen.act!=='none'){MZR.pb=true;mzPress('pen',MZ.pen)}},0);
+  if(c.act==='none')return;
+  if(on&&!MZR.pb){if(mzBusy()&&e.type!=='pointerdown')return;MZR.pb=true;mzPress('pen',c)}
+  else if(!on&&MZR.pb&&e.type!=='pointerdown'){MZR.pb=false;mzRelease('pen')}}
+['pointerdown','pointermove','pointerup','pointercancel'].forEach(t=>addEventListener(t,mzPenEv,true));
+addEventListener('pointerout',e=>{if(e.pointerType==='pen'&&!e.relatedTarget&&MZR.pb){MZR.pb=false;mzRelease('pen')}},true);
+addEventListener('blur',()=>{if(MZR.pb){MZR.pb=false;mzRelease('pen')}});
+document.addEventListener('contextmenu',e=>{if(MZ.pen.act!=='none'&&e.target===cv&&(MZR.pb||e.pointerType==='pen'))e.preventDefault()},true);
+const mzCombo=e=>(e.ctrlKey?'Ctrl+':'')+(e.shiftKey?'Shift+':'')+(e.altKey?'Alt+':'')+(e.metaKey?'Meta+':'')+e.code;
+const mzName=c=>c.replace(/Key([A-Z])/,'$1').replace(/Digit(\d)/,'$1').replace('Numpad','Num ').replace('Arrow','Seta ');
+const MZMOD=['ControlLeft','ControlRight','ShiftLeft','ShiftRight','AltLeft','AltRight','MetaLeft','MetaRight'];
+addEventListener('keydown',e=>{
+  if(MZR.learn>=0){
+    if(MZMOD.includes(e.code))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(e.code!=='Escape'){const k=MZ.keys[MZR.learn];k.combo=mzCombo(e);k.code=e.code;mzSave()}
+    MZR.learn=-1;mzRepaint();return}
+  if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+  const cb=mzCombo(e),i=MZ.keys.findIndex(k=>k.combo&&k.act!=='none'&&k.combo===cb);
+  if(i<0)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!e.repeat)mzPress('k'+i,MZ.keys[i])},true);
+addEventListener('keyup',e=>{MZ.keys.forEach((k,i)=>{if(k.combo&&k.code===e.code&&k.mode==='hold'&&MZR.src==='k'+i){e.preventDefault();mzRelease('k'+i)}})},true);
+function popMesa(){
+  const opt=v=>MZA.map(([k,n])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+n+'</option>').join('');
+  const mode=(id,v)=>'<div class="cn-seg two"><button data-mzm="'+id+'|hold" class="'+(v==='hold'?'on':'')+'">Segurar enquanto aperta</button><button data-mzm="'+id+'|toggle" class="'+(v==='toggle'?'on':'')+'">Alternar a cada toque</button></div>';
+  const body=st=>{
+    let h='<div class="cn-sec"><h4><span>Botão da caneta</span><b>agora: <span class="mz-st" id="mzst">—</span></b></h4><p class="cn-d">Aperte o botão lateral da caneta sobre a folha para testar. Se o estado ao lado mudar, o computador está enviando o botão.</p>'
+      +'<label class="mz-l">Ao apertar, usar<select class="mz-s" data-mzs="pen">'+opt(MZ.pen.act)+'</select></label>'
+      +(MZI.includes(MZ.pen.act)||MZ.pen.act==='none'?'':mode('pen',MZ.pen.mode))+'</div>';
+    h+='<div class="cn-sec"><h4>Botões da mesa</h4><p class="cn-d">No programa da mesa (driver), configure cada botão para enviar uma tecla, por exemplo F13, F14, F15 e F16. Aqui você toca em Detectar e aperta o botão da mesa: o app aprende a tecla e liga à ferramenta escolhida.</p>';
+    MZ.keys.forEach((k,i)=>{
+      h+='<div class="mz-row"><b>Botão '+(i+1)+'</b><select class="mz-s" data-mzs="k'+i+'">'+opt(k.act)+'</select>'
+        +'<div class="mz-k"><button class="mz-b'+(MZR.learn===i?' on':'')+'" data-mzl="'+i+'">'+(MZR.learn===i?'Aperte o botão da mesa… (Esc cancela)':k.combo?'Tecla: '+k.combo.split('+').map(mzName).join(' + ')+' · trocar':'Detectar botão da mesa')+'</button>'+(k.combo?'<button class="mz-x" data-mzx="'+i+'" aria-label="Limpar a tecla">×</button>':'')+'</div>'
+        +(MZI.includes(k.act)||k.act==='none'?'':mode('k'+i,k.mode))+'</div>'});
+    return h+'</div>'};
+  openPanel({key:'mesa',title:'Configurações',compact:1,tab0:()=>'mz',
+    body,
+    after:(gm,st)=>{MZR.st=st;
+      gm.onchange=e=>{const s=e.target.closest('[data-mzs]');if(!s)return;const id=s.dataset.mzs;
+        if(id==='pen'){MZ.pen.act=s.value;if(s.value==='none'&&MZR.pb){MZR.pb=false;mzRelease('pen')}}else MZ.keys[+id.slice(1)].act=s.value;
+        mzSave();st.paint()}},
+    click:(e,st)=>{let b;
+      if(b=e.target.closest('[data-mzm]')){const[id,m]=b.dataset.mzm.split('|');if(id==='pen')MZ.pen.mode=m;else MZ.keys[+id.slice(1)].mode=m;mzSave();st.paint();return}
+      if(b=e.target.closest('[data-mzl]')){const i=+b.dataset.mzl;MZR.learn=MZR.learn===i?-1:i;st.paint();return}
+      if(b=e.target.closest('[data-mzx]')){const k=MZ.keys[+b.dataset.mzx];k.combo='';k.code='';mzSave();st.paint();return}}})
 }
 function popCfg(btn){
   popOpen(btn,'',d=>{
