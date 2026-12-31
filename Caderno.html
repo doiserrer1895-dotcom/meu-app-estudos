@@ -1799,12 +1799,12 @@ async function pdfPage(doc,n){const pg=await doc.getPage(n),v1=pg.getViewport({s
 async function importPdf(f){
   toast('Lendo o PDF…');let doc;
   try{const lib=await loadPdfJs();doc=await lib.getDocument({data:await f.arrayBuffer()}).promise}catch(e){toast('Não consegui ler o PDF. Na primeira vez é preciso estar online.');return}
-  const run=async list=>{try{const out=[];for(const n of list)out.push(await pdfPage(doc,n));placeImgs(out)}catch(e){toast('Erro ao desenhar o PDF.')}};
+  const run=async list=>{try{const out=[];for(const n of list){if(list.length>1)toast('Importando página '+n+' de '+list.length+'…');out.push(await pdfPage(doc,n));if(n%5===0)await new Promise(r=>setTimeout(r,0))}placeImgs(out)}catch(e){toast('Erro ao desenhar o PDF.')}};
   if(doc.numPages===1){run([1]);return}
   const N=doc.numPages,m=modal(`<h3>PDF com ${N} páginas</h3><label>Qual página?</label><input id="pg" type="number" min="1" max="${N}" value="1"><div class="act"><button id="pa">Todas (empilhadas)</button><span style="flex:1"></span><button id="a1">Cancelar</button><button class="on" id="a2">Importar página</button></div>`);
   m.querySelector('#a1').onclick=()=>m.remove();
   m.querySelector('#a2').onclick=()=>{const n=Math.max(1,Math.min(N,Math.round(+m.querySelector('#pg').value)||1));m.remove();run([n])};
-  m.querySelector('#pa').onclick=()=>{m.remove();run(Array.from({length:Math.min(N,30)},(_,i)=>i+1))}}
+  m.querySelector('#pa').onclick=()=>{m.remove();run(Array.from({length:N},(_,i)=>i+1))}}
 function popBank(){
   openPanel({key:'banco',title:'Questões e PDF',compact:1,
     body:st=>{
