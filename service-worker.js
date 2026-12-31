@@ -1,5 +1,5 @@
 // SERVICE WORKER: cache offline resiliente, priorizando HTML atualizado.
-const CACHE_NAME="meu-app-estudos-shell-v331";
+const CACHE_NAME="meu-app-estudos-shell-v332";
 const BASE = "/meu-app-estudos/";
 const SHELL = [BASE, BASE + "scope.js", BASE + "index.html", BASE + "login.html", BASE + "sidebar-shell.html", BASE + "dashboard-inicio.html", BASE + "dashboard.html", BASE + "desempenho.html", BASE + "configuracao.html", BASE + "aulas.html", BASE + "geometria-analitica.html", BASE + "geometria-plana.html", BASE + "geometria-espacial.html", BASE + "trilha.html", BASE + "inicio.html", BASE + "comunidade.html", BASE + "manifest.webmanifest", BASE + "icons/icon.svg", BASE + "assets/caverna-logo.webp", BASE + "assets/caverna-loader.svg"];
 
@@ -37,7 +37,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       const url = new URL(request.url);
       try {
-        const response = await fetch(request, { cache: "no-store" });
+        const response = await fetch(request, { cache: "no-cache" });
         if (response.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(request, response.clone());

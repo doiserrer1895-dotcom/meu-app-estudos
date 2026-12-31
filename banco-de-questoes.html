@@ -34,9 +34,9 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
 (function(){
  'use strict';
  const bank=document.getElementById('bank');
- const BANK_HTML_CACHE_KEY='banco-processado-v17-20261230-multi';
+ const BANK_HTML_CACHE_KEY='banco-processado-v18-20261231-rapido';
  // Remove do aparelho a cópia antiga de ~36 MB (imagens embutidas), que deixava o banco lento.
- (function(){try{const req=indexedDB.open('eear-bank-html-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('html'))req.result.createObjectStore('html')};req.onsuccess=()=>{try{const tx=req.result.transaction('html','readwrite');tx.objectStore('html').delete('banco-processado-v4-20261129-edital-bridge');tx.objectStore('html').delete('banco-processado-v5-20261207-leve');tx.objectStore('html').delete('banco-processado-v6-20261207-backup');tx.objectStore('html').delete('banco-processado-v7-20261217-mapa');tx.objectStore('html').delete('banco-processado-v8-20261217-mapa2');tx.objectStore('html').delete('banco-processado-v9-20261217-mapa3');tx.objectStore('html').delete('banco-processado-v10-20261218-nuvem');tx.objectStore('html').delete('banco-processado-v11-20261218-nuvem2');tx.objectStore('html').delete('banco-processado-v12-20261218-topo');tx.objectStore('html').delete('banco-processado-v15-20261226-editar');tx.objectStore('html').delete('banco-processado-v16-20261229-lingua');tx.objectStore('html').delete('banco-processado-v13-20261219-compacto');tx.objectStore('html').delete('banco-processado-v13-20261218-topo2');tx.objectStore('html').delete('banco-processado-v13-20261219-semlinha');tx.objectStore('html').delete('banco-processado-v14-20261225-meta')}catch(e){}}}catch(e){}})();
+ (function(){try{const req=indexedDB.open('eear-bank-html-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('html'))req.result.createObjectStore('html')};req.onsuccess=()=>{try{const tx=req.result.transaction('html','readwrite');tx.objectStore('html').delete('banco-processado-v4-20261129-edital-bridge');tx.objectStore('html').delete('banco-processado-v5-20261207-leve');tx.objectStore('html').delete('banco-processado-v6-20261207-backup');tx.objectStore('html').delete('banco-processado-v7-20261217-mapa');tx.objectStore('html').delete('banco-processado-v8-20261217-mapa2');tx.objectStore('html').delete('banco-processado-v9-20261217-mapa3');tx.objectStore('html').delete('banco-processado-v10-20261218-nuvem');tx.objectStore('html').delete('banco-processado-v11-20261218-nuvem2');tx.objectStore('html').delete('banco-processado-v12-20261218-topo');tx.objectStore('html').delete('banco-processado-v15-20261226-editar');tx.objectStore('html').delete('banco-processado-v16-20261229-lingua');tx.objectStore('html').delete('banco-processado-v17-20261230-multi');tx.objectStore('html').delete('banco-processado-v13-20261219-compacto');tx.objectStore('html').delete('banco-processado-v13-20261218-topo2');tx.objectStore('html').delete('banco-processado-v13-20261219-semlinha');tx.objectStore('html').delete('banco-processado-v14-20261225-meta')}catch(e){}}}catch(e){}})();
  function readProcessedBank(){return new Promise(resolve=>{try{const req=indexedDB.open('eear-bank-html-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('html'))req.result.createObjectStore('html')};req.onsuccess=()=>{try{const tx=req.result.transaction('html','readonly'),get=tx.objectStore('html').get(BANK_HTML_CACHE_KEY);get.onsuccess=()=>resolve(typeof get.result==='string'?get.result:null);get.onerror=()=>resolve(null)}catch(e){resolve(null)}};req.onerror=()=>resolve(null)}catch(e){resolve(null)}})}
  const removedProofIds=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);
  function filterEmbeddedArray(source,marker,field){
@@ -89,7 +89,7 @@ body{display:flex;flex-direction:column;color:#f5f5f5;font:14px Inter,Arial,sans
    let html;
    const cached=await readProcessedBank();
    if(cached){html=filterExcludedProofsInHtml(cached);if(html!==cached)await writeProcessedBank(html);bank.addEventListener('load',installBridge,{once:true});bank.srcdoc=await withScope(html);return}
-   const source=new URL('4.0/banco-de-questoes-leve.html?v=20261230multi',location.href);
+   const source=new URL('4.0/banco-de-questoes-leve.html?v=20261231rapido',location.href);
    const response=await fetch(source,{cache:'force-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    
@@ -175,11 +175,11 @@ html=html.replaceAll('.qi{display:block;max-width:100%;height:auto;','.qi{displa
    ];
    // Os pares acima são idênticos; não é necessário varrer e recriar o HTML para aplicá-los.
    const bankSaveBefore='const save=()=>idb("readwrite",X).catch(()=>toast("Não foi possível salvar no navegador. Use Exportar para guardar."));';
-   const bankSaveAfter='let bankSyncTimer=null;const save=()=>idb("readwrite",X).then(()=>{clearTimeout(bankSyncTimer);bankSyncTimer=setTimeout(()=>{try{const revision=Date.now();window.parent.postMessage({type:"eear-question-bank-data",data:X,revision},location.origin);window.parent.postMessage({type:"eear-question-taxonomy-full",hierarchy:TREE||{}},location.origin);if(typeof window.__publishEditalIncidence==="function")window.__publishEditalIncidence()}catch(e){}},3500)}).catch(()=>toast("Não foi possível salvar no navegador. Use Exportar para guardar."));';
+   const bankSaveAfter='let bankSyncTimer=null;const save=()=>idb("readwrite",X).then(()=>{clearTimeout(bankSyncTimer);bankSyncTimer=setTimeout(()=>{try{const revision=Date.now();window.parent.postMessage({type:"eear-question-bank-data",data:Object.assign({},X,{IMG:{},slim:true}),revision},location.origin);window.parent.postMessage({type:"eear-question-taxonomy-full",hierarchy:TREE||{}},location.origin);if(typeof window.__publishEditalIncidence==="function")window.__publishEditalIncidence()}catch(e){}},3500)}).catch(()=>toast("Não foi possível salvar no navegador. Use Exportar para guardar."));';
    if(!html.includes(bankSaveBefore))throw new Error("Não encontrei a função de salvamento do Banco de Questões.");
    html=html.replace(bankSaveBefore,bankSaveAfter);
    const bankLoadBefore='idb("readonly").then(x=>{if(x&&x.Q){X=Object.assign(X,x);merge({Q:x.Q,IMG:x.IMG,PROVAS:x.PROVAS,TREE:x.TREE},false);render()}}).catch(()=>{});';
-   const bankLoadAfter='idb("readonly").then(x=>{if(x&&x.Q){const blocked=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);const cleanQ=x.Q.filter(q=>!blocked.has(String(q&&q.prova||"").trim().toUpperCase()));const cleanPROVAS=Array.isArray(x.PROVAS)?x.PROVAS.filter(p=>!blocked.has(String(p&&p.id||"").trim().toUpperCase())):x.PROVAS;const changed=cleanQ.length!==x.Q.length||(Array.isArray(x.PROVAS)&&cleanPROVAS.length!==x.PROVAS.length);X=Object.assign(X,x,{Q:cleanQ,PROVAS:cleanPROVAS});merge({Q:cleanQ,IMG:x.IMG,PROVAS:cleanPROVAS,TREE:x.TREE},false);if(changed)save();render()}try{window.parent.postMessage({type:"eear-question-bank-ready"},location.origin);if(Array.isArray(X.Q)&&X.Q.length)window.parent.postMessage({type:"eear-question-bank-data",data:X,revision:Date.now(),initial:true},location.origin)}catch(e){}}).catch(()=>{try{window.parent.postMessage({type:"eear-question-bank-ready"},location.origin)}catch(e){}});';
+   const bankLoadAfter='idb("readonly").then(x=>{if(x&&x.Q){const blocked=new Set(["EEAR2024-1","EEAR2024-2","EEAR2023-2","EEAR2023-1","EEAR2022-2","EEAR2022-1","EEAR2021-2","EEAR2021-1"]);const cleanQ=x.Q.filter(q=>!blocked.has(String(q&&q.prova||"").trim().toUpperCase()));const cleanPROVAS=Array.isArray(x.PROVAS)?x.PROVAS.filter(p=>!blocked.has(String(p&&p.id||"").trim().toUpperCase())):x.PROVAS;const changed=cleanQ.length!==x.Q.length||(Array.isArray(x.PROVAS)&&cleanPROVAS.length!==x.PROVAS.length);X=Object.assign(X,x,{Q:cleanQ,PROVAS:cleanPROVAS});merge({Q:cleanQ,IMG:x.IMG,PROVAS:cleanPROVAS,TREE:x.TREE},false);if(changed)save();render()}try{window.parent.postMessage({type:"eear-question-bank-ready"},location.origin);if(Array.isArray(X.Q)&&X.Q.length)window.parent.postMessage({type:"eear-question-bank-data",data:Object.assign({},X,{IMG:{},slim:true}),revision:Date.now(),initial:true},location.origin)}catch(e){}}).catch(()=>{try{window.parent.postMessage({type:"eear-question-bank-ready"},location.origin)}catch(e){}});';
    if(!html.includes(bankLoadBefore))throw new Error("Não encontrei a inicialização do banco local.");
    html=html.replace(bankLoadBefore,bankLoadAfter);
 
@@ -534,9 +534,9 @@ window.__publishQuestionBankTaxonomy=publishTaxonomyToParent;
 window.addEventListener("message",function(event){
  if(event.origin!==location.origin||event.source!==window.parent||!event.data||event.data.type!=="app-question-bank-restore")return;
  const incoming=event.data.data;
- if(!incoming){try{window.parent.postMessage({type:"eear-question-bank-data",data:X},location.origin)}catch(e){}publishTaxonomyToParent();return;}
- if(!Array.isArray(incoming.Q)||!Array.isArray(incoming.PROVAS))return;
- if(Array.isArray(X&&X.Q)&&X.Q.length>incoming.Q.length){try{window.parent.postMessage({type:"eear-question-bank-data",data:X,revision:Date.now()},location.origin)}catch(e){}publishTaxonomyToParent();return;}
+ if(!incoming){try{window.parent.postMessage({type:"eear-question-bank-data",data:Object.assign({},X,{IMG:{},slim:true})},location.origin)}catch(e){}publishTaxonomyToParent();return;}
+ if(incoming.slim)return;if(!Array.isArray(incoming.Q)||!Array.isArray(incoming.PROVAS))return;
+ if(Array.isArray(X&&X.Q)&&X.Q.length>incoming.Q.length){try{window.parent.postMessage({type:"eear-question-bank-data",data:Object.assign({},X,{IMG:{},slim:true}),revision:Date.now()},location.origin)}catch(e){}publishTaxonomyToParent();return;}
  merge(incoming,true);if(incoming.TREE_FULL&&window.__applyQuestionBankTaxonomy)window.__applyQuestionBankTaxonomy(incoming.TREE_FULL);save();render();publishTaxonomyToParent();try{if(typeof publishProofs==="function")publishProofs()}catch(e){}
 });
 
@@ -713,7 +713,7 @@ window.addEventListener("message",function(event){
        try{window.__EEAR_BANK_EXPORT__=X}catch(error){}
        // O Edital lê o banco por canal próprio; envia primeiro e sem depender do aplicativo.
        try{publishEditalIncidence()}catch(error){console.warn('Incidência do Edital:',error)}
-       try{window.parent.postMessage({type:'eear-question-bank-data',data:X,revision:Date.now(),initial:true},location.origin)}catch(error){console.warn('Envio do banco ao aplicativo:',error)}
+       try{window.parent.postMessage({type:'eear-question-bank-data',data:Object.assign({},X,{IMG:{},slim:true}),revision:Date.now(),initial:true},location.origin)}catch(error){console.warn('Envio do banco ao aplicativo:',error)}
        // A lista de provas só fica disponível quando X/Q termina de carregar.
        // Publica nesse instante para liberar a criação das lixeiras nos cartões.
        try{publishProofs()}catch(error){console.warn('Lista de provas:',error)}
