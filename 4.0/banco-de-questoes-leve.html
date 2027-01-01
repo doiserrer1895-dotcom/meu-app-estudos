@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Banco de Questões</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#fff;--ink:#000;--mute:#6b6b6b;--line:#d9d9d9;--soft:#f3f3f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--ink:#fff;--mute:#9a9a9a;--line:#2e2e2e;--soft:#141414;color-scheme:dark}}
@@ -467,7 +467,7 @@ render();
 <script>
 (()=>{
 const $=id=>document.getElementById(id),norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",WORKER="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const PDFROOT=/\/4\.0\//.test(document.baseURI)?"../":"",PDFJS=PDFROOT+"vendor/pdfjs/pdf.js",WORKER=PDFROOT+"vendor/pdfjs/pdf.worker.js";
 const MK=/^\s*(?:QUEST[ÃA]O\s*[:\-–]?\s*)?(\d{1,3})\s*(?:[.)\-–—:º°]|(?=\s|$))/i,QW=/^\s*QUEST[ÃA]O\s*\d/i,OPT=/^\s*\(?\s*([A-Ea-e])\s*[).\-–]\s*\S/;
 const BR=/(?:questao|questoes|question|questions)\s*(?:de\s+|from\s+)?(\d{1,3})(?:\s*(?:a|ao|e|to|and|-|–|—)\s*(\d{1,3}))?/;
 const DH=[[/^lingua portuguesa|^portugues/,"Língua Portuguesa"],[/^matematica/,"Matemática"],[/^fisica/,"Física"],[/^(lingua )?ingles|^english/,"Língua Inglesa"]];

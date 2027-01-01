@@ -5,9 +5,9 @@ addEventListener("storage",function(e){if(e.key==="app-theme-evolucao"&&(e.newVa
 addEventListener("message",function(e){var d=e.data;if(e.origin===location.origin&&d&&d.type==="app-theme-change"&&(d.theme==="light"||d.theme==="dark"))document.documentElement.dataset.theme=d.theme});</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Chivo:wght@400;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
+<script src="vendor/pdfjs/pdf.js"></script>
+<script src="vendor/pdfjs/pdf.worker.js"></script>
 <style>
 /* Layout: painel de cabine monocromático — faixa de comando no topo, três ferramentas empilhadas (LDI → Incidência → Agenda). Cor só para status (pendente/concluído) e para as disciplinas. */
 :root{
@@ -858,13 +858,13 @@ async function ensurePdfJs(){
   if(window.pdfjsLib)return window.pdfjsLib;
   if(!pdfJsLoadPromise)pdfJsLoadPromise=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    script.src='vendor/pdfjs/pdf.js';
     script.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(new Error('Leitor de PDF não carregou.'));
     script.onerror=()=>reject(new Error('Não foi possível carregar o leitor de PDF. Verifique a conexão ou use "Colar texto".'));
     document.head.appendChild(script);
   });
   const lib=await pdfJsLoadPromise;
-  if(lib.GlobalWorkerOptions&&!lib.GlobalWorkerOptions.workerSrc)lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  if(lib.GlobalWorkerOptions&&!lib.GlobalWorkerOptions.workerSrc)lib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.js';
   return lib;
 }
 async function lerPDF(file){

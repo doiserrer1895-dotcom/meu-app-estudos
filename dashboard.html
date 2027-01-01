@@ -7,7 +7,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("app-theme-evolucao")||localStorage.getItem("config-tema")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}
 addEventListener("storage",function(e){if(e.key==="app-theme-evolucao"&&(e.newValue==="light"||e.newValue==="dark"))document.documentElement.dataset.theme=e.newValue});
 addEventListener("message",function(e){var d=e.data;if(e.origin===location.origin&&d&&d.type==="app-theme-change"&&(d.theme==="light"||d.theme==="dark"))document.documentElement.dataset.theme=d.theme});</script>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Chivo:wght@400;600;700&family=Bricolage+Grotesque:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#f5f5f5;--card:#fff;--ink:#0a0a0a;--mut:#6b6b6b;--line:#e2e2e2;--g2:#a0a0a0;--soft:#efefef;--red:#e5484d;--yel:#f2b01e;--grn:#2fa56b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050505;--card:#101010;--ink:#fafafa;--mut:#8c8c8c;--line:#232323;--g2:#666;--soft:#1a1a1a;color-scheme:dark}}

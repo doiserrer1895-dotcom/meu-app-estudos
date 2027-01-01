@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Caderno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;800&family=Big+Shoulders+Display:wght@800&family=Chivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--s1:#0e0e0e;--s2:#181818;--ln:#2a2a2a;--mu:#8d8d8d;--f:Sora,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -1789,11 +1789,11 @@ function placeImgs(arr){
   if(!paper){paper=true;const b=$('#pp');if(b)b.classList.add('on')}
   render();changed();toast('Pronto. Escreva por cima. Para mover a imagem, use a ferramenta Mover.')}
 async function importImage(f){try{placeImgs([await fileToImg(f)])}catch(e){toast('Não consegui abrir essa imagem.')}}
-const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';let pdfP=null;
+const PDFJS='vendor/pdfjs/',PDFJSCDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';let pdfP=null;
 function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
-  if(!pdfP)pdfP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';
-    sc.onload=async()=>{try{const w=await (await fetch(PDFJS+'pdf.worker.min.js')).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}))}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}res(pdfjsLib)};
-    sc.onerror=()=>{pdfP=null;rej(new Error('offline'))};document.head.appendChild(sc)});
+  if(!pdfP)pdfP=new Promise((res,rej)=>{let base=PDFJS,mini='';const add=()=>{const sc=document.createElement('script');sc.src=base+'pdf'+mini+'.js';
+    sc.onload=async()=>{try{const r=await fetch(base+'pdf.worker'+mini+'.js');if(!r.ok)throw 0;const w=await r.text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}))}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker'+mini+'.js'}res(pdfjsLib)};
+    sc.onerror=()=>{sc.remove();if(base===PDFJS){base=PDFJSCDN;mini='.min';add();return}pdfP=null;rej(new Error('offline'))};document.head.appendChild(sc)};add()});
   return pdfP}
 async function pdfPage(doc,n){const pg=await doc.getPage(n),v1=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,1500/v1.width)}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;return{src:c.toDataURL('image/jpeg',.85),w:c.width,h:c.height}}
 async function importPdf(f){

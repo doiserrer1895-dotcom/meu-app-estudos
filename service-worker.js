@@ -1,7 +1,31 @@
 // SERVICE WORKER: cache offline resiliente, priorizando HTML atualizado.
-const CACHE_NAME="meu-app-estudos-shell-v335";
+const CACHE_NAME="meu-app-estudos-shell-v336";
 const BASE = "/meu-app-estudos/";
-const SHELL = [BASE, BASE + "scope.js", BASE + "index.html", BASE + "login.html", BASE + "sidebar-shell.html", BASE + "dashboard-inicio.html", BASE + "dashboard.html", BASE + "desempenho.html", BASE + "configuracao.html", BASE + "aulas.html", BASE + "geometria-analitica.html", BASE + "geometria-plana.html", BASE + "geometria-espacial.html", BASE + "trilha.html", BASE + "inicio.html", BASE + "comunidade.html", BASE + "manifest.webmanifest", BASE + "icons/icon.svg", BASE + "assets/caverna-logo.webp", BASE + "assets/caverna-loader.svg"];
+const SHELL = [BASE, BASE + "scope.js", BASE + "index.html", BASE + "login.html", BASE + "sidebar-shell.html", BASE + "dashboard-inicio.html", BASE + "dashboard.html", BASE + "desempenho.html", BASE + "configuracao.html", BASE + "aulas.html", BASE + "geometria-analitica.html", BASE + "geometria-plana.html", BASE + "geometria-espacial.html", BASE + "trilha.html", BASE + "inicio.html", BASE + "comunidade.html", BASE + "manifest.webmanifest", BASE + "icons/icon.svg", BASE + "assets/caverna-logo.webp", BASE + "assets/caverna-loader.svg",
+  BASE + "Caderno.html",
+  BASE + "edital.html",
+  BASE + "estudos-area.html",
+  BASE + "banco-de-questoes.html",
+  BASE + "4.0/banco-de-questoes-leve.html",
+  BASE + "vendor/pdfjs/pdf.js",
+  BASE + "vendor/pdfjs/pdf.worker.js",
+  BASE + "vendor/fonts/Almendra-Bold.woff",
+  BASE + "vendor/fonts/Almendra-Regular.woff",
+  BASE + "vendor/fonts/Archivo.woff",
+  BASE + "vendor/fonts/BigShouldersDisplay.woff",
+  BASE + "vendor/fonts/Bricolage.woff",
+  BASE + "vendor/fonts/ChakraPetch-500.woff",
+  BASE + "vendor/fonts/ChakraPetch-600.woff",
+  BASE + "vendor/fonts/ChakraPetch-700.woff",
+  BASE + "vendor/fonts/Chivo.woff",
+  BASE + "vendor/fonts/Cinzel.woff",
+  BASE + "vendor/fonts/IBMPlexMono-400.woff",
+  BASE + "vendor/fonts/IBMPlexMono-500.woff",
+  BASE + "vendor/fonts/IBMPlexSans.woff",
+  BASE + "vendor/fonts/Inter.woff",
+  BASE + "vendor/fonts/Manrope.woff",
+  BASE + "vendor/fonts/Sora.woff",
+  BASE + "vendor/fonts/fonts.css"];
 
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();

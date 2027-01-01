@@ -7,7 +7,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("app-theme-evolucao")||localStorage.getItem("config-tema")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}
 addEventListener("storage",function(e){if((e.key==="app-theme-evolucao"||e.key==="config-tema")&&(e.newValue==="light"||e.newValue==="dark"))document.documentElement.dataset.theme=e.newValue});
 addEventListener("message",function(e){var d=e.data;if(e.origin===location.origin&&d&&d.type==="app-theme-change"&&(d.theme==="light"||d.theme==="dark"))document.documentElement.dataset.theme=d.theme});</script>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Chivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#ecebe7;--card:rgba(255,255,255,.84);--line:rgba(0,0,0,.12);--tx:#141414;--mut:#5e5e5b;--btn:#000;--btx:#fff;--inv:1;--embo:.08;--stroke:transparent;--late:#dc2626;color-scheme:light}
 :root[data-theme="dark"]{--bg:#000;--card:rgba(14,14,16,.8);--line:rgba(255,255,255,.12);--tx:#ecece9;--mut:#8b8b88;--btn:#f2f2ee;--btx:#000;--inv:0;--embo:.14;--stroke:rgba(255,255,255,.3);--late:#f87171;color-scheme:dark}
