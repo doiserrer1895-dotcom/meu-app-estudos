@@ -260,22 +260,36 @@ async function combineSupportTexts(keys){
  const width=Math.max(...imgs.map(im=>im.naturalWidth)),height=imgs.reduce((sum,im)=>sum+Math.round(im.naturalHeight*width/im.naturalWidth),0);if(width>30000||height>30000||width*height>180000000)throw new Error("Os textos vinculados ficaram grandes demais para combinar. Reduza a área dos recortes.");
  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);let y=0;for(const im of imgs){const h=Math.round(im.naturalHeight*width/im.naturalWidth);ctx.drawImage(im,0,y,width,h);y+=h}const result=await canvasToDataURL(canvas,"image/webp",.92);canvas.width=1;canvas.height=1;return result;
 }
+function clsCanon(o){
+ const pick=(list,v)=>{if(!v)return v;const n=mapaN(v);return (list||[]).find(x=>mapaN(x)===n)||v};
+ const d=o.d?mapaDisc(o.d):o.d,dm=TREE[d]||{},m=pick(Object.keys(dm),o.m),mt=dm[m],ok=mt&&!Array.isArray(mt),t=pick(ok?Object.keys(mt):[],o.t),cs=ok?mt[t]:null,c=pick(Array.isArray(cs)?cs:[],o.c);
+ return {d,m,t,c};
+}
 function parseClassifications(raw){
- const out={};String(raw||"").split(/\r?\n/).forEach(line=>{const v=line.trim();if(!v)return;const parts=v.split(/[|;\t]/).map(x=>x.trim());if(parts.length<5)return;const m=parts[0].match(/(?:quest[aã]o\s*)?(\d{1,3})\s*[-:.)]?/i);if(!m)return;const n=Number(m[1]);if(!n)return;out[n]={d:parts[1],m:parts[2],t:parts[3],c:parts.slice(4).join(" | ")} });return out;
+ /* Uma linha por conteúdo: número | disciplina | matéria | tópico | conteúdo específico.
+    A mesma questão pode ter várias linhas (a 1ª é o conteúdo principal, as outras viram conteúdos extras).
+    Linhas com asterisco (*) são conteúdos que ainda vão ser criados: são ignoradas. */
+ const out={},seen={};
+ String(raw||"").split(/\r?\n/).forEach(line=>{const v=line.trim();if(!v||v.indexOf("*")>=0)return;const parts=v.split(/[|;\t]/).map(x=>x.trim());if(parts.length<5)return;const m=parts[0].match(/(?:quest[aã]o\s*)?(\d{1,3})\s*[-:.)]?/i);if(!m)return;const n=Number(m[1]);if(!n)return;
+  const t=clsCanon({d:parts[1],m:parts[2],t:parts[3],c:parts.slice(4).join(" | ")});if(!t.d&&!t.m&&!t.t&&!t.c)return;
+  const key=[t.d,t.m,t.t,t.c].join("¦");seen[n]=seen[n]||{};if(seen[n][key])return;seen[n][key]=1;
+  if(!out[n]){out[n]={d:t.d,m:t.m,t:t.t,c:t.c,multi:{d:[],m:[],t:[],c:[]}};return}
+  const o=out[n];["d","m","t","c"].forEach(f=>{const x=t[f];if(x&&x!==o[f]&&!o.multi[f].includes(x))o.multi[f].push(x)})});
+ return out;
 }
 function manualFinish(){
  if(!MCV.items.length)return toast("Recorte pelo menos uma questão");
  manualMeta();
 }
 function manualMeta(){
- $("imb").innerHTML='<div id="mcmeta"><b style="font-size:15px">Gabarito e classificação</b><small style="display:block;color:#999;margin:4px 0 12px">'+MCV.items.length+' questões recortadas. Os dois campos são opcionais: o que ficar vazio você ajusta na revisão.</small><label class="gb">Gabarito (opcional)<textarea id="imG" rows="3" placeholder="1-A 2-C 3-B…">'+esc(W.gab||"")+'</textarea></label><label class="gb">Classificação das questões (opcional)<small style="display:block;color:#999;font-weight:400;margin:4px 0 6px">Cole uma linha por questão, nesta ordem: número | disciplina | matéria | tópico | conteúdo específico. Exemplo: 1 | Matemática | Álgebra | Equações | Equação do 1º grau</small><textarea id="imClass" rows="9" placeholder="1 | Matemática | Álgebra | Equações | Equação do 1º grau&#10;2 | Inglês | Gramática | Verb to be | Forma afirmativa">'+esc(W.classRaw||"")+'</textarea></label></div>';
+ $("imb").innerHTML='<div id="mcmeta"><b style="font-size:15px">Gabarito e classificação</b><small style="display:block;color:#999;margin:4px 0 12px">'+MCV.items.length+' questões recortadas. Os dois campos são opcionais: o que ficar vazio você ajusta na revisão.</small><label class="gb">Gabarito (opcional)<textarea id="imG" rows="3" placeholder="1-A 2-C 3-B…">'+esc(W.gab||"")+'</textarea></label><label class="gb">Classificação das questões (opcional)<small style="display:block;color:#999;font-weight:400;margin:4px 0 6px">Cole uma linha por conteúdo, nesta ordem: número | disciplina | matéria | tópico | conteúdo específico. Se a questão tem mais de um conteúdo, repita o número em outra linha (o 1º é o principal, os outros viram conteúdos extras que você edita na revisão). Linhas com asterisco (*) são ignoradas. Exemplo: 1 | Matemática | Álgebra | Equações | Equação do 1º grau</small><textarea id="imClass" rows="9" placeholder="1 | Matemática | Álgebra | Equações | Equação do 1º grau&#10;2 | Inglês | Gramática | Verb to be | Forma afirmativa">'+esc(W.classRaw||"")+'</textarea></label></div>';
  foot('<button class="idb" id="mcmback">← Voltar aos recortes</button><button class="go" id="mcmgo">Carregar e revisar</button>');
  const keep=()=>{W.gab=($("imG")||{}).value||"";W.classRaw=($("imClass")||{}).value||""};
  $("mcmback").onclick=()=>{keep();manualView();const f=$("mcfinish");if(f)f.textContent="Revisar e importar ("+MCV.items.length+")"};
  $("mcmgo").onclick=()=>{keep();MCV.classifications=parseClassifications(W.classRaw);manualApply()};
 }
 function manualApply(){
- const gab=parseGab(W.gab||""),classes=MCV.classifications||{};R=MCV.items.map((q,i)=>{const cl=classes[q.num]||{};return {id:W.id+"-"+String(i+1).padStart(2,"0"),num:q.num,img:q.img,baseImg:q.baseImg,x:Array.isArray(q.x)?q.x.join(","):q.x,d:cl.d||"",m:cl.m||"",t:cl.t||"",c:cl.c||"",f:"Médio",a:-1,n:5,tm:3,e:"",src:"",flag:"recorte manual"}});
+ const gab=parseGab(W.gab||""),classes=MCV.classifications||{};R=MCV.items.map((q,i)=>{const cl=classes[q.num]||{};const r={id:W.id+"-"+String(i+1).padStart(2,"0"),num:q.num,img:q.img,baseImg:q.baseImg,x:Array.isArray(q.x)?q.x.join(","):q.x,d:cl.d||"",m:cl.m||"",t:cl.t||"",c:cl.c||"",f:"Médio",a:-1,n:5,tm:3,e:"",src:"",flag:"recorte manual"};if(cl.multi)["d","m","t","c"].forEach(f=>{if(cl.multi[f].length)r[f+"_multi"]=cl.multi[f].slice()});return r});
  gab.forEach(([n,a])=>{const q=R.find(x=>x.num===n);if(q)q.a=a});review();
 }
 
